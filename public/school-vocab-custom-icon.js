@@ -4,11 +4,11 @@
   window.__HSM_SCHOOL_VOCAB_CUSTOM_ICON__=true;
 
   var svg='<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
-    +'<rect x="7" y="18" width="34" height="22" rx="5" fill="#fff7fb" stroke="#9b1b67" stroke-width="2.6"/>'
-    +'<path d="M12 18 24 9l12 9" fill="none" stroke="#9b1b67" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
-    +'<path d="M18 40V27h12v13" fill="#fff" stroke="#9b1b67" stroke-width="2.4" stroke-linejoin="round"/>'
-    +'<path d="M12 24h4m16 0h4" stroke="#d45d9d" stroke-width="2.2" stroke-linecap="round"/>'
-    +'<circle cx="35" cy="13" r="8" fill="#fff" stroke="#e5bfd3" stroke-width="1.8"/>'
+    +'<rect x="7" y="18" width="34" height="22" rx="5" fill="#f8fbfe" stroke="#2e4488" stroke-width="2.6"/>'
+    +'<path d="M12 18 24 9l12 9" fill="none" stroke="#2e4488" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="M18 40V27h12v13" fill="#fff" stroke="#2e4488" stroke-width="2.4" stroke-linejoin="round"/>'
+    +'<path d="M12 24h4m16 0h4" stroke="#658dcc" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<circle cx="35" cy="13" r="8" fill="#fff" stroke="#bfd3e5" stroke-width="1.8"/>'
     +'<path d="m31.5 13 2.4 2.5 4.8-5.2" fill="none" stroke="#d69620" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>'
     +'</svg>';
 

@@ -1,43 +1,43 @@
 #wrongNotebookScreen .wrong-note-filter{display:flex!important;align-items:center;gap:6px!important;margin:16px 0 10px!important}
 #wrongNotebookScreen .wrong-note-filter>button{flex:1;min-width:0;margin:0!important;padding:10px 6px!important;font-size:13px!important;min-height:44px}
 #wrongNotebookScreen .wrong-selection-entry{margin:0!important;flex:0 0 auto}
-#wrongNotebookScreen #wrongSelectionModeButton{margin:0!important;padding:10px!important;width:auto!important;min-height:44px;background:transparent!important;box-shadow:none!important;border:0!important;color:#8f145f!important;font-size:13px!important}
+#wrongNotebookScreen #wrongSelectionModeButton{margin:0!important;padding:10px!important;width:auto!important;min-height:44px;background:transparent!important;box-shadow:none!important;border:0!important;color:#25346b!important;font-size:13px!important}
 #wrongNotebookScreen #wrongBulkToolbar{position:static!important;padding:0!important;margin:0 0 10px!important;border:0!important;box-shadow:none!important;background:none!important}
-.hsm-selection-line{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:13px;color:#78636e}.hsm-selection-line button{width:auto!important;min-height:44px;margin:0!important;padding:8px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:#8f145f!important;font-size:13px!important}
-.hsm-review-dock{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #eadde5;background:#fff;border-radius:16px;margin:8px 0}.hsm-review-dock>button{flex:1;min-width:0;margin:0!important;min-height:46px;font-size:15px!important}.hsm-review-dock details{position:relative}.hsm-review-dock summary{list-style:none;padding:12px 8px;cursor:pointer;font-size:14px;color:#715361}.hsm-review-menu{position:absolute;right:0;bottom:calc(100% + 12px);width:180px;padding:8px;background:white;border:1px solid #eadde5;border-radius:14px;box-shadow:0 8px 28px #32132622}.hsm-review-menu button{margin:0!important;width:100%;min-height:44px;background:white!important;color:#71465f!important;border:0!important;font-size:14px!important;box-shadow:none!important}.hsm-review-menu button:disabled{opacity:.45}
+.hsm-selection-line{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:13px;color:#617188}.hsm-selection-line button{width:auto!important;min-height:44px;margin:0!important;padding:8px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:#25346b!important;font-size:13px!important}
+.hsm-review-dock{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #dce4eb;background:#fff;border-radius:16px;margin:8px 0}.hsm-review-dock>button{flex:1;min-width:0;margin:0!important;min-height:46px;font-size:15px!important}.hsm-review-dock details{position:relative}.hsm-review-dock summary{list-style:none;padding:12px 8px;cursor:pointer;font-size:14px;color:#535a71}.hsm-review-menu{position:absolute;right:0;bottom:calc(100% + 12px);width:180px;padding:8px;background:white;border:1px solid #dce4eb;border-radius:14px;box-shadow:0 8px 28px #131b3222}.hsm-review-menu button{margin:0!important;width:100%;min-height:44px;background:white!important;color:#465171!important;border:0!important;font-size:14px!important;box-shadow:none!important}.hsm-review-menu button:disabled{opacity:.45}
 #wrongNotebookList.selection-mode .wrong-note-actions{display:none!important}
-.hsm-review-example{margin:12px 0;color:#78636e;font-size:13px}.hsm-review-example summary{cursor:pointer;min-height:32px;padding:6px 0}.hsm-review-example .wrong-note-example{margin-top:6px!important}
+.hsm-review-example{margin:12px 0;color:#617188;font-size:13px}.hsm-review-example summary{cursor:pointer;min-height:32px;padding:6px 0}.hsm-review-example .wrong-note-example{margin-top:6px!important}
 #wrongNotebookScreen #wrongTestOpenButton{margin:16px 0 0!important;min-height:48px;font-size:16px!important}
 #wrongNotebookScreen #wrongBulkToolbar.hidden{display:none!important}
-@media(max-width:650px){#wrongNotebookScreen.hsm-selecting{padding-bottom:100px!important}.hsm-review-dock{position:fixed;left:12px;right:12px;bottom:calc(var(--hsm-mobile-nav-height,72px) + env(safe-area-inset-bottom,0px) + 8px);z-index:90;margin:0;box-shadow:0 6px 24px #32132618}}
+@media(max-width:650px){#wrongNotebookScreen.hsm-selecting{padding-bottom:100px!important}.hsm-review-dock{position:fixed;left:12px;right:12px;bottom:calc(var(--hsm-mobile-nav-height,72px) + env(safe-area-inset-bottom,0px) + 8px);z-index:90;margin:0;box-shadow:0 6px 24px #131b3218}}
 /* Keep fixed controls outside animated cards: transforms change their containing block. */
 #wrongNotebookScreen .wrong-note-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px!important}
 #wrongNotebookScreen .wrong-note-header>div:first-child{min-width:0;flex:1}
-#wrongNotebookScreen #wrongSelectionModeButton{border:1px solid #e6d9e1!important;border-radius:10px!important;background:#fff!important;min-width:58px;padding:8px 12px!important}
+#wrongNotebookScreen #wrongSelectionModeButton{border:1px solid #d7e0e8!important;border-radius:10px!important;background:#fff!important;min-width:58px;padding:8px 12px!important}
 #wrongNotebookScreen [hidden],#hsmReviewDock[hidden],#hsmReviewActions [hidden]{display:none!important}
-#wrongNotebookScreen .wrong-note-filter{background:#f5eff3;border-radius:13px;padding:4px;gap:4px!important}
-#wrongNotebookScreen .wrong-note-filter>button{background:transparent!important;border:0!important;box-shadow:none!important;color:#816c78!important;border-radius:10px!important;font-weight:600}
-#wrongNotebookScreen .wrong-note-filter>button.active{background:#fff!important;color:#8f145f!important;box-shadow:0 2px 7px #3213260b!important}
+#wrongNotebookScreen .wrong-note-filter{background:#eef2f6;border-radius:13px;padding:4px;gap:4px!important}
+#wrongNotebookScreen .wrong-note-filter>button{background:transparent!important;border:0!important;box-shadow:none!important;color:#6c7181!important;border-radius:10px!important;font-weight:600}
+#wrongNotebookScreen .wrong-note-filter>button.active{background:#fff!important;color:#25346b!important;box-shadow:0 2px 7px #131b320b!important}
 .hsm-selection-line{gap:12px;margin:0}.hsm-selection-line>span{flex:1;text-align:center}
 #wrongNotebookScreen .wrong-note-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important;margin-top:14px!important}
-#wrongNotebookScreen .wrong-note-actions>button{flex:1;min-width:0;width:auto!important;min-height:40px!important;padding:8px!important;margin:0!important;border:1px solid #eadde5!important;border-radius:10px!important;font-size:13px!important;background:#fbf6f9!important;color:#855070!important;box-shadow:none!important}
+#wrongNotebookScreen .wrong-note-actions>button{flex:1;min-width:0;width:auto!important;min-height:40px!important;padding:8px!important;margin:0!important;border:1px solid #dce4eb!important;border-radius:10px!important;font-size:13px!important;background:#f6f9fb!important;color:#505d85!important;box-shadow:none!important}
 #wrongNotebookScreen .wrong-note-actions .section-icon,#wrongNotebookScreen .wrong-note-actions .hsm-ui-icon{display:none!important}
 #wrongNotebookScreen #wrongNotebookList.selection-mode .wrong-note-actions{display:none!important}
-#hsmReviewDock{position:fixed;top:auto!important;bottom:18px;left:50%;right:auto;width:min(560px,calc(100% - 24px));transform:translateX(-50%);box-sizing:border-box;z-index:950;display:flex;gap:10px;margin:0;padding:10px;border-radius:16px;box-shadow:0 4px 24px #32132622}
-#hsmReviewDock #hsmReviewMore{flex:0 0 46px;min-height:46px;padding:0;margin:0!important;background:#f5eff3;color:#8f145f;border:0;border-radius:11px;font-size:24px!important;box-shadow:none}
+#hsmReviewDock{position:fixed;top:auto!important;bottom:18px;left:50%;right:auto;width:min(560px,calc(100% - 24px));transform:translateX(-50%);box-sizing:border-box;z-index:950;display:flex;gap:10px;margin:0;padding:10px;border-radius:16px;box-shadow:0 4px 24px #131b3222}
+#hsmReviewDock #hsmReviewMore{flex:0 0 46px;min-height:46px;padding:0;margin:0!important;background:#eef2f6;color:#25346b;border:0;border-radius:11px;font-size:24px!important;box-shadow:none}
 #hsmReviewDock #hsmSelectedExam{min-height:46px;border-radius:11px;font-size:15px!important}
-#hsmReviewActions{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:80dvh;overflow:auto;border:1px solid #eadde5;border-radius:22px;padding:20px;background:white;color:#442335;box-shadow:0 18px 60px #32132633}
-#hsmReviewActions::backdrop{background:#29142166}
-.hsm-review-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.hsm-review-sheet-head h2{margin:0!important;font-size:18px!important}.hsm-review-sheet-head button{width:auto;min-height:44px;margin:0;padding:8px 12px;border:0;background:#f6f0f4;color:#795267;border-radius:10px;font-size:14px;box-shadow:none}
+#hsmReviewActions{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:80dvh;overflow:auto;border:1px solid #dce4eb;border-radius:22px;padding:20px;background:white;color:#232b44;box-shadow:0 18px 60px #131b3233}
+#hsmReviewActions::backdrop{background:#14192966}
+.hsm-review-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.hsm-review-sheet-head h2{margin:0!important;font-size:18px!important}.hsm-review-sheet-head button{width:auto;min-height:44px;margin:0;padding:8px 12px;border:0;background:#f0f3f6;color:#525c79;border-radius:10px;font-size:14px;box-shadow:none}
 #hsmReviewActions .hsm-review-menu{position:static;width:auto;padding:0;border:0;box-shadow:none;display:grid;gap:8px}
-#hsmReviewActions .hsm-review-menu button{text-align:left;min-height:50px;padding:12px 16px!important;border-radius:12px;background:#faf6f9!important;font-size:15px!important}
+#hsmReviewActions .hsm-review-menu button{text-align:left;min-height:50px;padding:12px 16px!important;border-radius:12px;background:#f6f8fa!important;font-size:15px!important}
 #hsmReviewActions #wrongDeleteSelectedButton{color:#a33348!important}
-#hsmReviewActions button:focus-visible,#hsmReviewDock button:focus-visible{outline:3px solid #8f145f!important;outline-offset:3px}
-@media(max-width:650px){#hsmReviewDock{bottom:calc(var(--hsm-mobile-nav-height,70px) + env(safe-area-inset-bottom,0px) + 8px);left:12px;right:12px;width:auto;transform:none}#hsmReviewActions{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}#hsmReviewActions::before{content:'';display:block;width:34px;height:4px;margin:-6px auto 18px;border-radius:4px;background:#e4d8e0}}
+#hsmReviewActions button:focus-visible,#hsmReviewDock button:focus-visible{outline:3px solid #25346b!important;outline-offset:3px}
+@media(max-width:650px){#hsmReviewDock{bottom:calc(var(--hsm-mobile-nav-height,70px) + env(safe-area-inset-bottom,0px) + 8px);left:12px;right:12px;width:auto;transform:none}#hsmReviewActions{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}#hsmReviewActions::before{content:'';display:block;width:34px;height:4px;margin:-6px auto 18px;border-radius:4px;background:#d5dfe7}}
 
 /* Inline selection: the main exam action remains in the document flow. */
 #wrongNotebookScreen .wrong-selection-entry{margin:10px 0 0!important;width:100%}
-#wrongNotebookScreen #wrongSelectionModeButton{width:100%!important;min-height:44px;background:#fff!important;border:1px solid #e6d9e1!important;border-radius:12px!important;font-size:14px!important}
+#wrongNotebookScreen #wrongSelectionModeButton{width:100%!important;min-height:44px;background:#fff!important;border:1px solid #d7e0e8!important;border-radius:12px!important;font-size:14px!important}
 #wrongNotebookScreen.hsm-selecting{padding-bottom:24px!important}
 #wrongNotebookScreen #wrongBulkToolbar{margin:10px 0!important}
 #wrongNotebookScreen #hsmReviewMore{min-width:40px;min-height:44px;padding:4px!important;font-size:22px!important}
@@ -47,16 +47,16 @@
 #wrongNotebookScreen .wrong-note-header{margin-bottom:0!important}
 #wrongNotebookScreen #wrongNotebookSummary{margin:4px 0 0!important;font-size:14px!important;line-height:1.5}
 #wrongNotebookScreen #wrongTestOpenButton{height:auto!important;min-height:48px!important;padding:13px 12px!important;margin:18px 0 0!important;border-radius:14px!important;font-size:15px!important;line-height:1.4;box-shadow:none!important}
-#wrongNotebookScreen #wrongTestOpenButton:disabled{background:#f0e9ee!important;color:#897482!important;opacity:1!important}
+#wrongNotebookScreen #wrongTestOpenButton:disabled{background:#e7edf2!important;color:#747989!important;opacity:1!important}
 #wrongNotebookScreen.hsm-selecting .wrong-selection-entry{display:none!important}
-#wrongNotebookScreen #wrongBulkToolbar{padding:4px 8px!important;margin:8px 0 12px!important;border:1px solid #eee4eb!important;border-radius:12px!important;background:#faf7f9!important}
+#wrongNotebookScreen #wrongBulkToolbar{padding:4px 8px!important;margin:8px 0 12px!important;border:1px solid #e3e9ef!important;border-radius:12px!important;background:#f5f9fc!important}
 #wrongNotebookScreen .hsm-selection-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 36px;gap:4px!important;min-height:44px;margin:0!important;padding:0!important}
-#wrongNotebookScreen .hsm-selection-line>span{grid-column:1;grid-row:1;text-align:left;padding-left:4px;font-size:12px!important;white-space:nowrap;color:#806b78}
-#wrongNotebookScreen #wrongSelectedCount{color:#8f145f;font-size:14px;font-weight:700}
+#wrongNotebookScreen .hsm-selection-line>span{grid-column:1;grid-row:1;text-align:left;padding-left:4px;font-size:12px!important;white-space:nowrap;color:#6b7080}
+#wrongNotebookScreen #wrongSelectedCount{color:#25346b;font-size:14px;font-weight:700}
 #wrongNotebookScreen #wrongSelectAllButton{grid-column:2;grid-row:1}
-#wrongNotebookScreen #hsmSelectionCancel{grid-column:3;grid-row:1;color:#806b78!important;font-weight:500!important}
+#wrongNotebookScreen #hsmSelectionCancel{grid-column:3;grid-row:1;color:#6b7080!important;font-weight:500!important}
 #wrongNotebookScreen .hsm-selection-line button{padding:8px!important;min-height:44px!important;font-size:12px!important;white-space:nowrap;border-radius:8px!important}
 #wrongNotebookScreen #hsmReviewMore{grid-column:4;grid-row:1;min-width:36px!important;width:36px!important;padding:0!important;font-size:20px!important}
 #wrongNotebookScreen .hsm-selection-line .hsm-ui-icon{display:none!important}
-#wrongNotebookScreen .hsm-selection-line button:focus-visible{outline:2px solid #8f145f!important;outline-offset:1px}
-#wrongNotebookScreen .hsm-selection-line button:active{background:#f0e5ec!important}
+#wrongNotebookScreen .hsm-selection-line button:focus-visible{outline:2px solid #25346b!important;outline-offset:1px}
+#wrongNotebookScreen .hsm-selection-line button:active{background:#e5ebf0!important}

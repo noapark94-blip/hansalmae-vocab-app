@@ -72,9 +72,9 @@
       '.hsm-app-update-toast{' +
         'position:fixed;left:50%;bottom:max(92px,calc(env(safe-area-inset-bottom) + 76px));' +
         'z-index:200500;max-width:calc(100vw - 32px);padding:11px 16px;' +
-        'border:1px solid rgba(143,20,95,.16);border-radius:999px;' +
-        'background:rgba(68,18,51,.94);color:#fff;' +
-        'box-shadow:0 10px 30px rgba(50,13,38,.24);' +
+        'border:1px solid rgba(37, 52, 107,.16);border-radius:999px;' +
+        'background:rgba(22, 32, 64,.94);color:#fff;' +
+        'box-shadow:0 10px 30px rgba(16, 24, 47,.24);' +
         'font-size:13px;font-weight:750;line-height:1.4;text-align:center;' +
         'transform:translate(-50%,16px);opacity:0;' +
         'transition:opacity .2s ease,transform .2s ease;' +

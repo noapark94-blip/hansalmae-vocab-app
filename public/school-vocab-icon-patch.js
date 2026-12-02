@@ -3,7 +3,7 @@
   if(window.__HSM_SCHOOL_VOCAB_ICON_PATCH__) return;
   window.__HSM_SCHOOL_VOCAB_ICON_PATCH__=true;
 
-  var schoolSvg='<svg viewBox="0 0 32 32" focusable="false"><path d="M5.5 11.5 16 5l10.5 6.5" fill="none" stroke="#8f145f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11.5h16v13H8z" fill="#fff" stroke="#8f145f" stroke-width="1.7"/><path d="M12 15h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3z" fill="#f5d4e5" stroke="#c95b98" stroke-width=".9"/><path d="M18 21.3 20.2 23.5 24.8 18.9" fill="none" stroke="#d0931f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var schoolSvg='<svg viewBox="0 0 32 32" focusable="false"><path d="M5.5 11.5 16 5l10.5 6.5" fill="none" stroke="#25346b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11.5h16v13H8z" fill="#fff" stroke="#25346b" stroke-width="1.7"/><path d="M12 15h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3z" fill="#d4e6f5" stroke="#5b85c8" stroke-width=".9"/><path d="M18 21.3 20.2 23.5 24.8 18.9" fill="none" stroke="#d0931f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function removeDuplicateIcons(root){
     (root||document).querySelectorAll('h2,h3,button').forEach(function(el){

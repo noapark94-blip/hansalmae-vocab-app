@@ -57,7 +57,7 @@
     try { writeOutbox(rows); } catch (_) { persisted = false; }
     var status = document.createElement('div');
     status.setAttribute('role', 'status'); status.dataset.hsmSavePending = '1';
-    status.style.cssText = 'margin:14px 0;font-size:14px;line-height:1.5;color:#7b1653';
+    status.style.cssText = 'margin:14px 0;font-size:14px;line-height:1.5;color:#24366d';
     container.appendChild(status);
     async function save() {
       status.textContent = '학습 결과를 저장하고 있습니다.';

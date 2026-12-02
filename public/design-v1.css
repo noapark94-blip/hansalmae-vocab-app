@@ -8,20 +8,20 @@
 }
 
 :root {
-  --hsm-primary: #8f145f;
-  --hsm-primary-pressed: #701047;
-  --hsm-primary-soft: #fff2f8;
+  --hsm-primary: #25346b;
+  --hsm-primary-pressed: #1c2854;
+  --hsm-primary-soft: #edf6fd;
   --hsm-surface: #ffffff;
-  --hsm-background: #faf7f9;
-  --hsm-text: #251b22;
-  --hsm-text-secondary: #74656e;
-  --hsm-line: #eadfe5;
+  --hsm-background: #f5f9fc;
+  --hsm-text: #1e2b40;
+  --hsm-text-secondary: #617188;
+  --hsm-line: #dce6ef;
   --hsm-success: #2f9c67;
   --hsm-warning: #d39b34;
   --hsm-danger: #c84368;
   --hsm-radius-card: 22px;
   --hsm-radius-control: 14px;
-  --hsm-shadow-card: 0 8px 24px rgba(70, 29, 53, 0.07);
+  --hsm-shadow-card: 0 8px 24px rgba(29, 39, 70, 0.07);
   --hsm-font: "Pretendard Variable", Pretendard, -apple-system,
     BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
 }
@@ -38,7 +38,7 @@ textarea {
 
 body {
   background:
-    radial-gradient(circle at 50% -12%, rgba(143, 20, 95, 0.075), transparent 34%),
+    radial-gradient(circle at 50% -12%, rgba(37, 52, 107, 0.075), transparent 34%),
     var(--hsm-background);
   color: var(--hsm-text);
   letter-spacing: -0.012em;
@@ -81,7 +81,7 @@ h2 {
 
 .card,
 .topbar {
-  border: 1px solid rgba(75, 43, 61, 0.09);
+  border: 1px solid rgba(43, 51, 75, 0.09);
   background: var(--hsm-surface);
   box-shadow: var(--hsm-shadow-card);
   backdrop-filter: none;
@@ -121,7 +121,7 @@ button:active {
 
 button:disabled {
   border-color: transparent;
-  background: #d3c8ce;
+  background: #c0cedb;
   color: #ffffff;
 }
 
@@ -139,7 +139,7 @@ button:disabled {
 .menu-button:hover,
 .ranking-tab:hover,
 .wrong-note-filter button:hover {
-  border-color: #d9bdcc;
+  border-color: #bdc8d9;
   background: var(--hsm-primary-soft);
 }
 
@@ -154,7 +154,7 @@ button:disabled {
 
 .logout-button,
 .danger-button {
-  background: #6f5e68;
+  background: #5e626f;
   box-shadow: none;
 }
 
@@ -173,7 +173,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--hsm-primary);
-  box-shadow: 0 0 0 3px rgba(143, 20, 95, 0.1);
+  box-shadow: 0 0 0 3px rgba(37, 52, 107, 0.1);
 }
 
 .word-card,
@@ -196,7 +196,7 @@ textarea:focus {
 .wrong-test-guide,
 .ranking-rule,
 .empty-message {
-  background: #fdf9fb;
+  background: #f9fbfd;
 }
 
 .history-date,
@@ -265,7 +265,7 @@ textarea:focus {
 
 .progress-wrap,
 .hsm-emblem-progress-track {
-  background: #eee5ea;
+  background: #e3eaf0;
 }
 
 .progress-bar,

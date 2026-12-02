@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <script src="./app-dialogs.js?v=20261202-230"></script>
+  <script src="./app-dialogs.js?v=20261202-231"></script>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261202-230">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261202-231">
   <title>시엔 선생님 시험 관리</title>
   <meta name="description" content="시엔입시전문학원 선생님용 단어시험 출제 및 학생 응시 현황 관리">
   <link rel="canonical" href="https://noapark94-blip.github.io/hansalmae-vocab-app/teacher.html">
@@ -27,22 +27,22 @@
   <meta name="twitter:image" content="https://noapark94-blip.github.io/hansalmae-vocab-app/icon-chick-512.png">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#8f145f" />
+  <meta name="theme-color" content="#25346b" />
   <!-- teacher retake inline menu v3 -->
 <style>
     :root {
-      --primary: #6f4cff;
-      --primary-dark: #5634e8;
-      --primary-soft: #f0ecff;
+      --primary: #2871b7;
+      --primary-dark: #215f9a;
+      --primary-soft: #edf6fd;
       --bg: #f7f7fb;
       --card: #ffffff;
       --text: #232330;
       --muted: #77778a;
-      --line: #e8e7ef;
+      --line: #e5ebf1;
       --success: #16885f;
       --warning: #bd7613;
       --danger: #d84646;
-      --shadow: 0 12px 34px rgba(43, 35, 91, 0.09);
+      --shadow: 0 12px 34px rgba(35, 49, 91, 0.09);
       --radius: 20px;
     }
 
@@ -52,7 +52,7 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at top right, rgba(111, 76, 255, 0.11), transparent 31rem),
+        radial-gradient(circle at top right, rgba(40, 113, 183, 0.11), transparent 31rem),
         var(--bg);
       color: var(--text);
       font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -91,8 +91,8 @@
       place-items: center;
       color: white;
       font-weight: 900;
-      background: linear-gradient(135deg, var(--primary), #9a77ff);
-      box-shadow: 0 9px 24px rgba(111, 76, 255, 0.27);
+      background: linear-gradient(135deg, var(--primary), #5b9bd0);
+      box-shadow: 0 9px 24px rgba(40, 113, 183, 0.27);
     }
 
     h1 {
@@ -142,7 +142,7 @@
 
     .card {
       background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(232, 231, 239, 0.95);
+      border: 1px solid rgba(229, 235, 241, 0.95);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 22px;
@@ -194,7 +194,7 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(111, 76, 255, .11);
+      box-shadow: 0 0 0 4px rgba(40, 113, 183, .11);
     }
 
     textarea {
@@ -260,7 +260,7 @@
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 13px;
-      background: #fffafd;
+      background: #fbfdfe;
     }
 
     .hsm-excel-guide summary {
@@ -476,10 +476,10 @@
       border: 0;
       border-radius: 14px;
       color: white;
-      background: linear-gradient(135deg, var(--primary), #8f69ff);
+      background: linear-gradient(135deg, var(--primary), #3985bd);
       padding: 14px 18px;
       font-weight: 900;
-      box-shadow: 0 10px 22px rgba(111, 76, 255, .23);
+      box-shadow: 0 10px 22px rgba(40, 113, 183, .23);
     }
 
     .primary-btn:disabled {
@@ -613,8 +613,8 @@
       padding: 9px;
       border: 1px solid var(--line);
       border-radius: 13px;
-      background: #fff7fb;
-      box-shadow: inset 0 0 0 1px rgba(148, 26, 101, .03);
+      background: #f8fbfe;
+      box-shadow: inset 0 0 0 1px rgba(43, 64, 125, .03);
     }
 
     .retake-menu-wrap.open .retake-dropdown {
@@ -637,7 +637,7 @@
 
     .retake-dropdown button:hover:not(:disabled) {
       border-color: var(--hsm-300);
-      background: #f8eaf2;
+      background: #eaf1f8;
       color: var(--primary);
     }
 
@@ -655,13 +655,13 @@
     }
 
     .cancelled-pill {
-      background: #f3f0f5;
-      color: #7b6f82;
+      background: #eff3f6;
+      color: #6f7482;
     }
 
     .exam-card.cancelled {
       opacity: .76;
-      background: #faf9fb;
+      background: #f9fafb;
     }
 
     .word-detail-list {
@@ -693,7 +693,7 @@
     }
 
     .word-detail-meaning {
-      color: #393747;
+      color: #373b47;
     }
 
     .word-detail-example {
@@ -714,7 +714,7 @@
       inset: 0;
       display: none;
       place-items: center;
-      background: rgba(25, 22, 45, .34);
+      background: rgba(22, 28, 45, .34);
       backdrop-filter: blur(3px);
       z-index: 1000;
     }
@@ -751,7 +751,7 @@
       padding: 13px 18px;
       border-radius: 13px;
       color: white;
-      background: #292735;
+      background: #272b35;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
@@ -775,7 +775,7 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: rgba(20, 18, 36, .46);
+      background: rgba(18, 22, 36, .46);
       z-index: 1100;
     }
 
@@ -809,7 +809,7 @@
       height: 36px;
       border: 0;
       border-radius: 50%;
-      background: #f0eff5;
+      background: #eef2f6;
       font-size: 21px;
     }
 
@@ -877,39 +877,39 @@
        학생용 앱과 통일한 시엔 프리미엄 테마
        ========================================================= */
     :root {
-      --primary: #8f145f;
-      --primary-dark: #541038;
-      --primary-soft: #f7e9f0;
-      --bg: #f7eef3;
+      --primary: #25346b;
+      --primary-dark: #1c2854;
+      --primary-soft: #edf6fd;
+      --bg: #eef3f7;
       --card: #ffffff;
-      --text: #251b22;
-      --muted: #806c77;
-      --line: #ead6e1;
+      --text: #1e2b40;
+      --muted: #6c7180;
+      --line: #d6e1ea;
       --success: #2f9c67;
       --warning: #d39b34;
       --danger: #d54f72;
-      --shadow: 0 18px 45px rgba(79, 18, 55, 0.13);
+      --shadow: 0 18px 45px rgba(24, 36, 73, 0.13);
       --radius: 24px;
-      --hsm-900: #4d1237;
-      --hsm-800: #651446;
-      --hsm-700: #7d1655;
-      --hsm-600: #941a65;
-      --hsm-500: #ac347b;
-      --hsm-300: #d998ba;
-      --hsm-200: #ebc7d9;
-      --hsm-100: #f7e9f0;
-      --hsm-050: #fff8fb;
+      --hsm-900: #182447;
+      --hsm-800: #1e2d5b;
+      --hsm-700: #20305f;
+      --hsm-600: #2b407d;
+      --hsm-500: #3854a8;
+      --hsm-300: #98b1d9;
+      --hsm-200: #c7daeb;
+      --hsm-100: #edf6fd;
+      --hsm-050: #f7fbfe;
     }
 
     html {
-      background: #f7eef3;
+      background: #eef3f7;
     }
 
     body {
       background:
-        radial-gradient(circle at 15% 0%, rgba(216, 151, 186, 0.28), transparent 34%),
-        radial-gradient(circle at 92% 8%, rgba(172, 52, 123, 0.12), transparent 30%),
-        linear-gradient(180deg, #fffafd 0%, #f7eef3 50%, #f2e8ee 100%);
+        radial-gradient(circle at 15% 0%, rgba(151, 176, 216, 0.28), transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(56, 84, 168, 0.12), transparent 30%),
+        linear-gradient(180deg, #fbfdfe 0%, #eef3f7 50%, #e8edf2 100%);
       color: var(--text);
     }
 
@@ -923,10 +923,10 @@
       top: auto;
       z-index: 50;
       padding: 15px 18px;
-      border: 1px solid rgba(148, 26, 101, 0.10);
+      border: 1px solid rgba(43, 64, 125, 0.10);
       border-radius: 22px;
       background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 8px 20px rgba(79, 18, 55, 0.08);
+      box-shadow: 0 8px 20px rgba(24, 36, 73, 0.08);
       backdrop-filter: blur(16px);
     }
 
@@ -936,7 +936,7 @@
       object-fit: cover;
       border-radius: 16px;
       background: #ffffff;
-      box-shadow: 0 9px 22px rgba(79, 18, 55, 0.16);
+      box-shadow: 0 9px 22px rgba(24, 36, 73, 0.16);
     }
 
     h1 {
@@ -951,7 +951,7 @@
     }
 
     .tabs {
-      background: linear-gradient(180deg, #fffafd, #f8eaf1);
+      background: linear-gradient(180deg, #fbfdfe, #eaf1f8);
       border: 1px solid var(--hsm-200);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
     }
@@ -961,20 +961,20 @@
     }
 
     .tab-btn:hover {
-      background: #f1dce7;
+      background: #dce7f1;
       color: var(--hsm-900);
     }
 
     .tab-btn.active {
       color: #ffffff;
       background: linear-gradient(135deg, var(--hsm-800), var(--hsm-500));
-      box-shadow: 0 7px 16px rgba(125, 22, 85, 0.20);
+      box-shadow: 0 7px 16px rgba(32, 48, 95, 0.20);
     }
 
     .card {
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(148, 26, 101, 0.09);
+      border: 1px solid rgba(43, 64, 125, 0.09);
       border-radius: var(--radius);
       background: rgba(255, 255, 255, 0.95);
       box-shadow: var(--shadow);
@@ -1002,7 +1002,7 @@
       min-height: 52px;
       border: 1px solid var(--line);
       border-radius: 15px;
-      background: #fffdfE;
+      background: #fdfeff;
       color: var(--text);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
     }
@@ -1017,14 +1017,14 @@
     select:focus,
     textarea:focus {
       border-color: var(--hsm-600);
-      box-shadow: 0 0 0 4px rgba(148, 26, 101, 0.12);
+      box-shadow: 0 0 0 4px rgba(43, 64, 125, 0.12);
     }
 
     .choice span {
       border-color: var(--line);
-      background: linear-gradient(180deg, #ffffff, #fffafd);
+      background: linear-gradient(180deg, #ffffff, #fbfdfe);
       color: var(--muted);
-      box-shadow: 0 5px 14px rgba(79, 18, 55, 0.04);
+      box-shadow: 0 5px 14px rgba(24, 36, 73, 0.04);
     }
 
     .choice span:hover {
@@ -1034,9 +1034,9 @@
 
     .choice input:checked + span {
       border-color: var(--hsm-500);
-      background: linear-gradient(180deg, #fff6fb, #f2dce8);
+      background: linear-gradient(180deg, #f8fbfd, #dce8f2);
       color: var(--hsm-800);
-      box-shadow: 0 0 0 3px rgba(148, 26, 101, 0.09);
+      box-shadow: 0 0 0 3px rgba(43, 64, 125, 0.09);
     }
 
     .primary-btn,
@@ -1046,12 +1046,12 @@
 
     .primary-btn {
       border-radius: 16px;
-      box-shadow: 0 10px 22px rgba(125, 22, 85, 0.22);
+      box-shadow: 0 10px 22px rgba(32, 48, 95, 0.22);
     }
 
     .primary-btn:hover {
       background: linear-gradient(135deg, var(--hsm-900), var(--hsm-600));
-      box-shadow: 0 13px 26px rgba(125, 22, 85, 0.27);
+      box-shadow: 0 13px 26px rgba(32, 48, 95, 0.27);
       transform: translateY(-1px);
     }
 
@@ -1059,7 +1059,7 @@
     .small-btn,
     .close-btn {
       border-color: var(--hsm-200);
-      background: linear-gradient(180deg, #fff8fb, #f5e6ee);
+      background: linear-gradient(180deg, #f7fbfe, #e6eef5);
       color: var(--hsm-700);
     }
 
@@ -1067,7 +1067,7 @@
     .small-btn:hover,
     .close-btn:hover {
       border-color: var(--hsm-300);
-      background: #f1dce7;
+      background: #dce7f1;
       color: var(--hsm-900);
     }
 
@@ -1083,7 +1083,7 @@
     .count-badge,
     .status-pill {
       border: 1px solid var(--hsm-200);
-      background: #f7e9f0;
+      background: #edf6fd;
       color: var(--hsm-700);
     }
 
@@ -1094,30 +1094,30 @@
     .status-table-wrap,
     .word-detail-item {
       border-color: var(--line);
-      background: linear-gradient(180deg, #ffffff, #fffafd);
-      box-shadow: 0 6px 16px rgba(79, 18, 55, 0.045);
+      background: linear-gradient(180deg, #ffffff, #fbfdfe);
+      box-shadow: 0 6px 16px rgba(24, 36, 73, 0.045);
     }
 
     .student-item:hover,
     .exam-card:hover {
       border-color: var(--hsm-300);
-      background: #fff8fb;
+      background: #f7fbfe;
     }
 
     .loading-overlay {
-      background: rgba(77, 18, 55, 0.24);
+      background: rgba(24, 36, 71, 0.24);
       backdrop-filter: blur(5px);
     }
 
     .loading-box,
     .modal {
-      border: 1px solid rgba(148, 26, 101, 0.10);
+      border: 1px solid rgba(43, 64, 125, 0.10);
       background: rgba(255,255,255,.97);
-      box-shadow: 0 24px 60px rgba(79, 18, 55, 0.20);
+      box-shadow: 0 24px 60px rgba(24, 36, 73, 0.20);
     }
 
     .spinner {
-      border-color: rgba(148, 26, 101, 0.17);
+      border-color: rgba(43, 64, 125, 0.17);
       border-top-color: var(--hsm-600);
     }
 
@@ -1167,9 +1167,9 @@
       margin: 0;
       padding: 8px 11px;
       border-radius: 10px;
-      border: 1px solid #8f145f;
-      background: #fff7fb;
-      color: #8f145f;
+      border: 1px solid #25346b;
+      background: #f8fbfe;
+      color: #25346b;
       font-size: 13px;
       font-weight: 800;
       box-shadow: none;
@@ -1177,14 +1177,14 @@
     }
 
     .mini-action-btn:hover:not(:disabled) {
-      background: #8f145f;
+      background: #25346b;
       color: #ffffff;
     }
 
     .mini-action-btn:disabled {
-      border-color: #ddd4d9;
-      background: #f4f1f3;
-      color: #9a9096;
+      border-color: #ced9e3;
+      background: #eff3f6;
+      color: #90949a;
       cursor: default;
     }
 
@@ -1217,10 +1217,10 @@
       display: inline-flex;
       align-items: center;
       padding: 5px 9px;
-      border: 1px solid #d9a8c3;
+      border: 1px solid #a8bbd9;
       border-radius: 999px;
-      background: #fff1f8;
-      color: #8f145f;
+      background: #f3f8fd;
+      color: #25346b;
       font-size: 12px;
       font-weight: 900;
       white-space: nowrap;
@@ -1228,9 +1228,9 @@
 
 </style>
 <link rel="stylesheet" href="./ui-icons.css?v=1">
-<link rel="stylesheet" href="./teacher-modern.css?v=20261202-230">
-  <link rel="stylesheet" href="./app-dialogs.css?v=20261202-230">
-<link rel="stylesheet" href="./teacher-workspace.css?v=20261202-230">
+<link rel="stylesheet" href="./teacher-modern.css?v=20261202-231">
+  <link rel="stylesheet" href="./app-dialogs.css?v=20261202-231">
+<link rel="stylesheet" href="./teacher-workspace.css?v=20261202-231">
 </head>
 <body class="hsm-teacher-workspace">
   <main class="app">
@@ -1531,8 +1531,8 @@ protect	보호하다"></textarea>
     </div>
   </div>
 
-  <script src="./config.js?v=20261202-230"></script>
-  <script src="./app-update.js?v=20261202-230"></script>
+  <script src="./config.js?v=20261202-231"></script>
+  <script src="./app-update.js?v=20261202-231"></script>
   <script>
     const API_URL =
       window.HANSALMAE_CONFIG && window.HANSALMAE_CONFIG.apiUrl;
@@ -2843,10 +2843,10 @@ protect	보호하다"></textarea>
         .replaceAll("'", '&#039;');
     }
   </script>
-  <script src="./ui-icons.js?v=20261202-230"></script>
-<script src="./teacher-exam-live.js?v=20261202-230"></script>
-<link rel="stylesheet" href="./teacher-settings.css?v=20261202-230">
-<script src="./teacher-settings.js?v=20261202-230"></script>
+  <script src="./ui-icons.js?v=20261202-231"></script>
+<script src="./teacher-exam-live.js?v=20261202-231"></script>
+<link rel="stylesheet" href="./teacher-settings.css?v=20261202-231">
+<script src="./teacher-settings.js?v=20261202-231"></script>
 </body>
 </html>
 

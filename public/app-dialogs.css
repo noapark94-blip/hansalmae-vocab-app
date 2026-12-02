@@ -1,21 +1,21 @@
 /* Shared app dialogs: intrinsic height and wrapping at every text boundary. */
-dialog.hsm-app-dialog{box-sizing:border-box;width:calc(100% - 40px);max-width:400px;max-height:85vh;max-height:85dvh;margin:auto;padding:26px;border:1px solid #eee5eb;border-radius:24px;background:#fff;color:#30232d;box-shadow:0 24px 80px #30102030;overflow:auto;font-family:inherit;text-align:left;overscroll-behavior:contain;color-scheme:light}
-dialog.hsm-app-dialog::backdrop{background:rgba(35,21,32,.38);backdrop-filter:blur(3px)}
+dialog.hsm-app-dialog{box-sizing:border-box;width:calc(100% - 40px);max-width:400px;max-height:85vh;max-height:85dvh;margin:auto;padding:26px;border:1px solid #e3eaf0;border-radius:24px;background:#fff;color:#232630;box-shadow:0 24px 80px #10183030;overflow:auto;font-family:inherit;text-align:left;overscroll-behavior:contain;color-scheme:light}
+dialog.hsm-app-dialog::backdrop{background:rgba(21, 24, 35,.38);backdrop-filter:blur(3px)}
 dialog.hsm-app-dialog form{display:block;margin:0;min-width:0}
-dialog.hsm-app-dialog .hsm-dialog-mark{display:grid;place-items:center;width:38px;height:38px;margin:0 0 16px;border-radius:13px;background:#f6edf3;color:#8f145f;font-size:22px;font-weight:700}
-dialog.hsm-app-dialog h2{display:block;text-align:left;padding:0;width:100%;min-width:0;margin:0;color:#431333;font-size:21px;line-height:1.4;font-weight:750;letter-spacing:-.5px;overflow-wrap:anywhere;word-break:keep-all}
-dialog.hsm-app-dialog .hsm-dialog-message{text-align:left;padding:0;min-width:0;margin:12px 0 0;color:#766975;font-size:15px;font-weight:400;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+dialog.hsm-app-dialog .hsm-dialog-mark{display:grid;place-items:center;width:38px;height:38px;margin:0 0 16px;border-radius:13px;background:#edf2f6;color:#25346b;font-size:22px;font-weight:700}
+dialog.hsm-app-dialog h2{display:block;text-align:left;padding:0;width:100%;min-width:0;margin:0;color:#162040;font-size:21px;line-height:1.4;font-weight:750;letter-spacing:-.5px;overflow-wrap:anywhere;word-break:keep-all}
+dialog.hsm-app-dialog .hsm-dialog-message{text-align:left;padding:0;min-width:0;margin:12px 0 0;color:#696c76;font-size:15px;font-weight:400;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
 dialog.hsm-app-dialog .hsm-dialog-field{margin-top:20px;min-width:0}
-dialog.hsm-app-dialog label{display:block;text-align:left;margin:0 0 8px;padding:0;color:#6a5364;font-size:13px;font-weight:650}
-dialog.hsm-app-dialog input{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;height:auto;margin:0;line-height:1.5;padding:11px 13px;border:1px solid #ded1dc;border-radius:12px;background:#fcfafc;color:#30232d;font:inherit;font-size:16px;outline:none}
-dialog.hsm-app-dialog input:focus{border-color:#961967;box-shadow:0 0 0 3px #96196712}
+dialog.hsm-app-dialog label{display:block;text-align:left;margin:0 0 8px;padding:0;color:#53596a;font-size:13px;font-weight:650}
+dialog.hsm-app-dialog input{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;height:auto;margin:0;line-height:1.5;padding:11px 13px;border:1px solid #ccd8e3;border-radius:12px;background:#fafbfc;color:#232630;font:inherit;font-size:16px;outline:none}
+dialog.hsm-app-dialog input:focus{border-color:#2c4283;box-shadow:0 0 0 3px #2c428312}
 dialog.hsm-app-dialog .hsm-dialog-validation{margin:8px 0 0;color:#b33458;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 dialog.hsm-app-dialog .hsm-dialog-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:26px}
 dialog.hsm-app-dialog .hsm-dialog-actions.is-single{grid-template-columns:minmax(0,1fr)}
-dialog.hsm-app-dialog button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:46px;height:auto;margin:0;padding:12px 10px;border:1px solid transparent;border-radius:12px;background:#f3eef2;color:#705a6b;font:inherit;font-size:15px;font-weight:700;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-shadow:none;transform:none;text-align:center;cursor:pointer}
-dialog.hsm-app-dialog button[data-accept]{background:#8f145f;color:white}
+dialog.hsm-app-dialog button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:46px;height:auto;margin:0;padding:12px 10px;border:1px solid transparent;border-radius:12px;background:#ecf1f5;color:#5a6070;font:inherit;font-size:15px;font-weight:700;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-shadow:none;transform:none;text-align:center;cursor:pointer}
+dialog.hsm-app-dialog button[data-accept]{background:#25346b;color:white}
 dialog.hsm-app-dialog button.is-danger{background:#fff1f4;color:#ae3154;border-color:#f1d6de}
-dialog.hsm-app-dialog button:focus-visible{outline:3px solid #bb80a8;outline-offset:3px}
+dialog.hsm-app-dialog button:focus-visible{outline:3px solid #8097bb;outline-offset:3px}
 dialog.hsm-app-dialog [hidden]{display:none!important}
 #personalBookDialog{box-sizing:border-box;max-height:85vh;max-height:85dvh;overflow:auto}
 #personalBookDialog h2,#personalBookDialog p,#personalBookDialog button{overflow-wrap:anywhere;word-break:keep-all}
@@ -29,37 +29,37 @@ dialog.hsm-app-dialog form>*,dialog.hsm-app-dialog .hsm-dialog-field>*{box-sizin
 
 /* Book destination picker: one icon, a readable left-aligned list, above navigation. */
 #personalBookPickerModal{z-index:200100}
-#personalBookPickerModal .hsm-picker-sheet{box-sizing:border-box;width:min(calc(100% - 24px),440px);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:12px;padding:12px 20px max(20px,env(safe-area-inset-bottom));border:1px solid #eee5eb;border-radius:24px;background:#fff;box-shadow:0 20px 70px #30102026;overscroll-behavior:contain}
-#personalBookPickerModal .hsm-picker-handle{width:32px;height:4px;margin:0 auto 20px;background:#e2d7df}
+#personalBookPickerModal .hsm-picker-sheet{box-sizing:border-box;width:min(calc(100% - 24px),440px);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:12px;padding:12px 20px max(20px,env(safe-area-inset-bottom));border:1px solid #e3eaf0;border-radius:24px;background:#fff;box-shadow:0 20px 70px #10183026;overscroll-behavior:contain}
+#personalBookPickerModal .hsm-picker-handle{width:32px;height:4px;margin:0 auto 20px;background:#d3dde6}
 #personalBookPickerModal .hsm-picker-header{gap:12px;margin:0 0 20px;align-items:flex-start}
 #personalBookPickerModal .hsm-picker-header>div{flex:1;min-width:0}
 #personalBookPickerModal h3{display:block;margin:0;font-size:20px;font-weight:750;line-height:1.4;letter-spacing:-.4px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 #personalBookPickerModal .hsm-picker-header p{margin:7px 0 0;font-size:13px;line-height:1.6;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
-#personalBookPickerModal .hsm-picker-close{flex:0 0 40px;display:grid;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;background:#f6f2f5;color:#816a7a;font-size:25px;font-weight:400;border:0;transform:none}
+#personalBookPickerModal .hsm-picker-close{flex:0 0 40px;display:grid;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;background:#f1f4f7;color:#6a7081;font-size:25px;font-weight:400;border:0;transform:none}
 #personalBookPickerModal .hsm-picker-list{gap:8px}
-#personalBookPickerModal .hsm-picker-book{box-sizing:border-box;display:grid!important;grid-template-columns:36px minmax(0,1fr) 16px;gap:12px;min-height:72px;margin:0;padding:14px;border:1px solid #eee6ec;border-radius:14px;background:#fff;text-align:left;box-shadow:none;transform:none}
-#personalBookPickerModal .hsm-picker-book:hover{background:#fcf7fa;border-color:#d9bccd}
-#personalBookPickerModal .hsm-picker-book-icon{width:36px;height:36px;border-radius:11px;background:#f7eef4;color:#962465}
+#personalBookPickerModal .hsm-picker-book{box-sizing:border-box;display:grid!important;grid-template-columns:36px minmax(0,1fr) 16px;gap:12px;min-height:72px;margin:0;padding:14px;border:1px solid #e4eaf0;border-radius:14px;background:#fff;text-align:left;box-shadow:none;transform:none}
+#personalBookPickerModal .hsm-picker-book:hover{background:#f7fafc;border-color:#bcc7d9}
+#personalBookPickerModal .hsm-picker-book-icon{width:36px;height:36px;border-radius:11px;background:#eef3f7;color:#2f468c}
 #personalBookPickerModal .hsm-picker-book-icon .hsm-ui-icon{width:20px;height:20px}
 #personalBookPickerModal .hsm-picker-book-name{font-size:15px;font-weight:650;line-height:1.5;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip}
-#personalBookPickerModal .hsm-picker-book-meta{margin-top:3px;font-size:12px;font-weight:400;line-height:1.4;color:#96858f}
-#personalBookPickerModal .hsm-picker-book-arrow{font-size:22px;font-weight:400;text-align:right;color:#b69baa}
+#personalBookPickerModal .hsm-picker-book-meta{margin-top:3px;font-size:12px;font-weight:400;line-height:1.4;color:#858c96}
+#personalBookPickerModal .hsm-picker-book-arrow{font-size:22px;font-weight:400;text-align:right;color:#9ba5b6}
 #personalBookPickerModal button>.hsm-ui-icon{display:none!important}
-#personalBookPickerModal .hsm-picker-new-book{margin-top:14px;min-height:46px;height:auto;padding:12px;border:0;border-radius:12px;background:#f7eff4;color:#8f145f;font-size:14px;font-weight:650;line-height:1.5;white-space:normal;word-break:keep-all;box-shadow:none;transform:none}
-#personalBookPickerModal .hsm-picker-cancel{margin:8px 0 0;min-height:44px;padding:10px;background:transparent;border:0;color:#96858f;font-size:13px;font-weight:500;box-shadow:none}
+#personalBookPickerModal .hsm-picker-new-book{margin-top:14px;min-height:46px;height:auto;padding:12px;border:0;border-radius:12px;background:#eff3f7;color:#25346b;font-size:14px;font-weight:650;line-height:1.5;white-space:normal;word-break:keep-all;box-shadow:none;transform:none}
+#personalBookPickerModal .hsm-picker-cancel{margin:8px 0 0;min-height:44px;padding:10px;background:transparent;border:0;color:#858c96;font-size:13px;font-weight:500;box-shadow:none}
 
 /* Compact shared message dialogs across student and teacher screens. */
-dialog.hsm-app-dialog{width:calc(100% - 40px);max-width:360px;padding:24px 22px 20px;border:1px solid #eee6ec;border-radius:20px;box-shadow:0 18px 56px #30102024}
-dialog.hsm-app-dialog::backdrop{background:rgba(35,21,32,.3);backdrop-filter:blur(3px)}
+dialog.hsm-app-dialog{width:calc(100% - 40px);max-width:360px;padding:24px 22px 20px;border:1px solid #e4eaf0;border-radius:20px;box-shadow:0 18px 56px #10183024}
+dialog.hsm-app-dialog::backdrop{background:rgba(21, 24, 35,.3);backdrop-filter:blur(3px)}
 dialog.hsm-app-dialog .hsm-dialog-mark{display:none}
-dialog.hsm-app-dialog h2{font-size:19px;font-weight:700;line-height:1.45;letter-spacing:-.4px;color:#492c3e;outline:none!important;box-shadow:none!important}
+dialog.hsm-app-dialog h2{font-size:19px;font-weight:700;line-height:1.45;letter-spacing:-.4px;color:#2c3349;outline:none!important;box-shadow:none!important}
 dialog.hsm-app-dialog h2>.hsm-ui-icon{display:none!important}
-dialog.hsm-app-dialog .hsm-dialog-message{margin:10px 0 0;font-size:14px;line-height:1.7;color:#82717d}
+dialog.hsm-app-dialog .hsm-dialog-message{margin:10px 0 0;font-size:14px;line-height:1.7;color:#717582}
 dialog.hsm-app-dialog .hsm-dialog-field{margin-top:16px}
 dialog.hsm-app-dialog .hsm-dialog-actions{gap:8px;margin-top:22px}
 dialog.hsm-app-dialog button{min-height:44px;padding:11px 12px;border-radius:11px;font-size:14px;font-weight:600}
-dialog.hsm-app-dialog button[data-cancel]{background:#f5f1f4;color:#8a7683;border-color:transparent}
-dialog.hsm-app-dialog button[data-accept]{background:#8f145f;color:#fff;border-color:transparent}
+dialog.hsm-app-dialog button[data-cancel]{background:#f0f3f6;color:#767b8a;border-color:transparent}
+dialog.hsm-app-dialog button[data-accept]{background:#25346b;color:#fff;border-color:transparent}
 dialog.hsm-app-dialog button.is-danger{background:#ac3d60;color:#fff;border-color:transparent}
 dialog.hsm-app-dialog button:focus,dialog.hsm-app-dialog button:focus-visible{outline:none!important;box-shadow:none!important}
 dialog.hsm-app-dialog input{min-height:46px;border-radius:10px}

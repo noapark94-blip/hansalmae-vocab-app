@@ -2,9 +2,9 @@
 @media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
   body.hsm-student-app-open{padding:28px 36px 40px}
   body.hsm-student-app-open>.container{width:100%;max-width:1200px;margin:0 auto}
-  body.hsm-student-app-open .topbar{display:flex;flex-direction:column;align-items:stretch;gap:18px;margin-bottom:24px;padding:22px 26px!important;border:1px solid #eadfe7;border-radius:20px;background:#fff;box-shadow:0 8px 24px #50233a06}
+  body.hsm-student-app-open .topbar{display:flex;flex-direction:column;align-items:stretch;gap:18px;margin-bottom:24px;padding:22px 26px!important;border:1px solid #dde5ec;border-radius:20px;background:#fff;box-shadow:0 8px 24px #232e5006}
   body.hsm-student-app-open .topbar-title{width:100%;text-align:left;justify-content:flex-start!important}
-  body.hsm-student-app-open .topbar-menu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding-top:14px;border-top:1px solid #f0e8ed}
+  body.hsm-student-app-open .topbar-menu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding-top:14px;border-top:1px solid #e7ecf1}
   body.hsm-student-app-open .topbar-menu>button{flex:0 0 auto;width:auto;min-width:0;min-height:42px;margin:0;padding:10px 14px;border-radius:11px;font-size:13px;line-height:1.35}
   body.hsm-student-app-open .topbar-menu>.logout-button{margin-left:auto}
   #hsmLauncherHome{padding:32px 40px 28px}
@@ -17,7 +17,7 @@
   #hsmLauncherHome .hsm-launcher-study-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   #hsmLauncherHome .hsm-launcher-manage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   #hsmLauncherHome .hsm-launcher-tile{padding:20px!important;min-height:126px!important;transition:border-color .16s,box-shadow .16s}
-  #hsmLauncherHome .hsm-launcher-tile:hover{border-color:#cfa7be;box-shadow:0 6px 18px #50233a0b!important}
+  #hsmLauncherHome .hsm-launcher-tile:hover{border-color:#a7b6cf;box-shadow:0 6px 18px #232e500b!important}
   #hsmLauncherHome .hsm-launcher-tile-copy strong{font-size:17px}
   #hsmLauncherHome .hsm-launcher-tile-copy span{font-size:12px}
   #hsmLauncherHome .hsm-launcher-manage-grid .hsm-launcher-tile{min-height:84px!important;padding:16px!important}

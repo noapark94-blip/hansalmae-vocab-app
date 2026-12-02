@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261202-230';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261202-231';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -105,7 +105,7 @@ const OPTIONAL_ASSETS = [
 
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
-    return cache.addAll(REQUIRED_ASSETS).then(function () {
+    return cache.addAll(REQUIRED_ASSETS.map(function (asset) { return new Request(asset, { cache: 'reload' }); })).then(function () {
       return Promise.all(OPTIONAL_ASSETS.map(function (asset) {
         // Refresh replaced artwork instead of copying an old HTTP-cache response.
         const request = asset.startsWith('./images/emblems/') ? new Request(asset, { cache: 'reload' }) : asset;

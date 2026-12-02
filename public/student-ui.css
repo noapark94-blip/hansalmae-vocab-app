@@ -1,54 +1,54 @@
 /* Shared student surfaces, with mobile controls sized independently of text inputs. */
 #mainApp{--hsm-page-gap:16px}
-#mainApp>.card{padding:24px;border-radius:22px;box-shadow:0 6px 22px rgba(70,29,53,.045)}
+#mainApp>.card{padding:24px;border-radius:22px;box-shadow:0 6px 22px rgba(29, 39, 70,.045)}
 #mainApp>.card>h2,#mainApp .vocab-header h2,#mainApp .wrong-note-header h2{margin:0 0 8px;text-align:left;font-size:24px;line-height:1.3;letter-spacing:-.035em}
-#mainApp>.card>.subtitle{text-align:left;margin:0 0 20px;font-size:14px;line-height:1.6;color:#78636e}
+#mainApp>.card>.subtitle{text-align:left;margin:0 0 20px;font-size:14px;line-height:1.6;color:#617188}
 #mainApp .wrong-note-header,#mainApp .vocab-header{margin-bottom:16px}
-#mainApp input[type=checkbox]{box-sizing:border-box;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;flex:0 0 22px;accent-color:#8f145f}
-#mainApp input[type=radio]{min-height:20px;width:20px;height:20px;accent-color:#8f145f}
-#mainApp button:focus-visible,#hsmSchoolStudentPage button:focus-visible,#hsmSchoolContentPage button:focus-visible{outline:3px solid #8f145f!important;outline-offset:3px}
-#mainApp .empty-message{padding:28px 16px;border:1px dashed #e8dce3;border-radius:16px;background:#fcfafb;font-size:14px;line-height:1.7;color:#78636e}
+#mainApp input[type=checkbox]{box-sizing:border-box;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;flex:0 0 22px;accent-color:#25346b}
+#mainApp input[type=radio]{min-height:20px;width:20px;height:20px;accent-color:#25346b}
+#mainApp button:focus-visible,#hsmSchoolStudentPage button:focus-visible,#hsmSchoolContentPage button:focus-visible{outline:3px solid #25346b!important;outline-offset:3px}
+#mainApp .empty-message{padding:28px 16px;border:1px dashed #dae3ea;border-radius:16px;background:#fafbfc;font-size:14px;line-height:1.7;color:#617188}
 #mainApp .loading:empty{display:none}
 #mainApp .my-section-title{margin:22px 0 12px;font-size:16px}
 #myPageScreen .learning-shortcuts{gap:10px}
-#myPageScreen .learning-shortcuts .learning-shortcut{padding:16px 38px 16px 16px!important;min-height:0!important;border:1px solid #eadfe5!important;border-radius:16px!important;box-shadow:none!important;background:#fff!important}
+#myPageScreen .learning-shortcuts .learning-shortcut{padding:16px 38px 16px 16px!important;min-height:0!important;border:1px solid #dce6ef!important;border-radius:16px!important;box-shadow:none!important;background:#fff!important}
 #myPageScreen .learning-shortcuts .shortcut-title{font-size:17px!important;margin:0 0 7px!important;gap:8px!important;line-height:1.35!important}
-#myPageScreen .learning-shortcuts .shortcut-description{font-size:13px!important;line-height:1.5!important;margin:0 0 7px!important;color:#78636e!important;word-break:keep-all;overflow-wrap:anywhere}
-#myPageScreen .learning-shortcuts .shortcut-count{font-size:13px!important;line-height:1.45!important;margin:0!important;color:#8f145f!important}
+#myPageScreen .learning-shortcuts .shortcut-description{font-size:13px!important;line-height:1.5!important;margin:0 0 7px!important;color:#617188!important;word-break:keep-all;overflow-wrap:anywhere}
+#myPageScreen .learning-shortcuts .shortcut-count{font-size:13px!important;line-height:1.45!important;margin:0!important;color:#25346b!important}
 #myPageScreen .learning-shortcuts .section-icon{width:26px!important;height:26px!important;flex:0 0 26px!important}
 #myPageScreen .learning-shortcuts .section-icon svg{width:26px!important;height:26px!important}
 #myPageScreen .experience-card,#myPageScreen .hsm-emblem-card{padding:16px;border-radius:16px;box-shadow:none}
 #myPageScreen .my-summary{gap:8px;margin:16px 0}
 #myPageScreen .my-summary-card{padding:14px 10px;border-radius:14px;box-shadow:none}
 #myPageScreen .my-summary-value{font-size:25px}
-#personalVocabularyScreen .book-manager{padding:12px;margin:12px 0 16px;background:#fcfafb;border:1px solid #eadfe5;border-radius:16px}
+#personalVocabularyScreen .book-manager{padding:12px;margin:12px 0 16px;background:#fafbfc;border:1px solid #dce6ef;border-radius:16px}
 #personalVocabularyScreen .book-select-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 #personalVocabularyScreen .book-select-row>div{min-width:0}
 #personalVocabularyScreen .book-select-row label{font-size:13px;margin:0 0 7px}
 #personalVocabularyScreen .book-select-row select{margin:0;min-height:44px;padding:9px 10px;font-size:16px}
-#personalVocabularyScreen .book-select-row>button{width:auto;min-width:0;min-height:44px;padding:9px 10px;font-size:13px;background:#fff;color:#8f145f;border:1px solid #e8dce3}
+#personalVocabularyScreen .book-select-row>button{width:auto;min-width:0;min-height:44px;padding:9px 10px;font-size:13px;background:#fff;color:#25346b;border:1px solid #dae3ea}
 #personalVocabularyScreen .book-management{margin-top:8px}
-#personalVocabularyScreen .book-management>summary{cursor:pointer;padding:10px 2px;font-size:13px;color:#78636e}
+#personalVocabularyScreen .book-management>summary{cursor:pointer;padding:10px 2px;font-size:13px;color:#617188}
 #personalVocabularyScreen .book-action-row{margin-top:2px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #personalVocabularyScreen .book-action-row button{width:100%;min-height:44px;padding:9px;font-size:13px}
 #personalVocabularyScreen .book-action-row .danger-button{background:#fff4f6;color:#a13755;border:1px solid #efdce1}
-#personalVocabularyScreen .personal-book-label{background:#f8eef4;color:#8f145f;font-size:12px;margin-bottom:8px}
+#personalVocabularyScreen .personal-book-label{background:#eef3f8;color:#25346b;font-size:12px;margin-bottom:8px}
 #personalVocabularyScreen .personal-item,#wrongNotebookScreen .wrong-note-item{border-radius:16px;box-shadow:none;margin-top:10px;padding:16px}
 #mainApp .wrong-note-actions button,#mainApp .personal-item-actions button{min-height:44px;border-radius:12px;font-size:13px}
 #mainApp .ranking-tabs,#mainApp .wrong-note-filter{gap:8px}
 #mainApp .ranking-tabs button,#mainApp .wrong-note-filter button{min-height:44px;font-size:14px;border-radius:12px;margin:0}
-#mainApp .ranking-rule{font-size:13px;line-height:1.8;padding:14px;border-radius:14px;background:#faf7f9}
-#accountScreen .account-push-card,#accountScreen .hsm-password-card{padding:16px;border-radius:16px;background:#fcfafb;box-shadow:none}
+#mainApp .ranking-rule{font-size:13px;line-height:1.8;padding:14px;border-radius:14px;background:#f5f9fc}
+#accountScreen .account-push-card,#accountScreen .hsm-password-card{padding:16px;border-radius:16px;background:#fafbfc;box-shadow:none}
 #accountScreen .account-push-copy span,#accountScreen .account-push-copy small{line-height:1.6;overflow-wrap:anywhere}
 #mainApp .teacher-exam-card,#mainApp .student-notification-card{border-radius:16px;box-shadow:none;padding:16px}
 #mainApp .topbar-title{flex-wrap:wrap;row-gap:3px!important}
-#mainApp .topbar-title #hsmGlobalBackButton{position:static!important;flex:0 0 36px;width:36px!important;min-width:36px!important;min-height:36px!important;height:36px;margin:0 3px 0 0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:#fff!important;border:1px solid #eadfe5!important;border-radius:10px!important;color:#8f145f!important;box-shadow:none!important;backdrop-filter:none;font-size:25px!important}
+#mainApp .topbar-title #hsmGlobalBackButton{position:static!important;flex:0 0 36px;width:36px!important;min-width:36px!important;min-height:36px!important;height:36px;margin:0 3px 0 0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:#fff!important;border:1px solid #dce6ef!important;border-radius:10px!important;color:#25346b!important;box-shadow:none!important;backdrop-filter:none;font-size:25px!important}
 #mainApp .topbar-title #hsmGlobalBackButton.hidden{display:none!important}
 #startScreen #hsmSetupModes>button,#wrongTestSetupScreen #hsmWrongModes>button{grid-column:auto;min-width:0}
 #vocabScreen .vocab-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #vocabScreen .filter-check{min-height:44px;padding:10px 12px;gap:10px}
 .hsm-launcher-home .hsm-launcher-tile-copy span{word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
-.hsm-launcher-home .hsm-launcher-hero{background:linear-gradient(125deg,#72174e,#a02b74)!important;box-shadow:0 8px 24px #5b173f12!important}
+.hsm-launcher-home .hsm-launcher-hero{background:linear-gradient(125deg,#223367,#334c98)!important;box-shadow:0 8px 24px #1c2b5612!important}
 .hsm-launcher-home .hsm-launcher-hero::after{opacity:.45}
 .hsm-launcher-home .hsm-launcher-tile{box-shadow:none!important}
 @media(max-width:650px){
@@ -88,52 +88,52 @@
 #personalVocabularyScreen .book-manager{display:flex;align-items:center;gap:8px;padding:0;margin:16px 0 12px;border:0;background:none}
 #personalVocabularyScreen #personalBookSelect{flex:1;min-width:0;width:0;min-height:44px;margin:0;padding:10px 12px;border-radius:12px;font-size:15px}
 #personalVocabularyScreen .book-management{position:relative;flex:none;margin:0}
-#personalVocabularyScreen .book-management>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #e8dce3;border-radius:12px;background:#fff;color:#78636e;font-size:13px;font-weight:600;list-style:none}
+#personalVocabularyScreen .book-management>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #dae3ea;border-radius:12px;background:#fff;color:#617188;font-size:13px;font-weight:600;list-style:none}
 #personalVocabularyScreen .book-management>summary::-webkit-details-marker{display:none}
-#personalVocabularyScreen .book-management[open]>summary{background:#f8f0f5;color:#8f145f}
-#personalVocabularyScreen .book-action-row{position:absolute;right:0;top:calc(100% + 6px);z-index:45;display:grid;grid-template-columns:1fr;gap:2px;width:164px;padding:5px;margin:0;background:#fff;border:1px solid #eadfe5;border-radius:14px;box-shadow:0 8px 24px #40112d18}
+#personalVocabularyScreen .book-management[open]>summary{background:#f0f4f8;color:#25346b}
+#personalVocabularyScreen .book-action-row{position:absolute;right:0;top:calc(100% + 6px);z-index:45;display:grid;grid-template-columns:1fr;gap:2px;width:164px;padding:5px;margin:0;background:#fff;border:1px solid #dce6ef;border-radius:14px;box-shadow:0 8px 24px #141e3d18}
 #personalVocabularyScreen .book-action-row button{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;min-height:40px;margin:0;border:0;background:#fff;text-align:left;padding:9px 10px;font-size:13px;line-height:1.4;font-weight:500;box-shadow:none;border-radius:8px}
-#personalVocabularyScreen .book-action-row button:hover{background:#faf5f8}
+#personalVocabularyScreen .book-action-row button:hover{background:#f5f8fa}
 #personalVocabularyScreen .book-action-row .danger-button{border:0;background:#fff;color:#a13755}
 #personalVocabularyScreen .personal-selection-panel{margin:0 0 12px;padding:0;border:0;border-radius:0;background:#fff}
 #personalVocabularyScreen .personal-main-toolbar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:4px;margin:0;padding:0;min-height:44px}
-#personalVocabularyScreen .personal-main-toolbar button{flex:0 0 auto;width:auto;min-width:0;min-height:44px;margin:0;padding:8px 10px;white-space:nowrap;font-size:13px;border:0;border-radius:9px;box-shadow:none;background:transparent;color:#78636e}
-#personalVocabularyScreen .personal-main-toolbar #personalSelectionModeButton{margin-left:auto;color:#8f145f}
-#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;margin:0;padding:10px 13px;border:1px solid #eadde5;border-radius:11px;background:#faf5f8;color:#81315e;font-size:13px;font-weight:600;line-height:1.4;text-align:left}
+#personalVocabularyScreen .personal-main-toolbar button{flex:0 0 auto;width:auto;min-width:0;min-height:44px;margin:0;padding:8px 10px;white-space:nowrap;font-size:13px;border:0;border-radius:9px;box-shadow:none;background:transparent;color:#617188}
+#personalVocabularyScreen .personal-main-toolbar #personalSelectionModeButton{margin-left:auto;color:#25346b}
+#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;margin:0;padding:10px 13px;border:1px solid #dce4eb;border-radius:11px;background:#f5f8fa;color:#314581;font-size:13px;font-weight:600;line-height:1.4;text-align:left}
 #personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton::before{content:"";display:block;flex:0 0 17px;width:17px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2381315e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='m7.5 12 3 3 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
-#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton::after{content:"";width:6px;height:6px;margin-left:auto;margin-right:3px;border-right:1.5px solid #a28798;border-bottom:1.5px solid #a28798;transform:rotate(45deg) translateY(-2px)}
-#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton:hover{background:#f5eaf1;border-color:#dcc2d2}
-#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton:active{background:#efdfE9;transform:none}
-#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalTestSelectionHint{margin:6px 2px 0;padding:0;color:#93858e;font-size:11px;line-height:1.45}
+#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton::after{content:"";width:6px;height:6px;margin-left:auto;margin-right:3px;border-right:1.5px solid #8791a2;border-bottom:1.5px solid #8791a2;transform:rotate(45deg) translateY(-2px)}
+#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton:hover{background:#eaf0f5;border-color:#c2d0dc}
+#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalSelectionModeButton:active{background:#dfe8ef;transform:none}
+#personalVocabularyScreen .personal-selection-panel:not(.is-selecting) #personalTestSelectionHint{margin:6px 2px 0;padding:0;color:#858993;font-size:11px;line-height:1.45}
 #personalVocabularyScreen .personal-main-toolbar .personal-bulk-count{display:flex;align-items:center;order:0;justify-content:flex-start;flex:1 1 auto;min-width:0;padding:0;font-size:13px;white-space:nowrap}
-#personalVocabularyScreen .personal-main-toolbar #personalSelectAllButton{color:#8f145f}
+#personalVocabularyScreen .personal-main-toolbar #personalSelectAllButton{color:#25346b}
 #personalVocabularyScreen .personal-bulk-toolbar{position:static;display:flex;flex-direction:column;gap:8px;margin:0;padding:6px 0 8px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
 #personalVocabularyScreen .personal-bulk-toolbar #personalTestButton{width:100%;min-height:44px;margin:0;padding:10px 12px;border-radius:10px;font-size:14px}
-#personalVocabularyScreen #personalTestButton:disabled{background:#f0eaee;color:#998b95;cursor:default;box-shadow:none;opacity:1}
+#personalVocabularyScreen #personalTestButton:disabled{background:#e8edf2;color:#8b9099;cursor:default;box-shadow:none;opacity:1}
 #personalVocabularyScreen .personal-selection-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-#personalVocabularyScreen .personal-selection-actions button{min-width:0;width:100%;min-height:40px;padding:8px;font-size:13px;background:#fff;border:1px solid #eadfe5;color:#78636e;box-shadow:none;border-radius:10px}
+#personalVocabularyScreen .personal-selection-actions button{min-width:0;width:100%;min-height:40px;padding:8px;font-size:13px;background:#fff;border:1px solid #dce6ef;color:#617188;box-shadow:none;border-radius:10px}
 #personalVocabularyScreen .personal-selection-actions .danger-button{color:#a13755;border-color:#eedde3;background:#fff}
-#personalVocabularyScreen #personalTestSelectionHint{margin:0;padding:0 0 4px;border:0;background:none;border-radius:0;color:#8a7a84;font-size:12px;line-height:1.5}
-#personalVocabularyScreen #personalTestSelectionHint.is-ready{color:#8f145f}
+#personalVocabularyScreen #personalTestSelectionHint{margin:0;padding:0 0 4px;border:0;background:none;border-radius:0;color:#7a7e8a;font-size:12px;line-height:1.5}
+#personalVocabularyScreen #personalTestSelectionHint.is-ready{color:#25346b}
 #personalVocabularyScreen .personal-book-label{display:none}
 #personalVocabularyScreen .personal-item{margin-top:8px;padding:14px;border-radius:14px;transition:border-color .15s,background .15s}
-#personalVocabularyScreen #personalVocabularyList.selection-mode .personal-item.is-selected{border-color:#dba6c5;background:#fffafd}
+#personalVocabularyScreen #personalVocabularyList.selection-mode .personal-item.is-selected{border-color:#a6badb;background:#fbfdfe}
 #personalVocabularyScreen .personal-item-top{align-items:flex-start;gap:8px}
 #personalVocabularyScreen .personal-word{font-size:21px;overflow-wrap:anywhere}
-#personalVocabularyScreen .personal-meta{font-size:11px;line-height:1.5;color:#998b95}
+#personalVocabularyScreen .personal-meta{font-size:11px;line-height:1.5;color:#8b9099}
 #personalVocabularyScreen .hidden{display:none!important}
 #personalVocabularyScreen .hsm-cover-toolbar{margin:10px 0;padding:6px;border-radius:12px;box-shadow:none}
-#personalVocabularyScreen .personal-compact-check:focus-within span{outline:2px solid #8f145f;outline-offset:3px}
+#personalVocabularyScreen .personal-compact-check:focus-within span{outline:2px solid #25346b;outline-offset:3px}
 
 #personalVocabularyScreen .book-action-row .hsm-ui-icon{width:16px;height:16px;flex:0 0 16px}
 #personalVocabularyScreen .book-action-row .personal-menu-icon{display:block;width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#personalVocabularyScreen .book-management>summary:focus-visible{outline:2px solid #8f145f;outline-offset:3px}
-#personalVocabularyScreen .personal-selection-panel.is-selecting{padding:8px 12px;border:1px solid #eee5eb;border-radius:12px;background:#fcfafb}
-#personalVocabularyScreen .personal-main-toolbar #personalSelectionModeButton.active-selection-mode{color:#78636e;font-weight:500}
+#personalVocabularyScreen .book-management>summary:focus-visible{outline:2px solid #25346b;outline-offset:3px}
+#personalVocabularyScreen .personal-selection-panel.is-selecting{padding:8px 12px;border:1px solid #e3eaf0;border-radius:12px;background:#fafbfc}
+#personalVocabularyScreen .personal-main-toolbar #personalSelectionModeButton.active-selection-mode{color:#617188;font-weight:500}
 #personalVocabularyScreen .personal-main-toolbar #personalSelectAllButton{font-weight:600}
 #personalVocabularyScreen .personal-main-toolbar .personal-bulk-count strong{margin-right:2px;font-variant-numeric:tabular-nums}
 #personalVocabularyScreen #personalBookSelect{appearance:none;-webkit-appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23877983' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 12px center/16px no-repeat}
-#personalVocabularyScreen .personal-item-top .personal-word{color:#54233f;line-height:1.3}
+#personalVocabularyScreen .personal-item-top .personal-word{color:#232f54;line-height:1.3}
 #personalVocabularyScreen .personal-card-layout{gap:10px}
 #personalVocabularyScreen .personal-compact-check{margin-top:2px}
 @media(max-width:360px){
@@ -148,37 +148,37 @@
 #personalVocabularyScreen .personal-selection-panel.is-selecting .personal-bulk-count{min-height:44px;line-height:20px;align-items:center}
 @media(max-width:360px){#personalVocabularyScreen .personal-selection-panel.is-selecting .personal-main-toolbar button{padding:0 7px;font-size:12px}}
 
-#personalVocabularyScreen .book-action-row{gap:0;padding:5px;border-radius:12px;border-color:#e9e2e7;box-shadow:0 8px 24px rgba(55,30,46,.09)}
-#personalVocabularyScreen .book-action-row button{height:40px;min-height:40px;padding:0 10px;gap:9px;color:#61535c;font-size:13px;line-height:20px;letter-spacing:-.02em;font-weight:500;transform:none!important}
+#personalVocabularyScreen .book-action-row{gap:0;padding:5px;border-radius:12px;border-color:#dee6ed;box-shadow:0 8px 24px rgba(30, 36, 55,.09)}
+#personalVocabularyScreen .book-action-row button{height:40px;min-height:40px;padding:0 10px;gap:9px;color:#535661;font-size:13px;line-height:20px;letter-spacing:-.02em;font-weight:500;transform:none!important}
 #personalVocabularyScreen .book-action-row button span{display:block;line-height:20px}
 #personalVocabularyScreen .book-action-row .danger-button{position:relative;margin-top:5px;color:#a34e65}
-#personalVocabularyScreen .book-action-row .danger-button::before{content:"";position:absolute;top:-3px;left:8px;right:8px;height:1px;background:#eee7ec}
+#personalVocabularyScreen .book-action-row .danger-button::before{content:"";position:absolute;top:-3px;left:8px;right:8px;height:1px;background:#e5ebf0}
 #personalVocabularyScreen .book-action-row .danger-button:hover{background:#fff5f7}
 #personalVocabularyScreen #personalBookSelect[hidden]{display:none!important}
-#personalVocabularyScreen #personalBookPickerButton{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;min-height:44px;margin:0;padding:10px 12px;border:1px solid #e8dce3;border-radius:12px;background:#fff;color:#302730;font-size:15px;font-weight:500;text-align:left;box-shadow:none;transform:none}
+#personalVocabularyScreen #personalBookPickerButton{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;min-height:44px;margin:0;padding:10px 12px;border:1px solid #dae3ea;border-radius:12px;background:#fff;color:#272930;font-size:15px;font-weight:500;text-align:left;box-shadow:none;transform:none}
 #personalBookPickerButton span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#personalBookPickerButton svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#877983;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#personalBookDialog{box-sizing:border-box;width:calc(100% - 32px);max-width:380px;max-height:calc(100dvh - 48px);margin:auto;padding:24px;border:1px solid #eee5eb;border-radius:20px;background:#fff;color:#392b34;box-shadow:0 18px 64px #29132029;overflow:auto;overscroll-behavior:contain}
-#personalBookDialog::backdrop{background:rgba(34,22,30,.36);backdrop-filter:blur(3px)}
+#personalBookPickerButton svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#797c87;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#personalBookDialog{box-sizing:border-box;width:calc(100% - 32px);max-width:380px;max-height:calc(100dvh - 48px);margin:auto;padding:24px;border:1px solid #e3eaf0;border-radius:20px;background:#fff;color:#2b2f39;box-shadow:0 18px 64px #13182929;overflow:auto;overscroll-behavior:contain}
+#personalBookDialog::backdrop{background:rgba(22, 25, 34,.36);backdrop-filter:blur(3px)}
 #personalBookDialog form{margin:0}
-#personalBookDialog h2{margin:0 0 8px;padding:0;color:#482237;font-size:21px;line-height:1.35;font-weight:700;letter-spacing:-.03em;text-align:left}
-#personalBookDialog .book-dialog-description{margin:0 0 20px;font-size:13px;line-height:1.6;color:#887481;white-space:pre-wrap;overflow-wrap:anywhere}
-#personalBookDialog label{display:block;margin:0 0 7px;font-size:12px;font-weight:600;color:#786370}
-#personalBookDialog input{box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:11px 12px;border:1px solid #deced8;border-radius:10px;background:#fff;font-size:16px;color:#392b34;outline:none}
-#personalBookDialog input:focus{border-color:#9b4479;box-shadow:0 0 0 3px #f5e9f1}
+#personalBookDialog h2{margin:0 0 8px;padding:0;color:#222b48;font-size:21px;line-height:1.35;font-weight:700;letter-spacing:-.03em;text-align:left}
+#personalBookDialog .book-dialog-description{margin:0 0 20px;font-size:13px;line-height:1.6;color:#747988;white-space:pre-wrap;overflow-wrap:anywhere}
+#personalBookDialog label{display:block;margin:0 0 7px;font-size:12px;font-weight:600;color:#636878}
+#personalBookDialog input{box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:11px 12px;border:1px solid #cbd7e1;border-radius:10px;background:#fff;font-size:16px;color:#2b2f39;outline:none}
+#personalBookDialog input:focus{border-color:#445a9b;box-shadow:0 0 0 3px #e9eff5}
 #personalBookDialog button{box-sizing:border-box;min-height:44px;margin:0;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;line-height:20px;box-shadow:none;transform:none!important}
 #personalBookDialog .book-dialog-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
-#personalBookDialog .book-dialog-actions button{min-width:0;width:100%;text-align:center;border:1px solid #e8dfe5;background:#fff;color:#796773}
-#personalBookDialog .book-dialog-actions [data-submit]{background:#8f145f;border-color:#8f145f;color:#fff}
+#personalBookDialog .book-dialog-actions button{min-width:0;width:100%;text-align:center;border:1px solid #dce4eb;background:#fff;color:#676c79}
+#personalBookDialog .book-dialog-actions [data-submit]{background:#25346b;border-color:#25346b;color:#fff}
 #personalBookDialog .book-dialog-actions [data-submit].is-danger{background:#ac435f;border-color:#ac435f}
 #personalBookDialog [hidden]{display:none!important}
 #personalBookDialog .book-dialog-error{margin:10px 0 0;font-size:12px;line-height:1.5;color:#a43e59;overflow-wrap:anywhere}
-#personalBookDialog .book-dialog-option{display:flex!important;align-items:center;gap:8px;width:100%;margin:0 0 7px;border:1px solid #ede5ea;background:#fff;color:#55434e;text-align:left}
+#personalBookDialog .book-dialog-option{display:flex!important;align-items:center;gap:8px;width:100%;margin:0 0 7px;border:1px solid #e3e9ef;background:#fff;color:#434855;text-align:left}
 #personalBookDialog .book-dialog-option>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-#personalBookDialog .book-dialog-option small{color:#95838e;font-size:12px;font-weight:400}
-#personalBookDialog .book-dialog-option[aria-pressed=true]{border-color:#d8b2c9;background:#fbf3f8;color:#8f145f}
+#personalBookDialog .book-dialog-option small{color:#838895;font-size:12px;font-weight:400}
+#personalBookDialog .book-dialog-option[aria-pressed=true]{border-color:#b2c1d8;background:#f3f7fb;color:#25346b}
 #personalBookDialog .book-dialog-check{width:16px;flex:0 0 16px;text-align:center}
-#personalBookDialog button:focus-visible{outline:2px solid #8f145f;outline-offset:2px}
+#personalBookDialog button:focus-visible{outline:2px solid #25346b;outline-offset:2px}
 #personalBookDialog button:disabled{opacity:.55;cursor:wait}
 
 #personalBookDialog form{min-width:0;text-align:left}
@@ -188,44 +188,44 @@
 #personalBookDialog .book-dialog-option>span:first-child{white-space:normal;word-break:keep-all}
 /* My learning: quiet, consistent shortcuts with one-color line icons. */
 #myPageScreen .learning-shortcuts{gap:9px!important}
-#myPageScreen .learning-shortcuts .learning-shortcut{padding:15px 34px 15px 15px!important;border-color:#eae3e8!important;border-radius:15px!important;text-align:left!important}
-#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-title{display:flex!important;align-items:center!important;gap:11px!important;margin:0 0 4px!important;font-size:17px!important;font-weight:650!important;color:#4d2941!important;line-height:1.4!important}
-#myPageScreen .learning-shortcuts .learning-shortcut .section-icon,#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-icon{box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;width:32px!important;height:32px!important;flex:0 0 32px!important;margin:0!important;padding:6px!important;border:0!important;border-radius:10px!important;background:#f7f0f5!important;color:#8c426f!important;box-shadow:none!important}
+#myPageScreen .learning-shortcuts .learning-shortcut{padding:15px 34px 15px 15px!important;border-color:#e0e7ed!important;border-radius:15px!important;text-align:left!important}
+#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-title{display:flex!important;align-items:center!important;gap:11px!important;margin:0 0 4px!important;font-size:17px!important;font-weight:650!important;color:#29324d!important;line-height:1.4!important}
+#myPageScreen .learning-shortcuts .learning-shortcut .section-icon,#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-icon{box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;width:32px!important;height:32px!important;flex:0 0 32px!important;margin:0!important;padding:6px!important;border:0!important;border-radius:10px!important;background:#f0f4f7!important;color:#42548c!important;box-shadow:none!important}
 #myPageScreen .learning-shortcuts .learning-shortcut .section-icon svg,#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-icon svg{width:20px!important;height:20px!important;display:block}
-#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-description{margin:0 0 6px 43px!important;padding:0!important;font-size:12px!important;font-weight:400!important;line-height:1.55!important;color:#97838f!important}
-#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-count{margin:0 0 0 43px!important;padding:0!important;font-size:12px!important;font-weight:550!important;line-height:1.5!important;color:#77556b!important;white-space:normal!important;overflow-wrap:anywhere}
-#myPageScreen .learning-shortcuts .learning-shortcut::after{right:14px!important;color:#b4a1ad!important;font-size:21px!important;font-weight:400!important}
-#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-arrow{right:14px!important;color:#b4a1ad!important;font-size:21px!important}
+#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-description{margin:0 0 6px 43px!important;padding:0!important;font-size:12px!important;font-weight:400!important;line-height:1.55!important;color:#838b97!important}
+#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-count{margin:0 0 0 43px!important;padding:0!important;font-size:12px!important;font-weight:550!important;line-height:1.5!important;color:#555e77!important;white-space:normal!important;overflow-wrap:anywhere}
+#myPageScreen .learning-shortcuts .learning-shortcut::after{right:14px!important;color:#a1a8b4!important;font-size:21px!important;font-weight:400!important}
+#myPageScreen .learning-shortcuts .learning-shortcut .shortcut-arrow{right:14px!important;color:#a1a8b4!important;font-size:21px!important}
 /* Growth and records: plum highlight, collectible emblem and quiet metric accents. */
-#myPageScreen .experience-card{position:relative;isolation:isolate;overflow:hidden;margin:0 0 14px!important;padding:22px!important;border:1px solid #e7cddd!important;border-radius:22px!important;background:linear-gradient(120deg,#fbf0f7 0%,#f4e1ee 100%)!important;box-shadow:0 6px 20px #76264f09!important}
+#myPageScreen .experience-card{position:relative;isolation:isolate;overflow:hidden;margin:0 0 14px!important;padding:22px!important;border:1px solid #cddbe7!important;border-radius:22px!important;background:linear-gradient(120deg,#f0f6fb 0%,#e1ebf4 100%)!important;box-shadow:0 6px 20px #273a7509!important}
 #myPageScreen .experience-card::before{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-55px;top:-80px;border:24px solid #ffffff55;border-radius:50%;pointer-events:none}
 #myPageScreen .experience-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
-#myPageScreen .experience-level{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-1px;color:#821555}
-#myPageScreen .experience-title{min-width:0;max-width:60%;padding:5px 10px;border:1px solid #ffffffa6;border-radius:999px;background:#ffffff80;font-size:12px;font-weight:650;line-height:1.5;text-align:center;color:#733154;word-break:keep-all;overflow-wrap:anywhere}
-#myPageScreen .experience-progress-wrap{height:15px;margin:0;border-radius:999px;background:#dfccda;overflow:hidden}
-#myPageScreen .experience-progress-bar{height:100%;border-radius:inherit;background:linear-gradient(90deg,#8f145f,#ce5a9e);box-shadow:0 0 8px #ab3e7920}
-#myPageScreen .experience-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:12px;font-weight:500;line-height:1.5;color:#795b6d}
-#myPageScreen .experience-card-guide{margin:14px 0 0;text-align:right;font-size:12px;font-weight:600;line-height:1.5;color:#854365}
+#myPageScreen .experience-level{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-1px;color:#263971}
+#myPageScreen .experience-title{min-width:0;max-width:60%;padding:5px 10px;border:1px solid #ffffffa6;border-radius:999px;background:#ffffff80;font-size:12px;font-weight:650;line-height:1.5;text-align:center;color:#314273;word-break:keep-all;overflow-wrap:anywhere}
+#myPageScreen .experience-progress-wrap{height:15px;margin:0;border-radius:999px;background:#cad6e1;overflow:hidden}
+#myPageScreen .experience-progress-bar{height:100%;border-radius:inherit;background:linear-gradient(90deg,#25346b,#5e88ca);box-shadow:0 0 8px #3e59ab20}
+#myPageScreen .experience-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:12px;font-weight:500;line-height:1.5;color:#5b6279}
+#myPageScreen .experience-card-guide{margin:14px 0 0;text-align:right;font-size:12px;font-weight:600;line-height:1.5;color:#435385}
 #myPageScreen #hsmMyEmblemCard{margin:0 0 16px;padding:18px;border:1px solid #eee2d8;border-radius:20px;background:linear-gradient(125deg,#fffaf2,#fff 75%);box-shadow:0 4px 16px #80533706}
 #myPageScreen .hsm-emblem-current{display:flex;gap:16px;min-width:0;align-items:center}
 #myPageScreen .hsm-emblem-current img{box-sizing:border-box;flex:0 0 108px;width:108px;height:108px;padding:2px;object-fit:contain;border:0;border-radius:50%;background:radial-gradient(circle,#f8e8c9 0%,#fff4e2 58%,#fffaf200 72%);box-shadow:none}
 #myPageScreen .hsm-emblem-current>div{min-width:0;flex:1}
 #myPageScreen .hsm-emblem-equipped{display:inline-flex;align-items:center;gap:4px;margin:0 0 5px;padding:3px 7px;border-radius:6px;background:#f4e8d4;color:#826027;font-size:10px;font-weight:650;line-height:1.4}
 #myPageScreen .hsm-emblem-equipped[hidden]{display:none!important}
-#myPageScreen .hsm-emblem-current-name{font-size:18px;font-weight:700;line-height:1.4;letter-spacing:-.4px;color:#563449;word-break:keep-all;overflow-wrap:anywhere}
+#myPageScreen .hsm-emblem-current-name{font-size:18px;font-weight:700;line-height:1.4;letter-spacing:-.4px;color:#343d56;word-break:keep-all;overflow-wrap:anywhere}
 #myPageScreen .hsm-emblem-current-sub{margin-top:5px;font-size:12px;font-weight:400;line-height:1.6;color:#89737d;word-break:keep-all;overflow-wrap:anywhere}
-#myPageScreen .hsm-emblem-open{display:block;width:auto;min-height:44px;margin:6px 0 0;padding:10px 12px 10px 0;border:0;border-radius:6px;background:transparent;color:#885b75;font-size:13px;font-weight:500;line-height:1.5;text-align:left;box-shadow:none;transform:none}
-#myPageScreen .hsm-emblem-open:hover{background:transparent;color:#8f145f;text-decoration:underline;text-underline-offset:4px}
-#myPageScreen .hsm-emblem-open:focus-visible{outline:2px solid #8f145f;outline-offset:3px}
+#myPageScreen .hsm-emblem-open{display:block;width:auto;min-height:44px;margin:6px 0 0;padding:10px 12px 10px 0;border:0;border-radius:6px;background:transparent;color:#5b6688;font-size:13px;font-weight:500;line-height:1.5;text-align:left;box-shadow:none;transform:none}
+#myPageScreen .hsm-emblem-open:hover{background:transparent;color:#25346b;text-decoration:underline;text-underline-offset:4px}
+#myPageScreen .hsm-emblem-open:focus-visible{outline:2px solid #25346b;outline-offset:3px}
 #myPageScreen .my-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 24px}
-#myPageScreen .my-summary-card{min-width:0;margin:0;padding:16px;border:1px solid #ece5ea;border-radius:17px;background:#fff;text-align:left;box-shadow:0 3px 12px #56253e04}
-#myPageScreen .my-summary-label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.5;color:#84727e;word-break:keep-all}
-#myPageScreen .growth-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:#f7edf4;color:#934573}
+#myPageScreen .my-summary-card{min-width:0;margin:0;padding:16px;border:1px solid #e2e9ef;border-radius:17px;background:#fff;text-align:left;box-shadow:0 3px 12px #25315604}
+#myPageScreen .my-summary-label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.5;color:#727784;word-break:keep-all}
+#myPageScreen .growth-stat-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:#edf2f7;color:#455893}
 #myPageScreen .growth-stat-icon svg{display:block;width:16px;height:16px}
 #myPageScreen .my-summary-card:nth-child(2) .growth-stat-icon{background:#eef2fa;color:#617cb3}
 #myPageScreen .my-summary-card:nth-child(3) .growth-stat-icon{background:#fcf4df;color:#a17b2f}
 #myPageScreen .my-summary-card:nth-child(4) .growth-stat-icon{background:#edf5f0;color:#527c65}
-#myPageScreen .my-summary-value{margin:0;font-size:28px;font-weight:750;line-height:1.2;letter-spacing:-.7px;color:#542e45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#myPageScreen .my-summary-value{margin:0;font-size:28px;font-weight:750;line-height:1.2;letter-spacing:-.7px;color:#2e3754;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:360px){
  #myPageScreen .experience-card{padding:18px!important}
  #myPageScreen .hsm-emblem-current{gap:12px}
@@ -234,28 +234,28 @@
  #myPageScreen .my-summary-card{padding:13px}
 }
 
-#myPageScreen .experience-level-range{display:flex;justify-content:space-between;gap:12px;margin:0 0 7px;font-size:11px;font-weight:650;line-height:1.5;color:#8b5c77}
-#myPageScreen .experience-level-range>span:last-child{color:#8f145f;text-align:right}
+#myPageScreen .experience-level-range{display:flex;justify-content:space-between;gap:12px;margin:0 0 7px;font-size:11px;font-weight:650;line-height:1.5;color:#5c688b}
+#myPageScreen .experience-level-range>span:last-child{color:#25346b;text-align:right}
 
 /* Recent results stay short; older records are loaded on request. */
-#myPageScreen #myHistoryMoreButton{display:block;width:100%;min-height:44px;margin:12px 0 0;padding:10px 14px;border:1px solid #e9dfe6;border-radius:12px;background:#faf7f9;color:#80596f;font-size:13px;font-weight:500;line-height:1.5;box-shadow:none}
+#myPageScreen #myHistoryMoreButton{display:block;width:100%;min-height:44px;margin:12px 0 0;padding:10px 14px;border:1px solid #dce5ec;border-radius:12px;background:#f5f9fc;color:#596380;font-size:13px;font-weight:500;line-height:1.5;box-shadow:none}
 #myPageScreen #myHistoryMoreButton.hidden{display:none!important}
 #myPageScreen #myHistoryMoreButton:disabled{opacity:.6;cursor:wait}
 
 /* Recent exams: calm metadata, clear results and compact spacing. */
 #myPageScreen #myHistoryList{display:grid;gap:10px}
-#myPageScreen #myHistoryList .history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px;margin:0;padding:16px;border:1px solid #ece3e9;border-radius:16px;background:#fff;box-shadow:0 3px 12px #58263e04;transform:none}
-#myPageScreen #myHistoryList .history-item:first-child{border-color:#e1c6d7;background:linear-gradient(115deg,#fdf7fb,#fff 75%)}
-#myPageScreen #myHistoryList .history-date{grid-column:1/-1;grid-row:1;width:auto;margin:0;text-align:left;font-size:11px;font-weight:400;line-height:1.5;color:#95818e;white-space:normal;overflow-wrap:anywhere}
+#myPageScreen #myHistoryList .history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px;margin:0;padding:16px;border:1px solid #e1e8ee;border-radius:16px;background:#fff;box-shadow:0 3px 12px #26325804;transform:none}
+#myPageScreen #myHistoryList .history-item:first-child{border-color:#c6d4e1;background:linear-gradient(115deg,#f7fafd,#fff 75%)}
+#myPageScreen #myHistoryList .history-date{grid-column:1/-1;grid-row:1;width:auto;margin:0;text-align:left;font-size:11px;font-weight:400;line-height:1.5;color:#818695;white-space:normal;overflow-wrap:anywhere}
 #myPageScreen #myHistoryList .history-info{grid-column:1;grid-row:2;min-width:0}
-#myPageScreen #myHistoryList .history-title{font-size:15px;font-weight:650;line-height:1.45;letter-spacing:-.3px;color:#493341;word-break:keep-all;overflow-wrap:anywhere}
-#myPageScreen #myHistoryList .history-detail{margin-top:5px;font-size:12px;font-weight:400;line-height:1.5;color:#8b7985;overflow-wrap:anywhere}
-#myPageScreen #myHistoryList .history-score{grid-column:2;grid-row:2;min-width:54px;text-align:right;font-size:23px;font-weight:750;line-height:1.25;letter-spacing:-.6px;color:#7f285b;font-variant-numeric:tabular-nums}
+#myPageScreen #myHistoryList .history-title{font-size:15px;font-weight:650;line-height:1.45;letter-spacing:-.3px;color:#333849;word-break:keep-all;overflow-wrap:anywhere}
+#myPageScreen #myHistoryList .history-detail{margin-top:5px;font-size:12px;font-weight:400;line-height:1.5;color:#797e8b;overflow-wrap:anywhere}
+#myPageScreen #myHistoryList .history-score{grid-column:2;grid-row:2;min-width:54px;text-align:right;font-size:23px;font-weight:750;line-height:1.25;letter-spacing:-.6px;color:#2a3f7d;font-variant-numeric:tabular-nums}
 #myPageScreen #myHistoryList .history-point{display:table;margin:6px 0 0 auto;padding:3px 7px;border-radius:6px;background:#faf1df;color:#987028;font-size:11px;font-weight:600;line-height:1.4;letter-spacing:0}
-#myPageScreen #myHistoryMoreButton{width:auto;min-height:44px;margin:10px auto 0;padding:10px 18px;border:0;border-radius:8px;background:transparent;color:#896779;font-size:12px;font-weight:500}
+#myPageScreen #myHistoryMoreButton{width:auto;min-height:44px;margin:10px auto 0;padding:10px 18px;border:0;border-radius:8px;background:transparent;color:#677089;font-size:12px;font-weight:500}
 #myPageScreen #myHistoryMoreButton::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 3px 8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
-#myPageScreen #myHistoryMoreButton:hover{background:#faf5f8}
-#myPageScreen #myHistoryMoreButton:focus-visible{outline:2px solid #8f145f;outline-offset:2px}
+#myPageScreen #myHistoryMoreButton:hover{background:#f5f8fa}
+#myPageScreen #myHistoryMoreButton:focus-visible{outline:2px solid #25346b;outline-offset:2px}
 
 /* Keep Korean words intact in the level guide, including its narrow heading. */
 #levelGuideModal .level-guide-header>div{min-width:0;flex:1}
@@ -263,113 +263,113 @@
 #levelGuideModal .subtitle,#levelGuideModal .level-guide-section p,#levelGuideModal .level-guide-rules li,#levelGuideModal .level-guide-current-title,#levelGuideModal .level-guide-current-meta{word-break:keep-all;overflow-wrap:break-word;white-space:normal}
 
 /* Account settings: readable notification copy and clearly labelled fields. */
-#accountScreen #accountStudent{color:#8c7584;font-size:13px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
-#accountScreen .account-push-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:720px;margin:18px auto 16px;padding:18px;border:1px solid #e8d5e1;border-radius:18px;background:linear-gradient(120deg,#fcf3f9,#fff);box-shadow:none}
+#accountScreen #accountStudent{color:#757b8c;font-size:13px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#accountScreen .account-push-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:720px;margin:18px auto 16px;padding:18px;border:1px solid #d5dfe8;border-radius:18px;background:linear-gradient(120deg,#f3f8fc,#fff);box-shadow:none}
 #accountScreen .account-push-copy{gap:6px;min-width:0}
-#accountScreen .account-push-copy strong{font-size:16px;font-weight:650;line-height:1.4;color:#63364f}
-#accountScreen .account-push-copy span{max-width:none;font-size:13px;line-height:1.6;color:#6e5c67;word-break:keep-all;overflow-wrap:break-word}
-#accountScreen .account-push-copy small{max-width:none;margin-top:2px;font-size:12px;line-height:1.6;color:#947d8b;word-break:keep-all;overflow-wrap:break-word}
-#accountScreen #accountPushNotificationButton{justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:100px;min-height:44px;max-width:100%;margin:0;padding:10px 14px;border:1px solid #e3cbd9;border-radius:11px;background:#fff;color:#8a3567;font-size:13px;font-weight:600;line-height:1.5;box-shadow:none;white-space:normal;word-break:keep-all;transform:none}
+#accountScreen .account-push-copy strong{font-size:16px;font-weight:650;line-height:1.4;color:#364163}
+#accountScreen .account-push-copy span{max-width:none;font-size:13px;line-height:1.6;color:#5c606e;word-break:keep-all;overflow-wrap:break-word}
+#accountScreen .account-push-copy small{max-width:none;margin-top:2px;font-size:12px;line-height:1.6;color:#7d8394;word-break:keep-all;overflow-wrap:break-word}
+#accountScreen #accountPushNotificationButton{justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:100px;min-height:44px;max-width:100%;margin:0;padding:10px 14px;border:1px solid #cbd8e3;border-radius:11px;background:#fff;color:#354a8a;font-size:13px;font-weight:600;line-height:1.5;box-shadow:none;white-space:normal;word-break:keep-all;transform:none}
 #accountScreen #accountPushNotificationButton .hsm-ui-icon{width:17px;height:17px;flex:0 0 17px}
-#accountScreen .hsm-password-card{box-sizing:border-box;max-width:720px;margin:0 auto;padding:18px;border:1px solid #eae1e7;border-radius:18px;background:#fff;box-shadow:none}
-#accountScreen .hsm-password-card h3{margin:0 0 20px;padding:0;font-size:17px;font-weight:650;line-height:1.4;color:#573448;text-align:left}
-#accountScreen .hsm-password-card .account-field-label{display:block;margin:14px 0 7px;padding:0;text-align:left;font-size:12px;font-weight:500;line-height:1.5;color:#796271}
-#accountScreen .hsm-password-card input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;height:auto;margin:0;padding:12px 13px;border:1px solid #e6dce3;border-radius:11px;background:#fcfafc;color:#392c35;font-size:16px;font-weight:400;line-height:1.5;box-shadow:none}
-#accountScreen .hsm-password-card input::placeholder{color:#ac9ba6;font-size:14px;opacity:1}
-#accountScreen .hsm-password-card input:focus{outline:none;border-color:#ad7395;background:#fff;box-shadow:0 0 0 3px #f6eaf2}
-#accountScreen .hsm-password-card>button{width:100%;min-height:46px;margin:20px 0 0;padding:11px 14px;border:0;border-radius:12px;background:#8f145f;color:#fff;font-size:14px;font-weight:600;line-height:1.5;box-shadow:none;transform:none}
+#accountScreen .hsm-password-card{box-sizing:border-box;max-width:720px;margin:0 auto;padding:18px;border:1px solid #dee6ed;border-radius:18px;background:#fff;box-shadow:none}
+#accountScreen .hsm-password-card h3{margin:0 0 20px;padding:0;font-size:17px;font-weight:650;line-height:1.4;color:#343d57;text-align:left}
+#accountScreen .hsm-password-card .account-field-label{display:block;margin:14px 0 7px;padding:0;text-align:left;font-size:12px;font-weight:500;line-height:1.5;color:#626879}
+#accountScreen .hsm-password-card input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;height:auto;margin:0;padding:12px 13px;border:1px solid #d9e2e9;border-radius:11px;background:#fafbfc;color:#2c2f39;font-size:16px;font-weight:400;line-height:1.5;box-shadow:none}
+#accountScreen .hsm-password-card input::placeholder{color:#9ba2ac;font-size:14px;opacity:1}
+#accountScreen .hsm-password-card input:focus{outline:none;border-color:#7389ad;background:#fff;box-shadow:0 0 0 3px #eaf0f6}
+#accountScreen .hsm-password-card>button{width:100%;min-height:46px;margin:20px 0 0;padding:11px 14px;border:0;border-radius:12px;background:#25346b;color:#fff;font-size:14px;font-weight:600;line-height:1.5;box-shadow:none;transform:none}
 #accountScreen #passwordChangeMessage{margin:10px 0 0;font-size:12px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 #accountScreen #passwordChangeMessage:empty{display:none}
-#accountScreen button:focus-visible{outline:2px solid #8f145f;outline-offset:3px}
+#accountScreen button:focus-visible{outline:2px solid #25346b;outline-offset:3px}
 
 /* Account settings: compact notification row and an open, quiet security form. */
-#accountScreen .account-setting-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#f4e7ef;color:#933e70}
+#accountScreen .account-setting-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#e7eef4;color:#3e5393}
 #accountScreen .account-setting-icon svg{display:block;width:18px;height:18px}
-#accountScreen .account-push-card{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:15px 16px;margin:18px auto 24px;border-color:#eedfe8;border-radius:16px;background:linear-gradient(110deg,#fbf2f8,#fefbfd)}
+#accountScreen .account-push-card{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:15px 16px;margin:18px auto 24px;border-color:#dfe7ee;border-radius:16px;background:linear-gradient(110deg,#f2f7fb,#fbfdfe)}
 #accountScreen .account-push-copy{display:contents}
 #accountScreen .account-push-copy strong{grid-column:1;grid-row:1;display:flex;align-items:center;gap:9px;min-width:0;font-size:15px;font-weight:650}
 #accountScreen .account-push-copy strong>span:last-child{font:inherit;color:inherit;line-height:1.4;word-break:keep-all}
-#accountScreen .account-push-copy>span{grid-column:1/-1;font-size:12px;color:#796472}
-#accountScreen .account-push-copy>small{grid-column:1/-1;margin:0;font-size:11px;color:#96828e}
-#accountScreen #accountPushNotificationButton{grid-column:2;grid-row:1;align-self:center;min-width:0;min-height:44px;padding:8px 10px;border:0;border-radius:9px;background:#f1e3ec;font-size:12px;font-weight:600;color:#87375f}
+#accountScreen .account-push-copy>span{grid-column:1/-1;font-size:12px;color:#646979}
+#accountScreen .account-push-copy>small{grid-column:1/-1;margin:0;font-size:11px;color:#828796}
+#accountScreen #accountPushNotificationButton{grid-column:2;grid-row:1;align-self:center;min-width:0;min-height:44px;padding:8px 10px;border:0;border-radius:9px;background:#e3eaf1;font-size:12px;font-weight:600;color:#374b87}
 #accountScreen #accountPushNotificationButton .hsm-ui-icon{display:none}
-#accountScreen .hsm-password-card{padding:22px 0 0;border:0;border-top:1px solid #eee6eb;border-radius:0;background:transparent}
+#accountScreen .hsm-password-card{padding:22px 0 0;border:0;border-top:1px solid #e4eaf0;border-radius:0;background:transparent}
 #accountScreen .hsm-password-card h3{display:flex;align-items:center;gap:9px;margin:0 0 18px;font-size:16px}
-#accountScreen .hsm-password-card .account-setting-icon{background:#f3f0f4;color:#79647b}
-#accountScreen .hsm-password-card .account-field-label{margin:12px 0 6px;font-size:12px;color:#806b78}
-#accountScreen .hsm-password-card input{min-height:46px;padding:10px 12px;border-color:#e9e0e6;border-radius:10px;background:#fcfafb}
-#accountScreen .hsm-password-card input::placeholder{font-size:13px;color:#aa9ca5}
-#accountScreen .hsm-password-card>button{min-height:46px;margin-top:18px;border-radius:11px;background:linear-gradient(100deg,#8b1e5e,#a03978);font-size:13px}
+#accountScreen .hsm-password-card .account-setting-icon{background:#eef2f6;color:#646a7b}
+#accountScreen .hsm-password-card .account-field-label{margin:12px 0 6px;font-size:12px;color:#6b7080}
+#accountScreen .hsm-password-card input{min-height:46px;padding:10px 12px;border-color:#dde5ec;border-radius:10px;background:#fafbfc}
+#accountScreen .hsm-password-card input::placeholder{font-size:13px;color:#9ca1aa}
+#accountScreen .hsm-password-card>button{min-height:46px;margin-top:18px;border-radius:11px;background:linear-gradient(100deg,#2a3f7f,#3953a0);font-size:13px}
 @media(max-width:350px){#accountScreen .account-push-card{padding:12px;column-gap:6px}#accountScreen .account-push-copy strong{font-size:14px;gap:6px}}
 
 /* A real switch tied to the confirmed notification subscription state. */
 #accountScreen #accountPushNotificationButton[role="switch"]{position:relative;display:block;box-sizing:border-box;flex-shrink:0;width:54px;min-width:54px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
-#accountScreen #accountPushNotificationButton[role="switch"]::before{content:"";position:absolute;left:1px;top:7px;width:52px;height:30px;border-radius:999px;background:#d7ccd3;transition:background .18s ease}
-#accountScreen #accountPushNotificationButton[role="switch"]::after{content:"";position:absolute;left:5px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #35202b26;transition:transform .18s ease}
-#accountScreen #accountPushNotificationButton[role="switch"][aria-checked="true"]::before{background:#941765}
+#accountScreen #accountPushNotificationButton[role="switch"]::before{content:"";position:absolute;left:1px;top:7px;width:52px;height:30px;border-radius:999px;background:#c5d2de;transition:background .18s ease}
+#accountScreen #accountPushNotificationButton[role="switch"]::after{content:"";position:absolute;left:5px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #20253526;transition:transform .18s ease}
+#accountScreen #accountPushNotificationButton[role="switch"][aria-checked="true"]::before{background:#2b4080}
 #accountScreen #accountPushNotificationButton[role="switch"][aria-checked="true"]::after{transform:translateX(22px)}
 #accountScreen #accountPushNotificationButton[role="switch"]:disabled{opacity:.45;cursor:default}
 #accountScreen #accountPushNotificationButton[role="switch"][aria-busy="true"]{opacity:.65;cursor:wait}
-#accountScreen #accountPushNotificationButton[role="switch"]:focus-visible{outline:2px solid #8f145f;outline-offset:3px}
+#accountScreen #accountPushNotificationButton[role="switch"]:focus-visible{outline:2px solid #25346b;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#accountScreen #accountPushNotificationButton[role="switch"]::before,#accountScreen #accountPushNotificationButton[role="switch"]::after{transition:none}}
 
 body.collection-open{overflow:hidden}
-#hsmEmblemModal{z-index:200110;padding:16px;background:rgba(39,23,34,.4);backdrop-filter:blur(5px)}
-#hsmEmblemModal .hsm-emblem-panel{box-sizing:border-box;width:min(100%,640px);max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px));padding:0 18px 20px;border:1px solid #eee4eb;border-radius:24px;background:#fff;overflow:auto;overscroll-behavior:contain}
-#hsmEmblemModal .hsm-collection-header{position:sticky;top:0;z-index:3;margin:0 -18px;padding:18px 18px 12px;background:#fffffff5;border-bottom:1px solid #f0e9ee;backdrop-filter:blur(12px)}
+#hsmEmblemModal{z-index:200110;padding:16px;background:rgba(23, 27, 39,.4);backdrop-filter:blur(5px)}
+#hsmEmblemModal .hsm-emblem-panel{box-sizing:border-box;width:min(100%,640px);max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px));padding:0 18px 20px;border:1px solid #e3e9ef;border-radius:24px;background:#fff;overflow:auto;overscroll-behavior:contain}
+#hsmEmblemModal .hsm-collection-header{position:sticky;top:0;z-index:3;margin:0 -18px;padding:18px 18px 12px;background:#fffffff5;border-bottom:1px solid #e7edf2;backdrop-filter:blur(12px)}
 #hsmEmblemModal .hsm-emblem-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-#hsmEmblemModal h3{margin:0;text-align:left;font-size:22px;line-height:1.4;color:#532640}
-#hsmEmblemSummary{margin-top:4px;font-size:12px;line-height:1.5;color:#8d7785}
-#hsmEmblemModal .hsm-emblem-close{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:#927e8a;font-size:0;box-shadow:none;transform:none}
+#hsmEmblemModal h3{margin:0;text-align:left;font-size:22px;line-height:1.4;color:#263153}
+#hsmEmblemSummary{margin-top:4px;font-size:12px;line-height:1.5;color:#777c8d}
+#hsmEmblemModal .hsm-emblem-close{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:#7e8392;font-size:0;box-shadow:none;transform:none}
 #hsmEmblemModal .hsm-emblem-close::before,#hsmEmblemModal .hsm-emblem-close::after{content:"";position:absolute;left:14px;top:21px;width:16px;height:1.5px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
 #hsmEmblemModal .hsm-emblem-close::after{transform:rotate(-45deg)}
-#hsmEmblemModal .hsm-collection-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;padding:4px;border:1px solid #f0e9ee;border-radius:14px;background:#f6f2f5}
-#hsmEmblemModal .hsm-collection-filters button{display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8b7984;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none;transform:none;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
-#hsmEmblemModal .hsm-collection-filters button[aria-pressed=true]{border-color:#eee3e9;background:#fff;color:#8f145f;box-shadow:0 2px 6px #5326400c}
-#hsmEmblemModal .hsm-collection-filters button:focus-visible,#hsmEmblemModal .hsm-emblem-close:focus-visible{outline:2px solid #a95286;outline-offset:2px}
-@media(hover:hover){#hsmEmblemModal .hsm-emblem-close:hover{background:#f7f2f5;color:#8f145f}#hsmEmblemModal .hsm-collection-filters button[aria-pressed=false]:hover{background:#ede5eb;color:#725260}}
+#hsmEmblemModal .hsm-collection-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;padding:4px;border:1px solid #e7edf2;border-radius:14px;background:#f1f4f7}
+#hsmEmblemModal .hsm-collection-filters button{display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#797e8b;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none;transform:none;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+#hsmEmblemModal .hsm-collection-filters button[aria-pressed=true]{border-color:#e2e9ef;background:#fff;color:#25346b;box-shadow:0 2px 6px #2631530c}
+#hsmEmblemModal .hsm-collection-filters button:focus-visible,#hsmEmblemModal .hsm-emblem-close:focus-visible{outline:2px solid #5268a9;outline-offset:2px}
+@media(hover:hover){#hsmEmblemModal .hsm-emblem-close:hover{background:#f2f5f7;color:#25346b}#hsmEmblemModal .hsm-collection-filters button[aria-pressed=false]:hover{background:#e3e9ef;color:#725260}}
 @media(prefers-reduced-motion:reduce){#hsmEmblemModal .hsm-collection-filters button{transition:none}}
-#hsmEmblemModal .hsm-emblem-guide{margin:12px 0;padding:10px 12px;border:0;border-radius:10px;background:#faf7f9;color:#8b7482;font-size:12px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+#hsmEmblemModal .hsm-emblem-guide{margin:12px 0;padding:10px 12px;border:0;border-radius:10px;background:#f5f9fc;color:#747a8b;font-size:12px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 #hsmEmblemModal .hsm-emblem-guide summary{cursor:pointer;min-height:24px;font-weight:500}
 #hsmEmblemModal .hsm-emblem-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
-#hsmEmblemModal .collection-tile{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:12px 10px 14px;border:1px solid #eee3ea;border-radius:17px;background:#fff;color:#503342;box-shadow:none;transform:none;text-align:center}
-#hsmEmblemModal .collection-tile.equipped{border-color:#cd8db2;background:linear-gradient(150deg,#fcf0f7,#fff)}
-#hsmEmblemModal .collection-state{align-self:flex-end;padding:3px 7px;border-radius:999px;background:#f5edf2;color:#925075;font-size:10px;font-weight:600;line-height:1.4}
-#hsmEmblemModal .collection-tile.locked .collection-state{background:#f1eff2;color:#8d8490}
+#hsmEmblemModal .collection-tile{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:12px 10px 14px;border:1px solid #e2e9ef;border-radius:17px;background:#fff;color:#333a50;box-shadow:none;transform:none;text-align:center}
+#hsmEmblemModal .collection-tile.equipped{border-color:#8da6cd;background:linear-gradient(150deg,#f0f6fc,#fff)}
+#hsmEmblemModal .collection-state{align-self:flex-end;padding:3px 7px;border-radius:999px;background:#edf1f5;color:#506092;font-size:10px;font-weight:600;line-height:1.4}
+#hsmEmblemModal .collection-tile.locked .collection-state{background:#ecf1f5;color:#848790}
 #hsmEmblemModal .collection-tile img{width:100%;height:126px;object-fit:contain;margin:9px 0;opacity:1;filter:none}
 #hsmEmblemModal .collection-tile.locked img{opacity:.38;filter:grayscale(1)}
 #hsmEmblemModal .collection-name{font-size:14px;font-weight:650;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-#hsmEmblemModal .collection-condition{margin-top:5px;font-size:11px;font-weight:400;line-height:1.5;color:#8d7e87;word-break:keep-all;overflow-wrap:anywhere}
-.collection-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 6px;width:100%;margin-top:12px;text-align:left;font-size:10px;font-weight:400;line-height:1.4;color:#917c8a}
+#hsmEmblemModal .collection-condition{margin-top:5px;font-size:11px;font-weight:400;line-height:1.5;color:#7e828d;word-break:keep-all;overflow-wrap:anywhere}
+.collection-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 6px;width:100%;margin-top:12px;text-align:left;font-size:10px;font-weight:400;line-height:1.4;color:#7c8191}
 .collection-progress>span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
-.collection-progress>strong{font-weight:600;color:#934570}
-.collection-progress>div{grid-column:1/-1;height:5px;overflow:hidden;border-radius:99px;background:#eee5ec}
-.collection-progress i{display:block;height:100%;border-radius:inherit;background:#ba779e}
-#hsmEmblemModal .collection-empty{grid-column:1/-1;padding:30px 0;color:#97828f;font-size:13px;text-align:center}
-#hsmCollectionDetail{box-sizing:border-box;width:calc(100% - 40px);max-width:360px;max-height:calc(100dvh - 48px);margin:auto;padding:24px;border:1px solid #eee2e9;border-radius:24px;background:#fff;color:#513146;overflow:auto}
-#hsmCollectionDetail::backdrop{background:#26101d66;backdrop-filter:blur(5px)}
-#hsmCollectionDetail .collection-detail-close{display:block;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%;background:#f8f1f5;color:#886778;font-size:24px}
+.collection-progress>strong{font-weight:600;color:#455893}
+.collection-progress>div{grid-column:1/-1;height:5px;overflow:hidden;border-radius:99px;background:#e3eaf0}
+.collection-progress i{display:block;height:100%;border-radius:inherit;background:#7791ba}
+#hsmEmblemModal .collection-empty{grid-column:1/-1;padding:30px 0;color:#828a97;font-size:13px;text-align:center}
+#hsmCollectionDetail{box-sizing:border-box;width:calc(100% - 40px);max-width:360px;max-height:calc(100dvh - 48px);margin:auto;padding:24px;border:1px solid #e2e8ee;border-radius:24px;background:#fff;color:#313951;overflow:auto}
+#hsmCollectionDetail::backdrop{background:#10152666;backdrop-filter:blur(5px)}
+#hsmCollectionDetail .collection-detail-close{display:block;width:40px;height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%;background:#f1f5f8;color:#676f88;font-size:24px}
 #hsmCollectionDetail .collection-detail-image{display:block;width:100%;height:210px;object-fit:contain;margin:0 auto 14px}
 #hsmCollectionDetail h3{margin:0;font-size:22px;line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
-#hsmCollectionDetail p{font-size:13px;line-height:1.6;color:#8c7784;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
-#hsmCollectionDetail .collection-detail-action{min-height:46px;margin:10px 0 0;padding:12px;border:0;border-radius:12px;background:#8f145f;color:#fff;font-size:14px}
-#hsmCollectionDetail .collection-detail-action:disabled{background:#f1e9ee;color:#98818f}
+#hsmCollectionDetail p{font-size:13px;line-height:1.6;color:#777c8c;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+#hsmCollectionDetail .collection-detail-action{min-height:46px;margin:10px 0 0;padding:12px;border:0;border-radius:12px;background:#25346b;color:#fff;font-size:14px}
+#hsmCollectionDetail .collection-detail-action:disabled{background:#e8edf2;color:#818a98}
 #hsmCollectionDetail .collection-detail-message:empty{display:none}
-#hsmEmblemModal button:focus-visible,#hsmCollectionDetail button:focus-visible{outline:2px solid #8f145f;outline-offset:2px}
+#hsmEmblemModal button:focus-visible,#hsmCollectionDetail button:focus-visible{outline:2px solid #25346b;outline-offset:2px}
 @media(max-width:360px){#hsmEmblemModal .hsm-emblem-panel{padding-right:12px;padding-left:12px}#hsmEmblemModal .hsm-collection-header{margin:0 -12px;padding-left:12px;padding-right:12px}#hsmEmblemModal .collection-tile img{height:108px}}
 
 #hsmCollectionDetail.is-unowned .collection-detail-image{opacity:.38;filter:grayscale(1)}
 
 /* Monthly ranking: emblem-led rows with a single champion accent. */
-#mainApp #rankingScreen .ranking-tabs{display:flex;gap:4px;padding:4px;background:#f5f0f4;border-radius:14px;margin-bottom:20px}
-#mainApp #rankingScreen .ranking-tab{min-width:0;min-height:42px;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:#806d7b;box-shadow:none;font-size:14px}
-#mainApp #rankingScreen .ranking-tab.active{background:#8f145f;color:#fff;box-shadow:0 2px 6px #65144614}
+#mainApp #rankingScreen .ranking-tabs{display:flex;gap:4px;padding:4px;background:#eff3f6;border-radius:14px;margin-bottom:20px}
+#mainApp #rankingScreen .ranking-tab{min-width:0;min-height:42px;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:#6d7280;box-shadow:none;font-size:14px}
+#mainApp #rankingScreen .ranking-tab.active{background:#25346b;color:#fff;box-shadow:0 2px 6px #1e2d5b14}
 #rankingScreen .ranking-list{display:grid;gap:0;margin-top:0}
-#rankingScreen .ranking-item{display:grid;grid-template-columns:22px 56px minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:20px 12px;border:1px solid transparent;border-bottom:1px solid #eee8ed;border-radius:0;background:#fff;box-shadow:none;transform:none}
+#rankingScreen .ranking-item{display:grid;grid-template-columns:22px 56px minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:20px 12px;border:1px solid transparent;border-bottom:1px solid #e5ebf1;border-radius:0;background:#fff;box-shadow:none;transform:none}
 #rankingScreen .ranking-item.ranking-first{padding:20px 12px;margin-bottom:8px;border:1px solid #eee2cd;border-radius:18px;background:linear-gradient(120deg,#fff9ee,#fffdf8)}
-#rankingScreen .ranking-item.ranking-self{background:#faf2f8;border-radius:14px}
-#rankingScreen .ranking-item.ranking-self.ranking-first{border-color:#d9b6cc}
-#rankingScreen .ranking-medal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-width:0;font-size:15px;color:#8b7c87;font-weight:600}
+#rankingScreen .ranking-item.ranking-self{background:#f2f6fa;border-radius:14px}
+#rankingScreen .ranking-item.ranking-self.ranking-first{border-color:#b6c3d9}
+#rankingScreen .ranking-medal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-width:0;font-size:15px;color:#7c808b;font-weight:600}
 #rankingScreen .ranking-crown{width:20px;height:20px;color:#b88a32}
 #rankingScreen .ranking-position-1{color:#a77723}
 #rankingScreen .ranking-position-2{color:#798795}
@@ -378,21 +378,21 @@ body.collection-open{overflow:hidden}
 #rankingScreen .hsm-ranking-emblem{width:100%;height:100%;object-fit:contain}
 #rankingScreen .ranking-first .hsm-ranking-emblem-wrap{height:78px}
 #rankingScreen .ranking-info{min-width:0}
-#rankingScreen .ranking-name{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:17px;font-weight:750;line-height:1.4;color:#30252d;word-break:keep-all;overflow-wrap:anywhere}
-#rankingScreen .ranking-level-title{margin-top:4px;font-size:11px;font-weight:500;color:#8b607c;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
-#rankingScreen .ranking-detail{margin-top:5px;font-size:10px;line-height:1.6;color:#92868f;word-break:keep-all;overflow-wrap:anywhere}
-#rankingScreen .ranking-point{display:flex;align-items:baseline;justify-content:flex-end;justify-self:end;gap:2px;margin:0;max-width:86px;text-align:right;color:#6d3257;line-height:1.2;overflow-wrap:anywhere}
+#rankingScreen .ranking-name{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:17px;font-weight:750;line-height:1.4;color:#252830;word-break:keep-all;overflow-wrap:anywhere}
+#rankingScreen .ranking-level-title{margin-top:4px;font-size:11px;font-weight:500;color:#606b8b;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#rankingScreen .ranking-detail{margin-top:5px;font-size:10px;line-height:1.6;color:#868992;word-break:keep-all;overflow-wrap:anywhere}
+#rankingScreen .ranking-point{display:flex;align-items:baseline;justify-content:flex-end;justify-self:end;gap:2px;margin:0;max-width:86px;text-align:right;color:#32416d;line-height:1.2;overflow-wrap:anywhere}
 #rankingScreen .ranking-point strong{min-width:0;font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
 #rankingScreen .ranking-point>span{font-size:10px;font-weight:500}
 #rankingScreen .ranking-first .ranking-point{color:#ad7d29}
-#rankingScreen .ranking-me{padding:2px 5px;border-radius:5px;background:#8f145f;color:white;font-size:9px;font-weight:600;line-height:1.4}
-#mainApp #rankingScreen .ranking-rule{margin-top:24px;padding:0 12px;border:0;border-radius:12px;background:#faf7f9;color:#82727d}
+#rankingScreen .ranking-me{padding:2px 5px;border-radius:5px;background:#25346b;color:white;font-size:9px;font-weight:600;line-height:1.4}
+#mainApp #rankingScreen .ranking-rule{margin-top:24px;padding:0 12px;border:0;border-radius:12px;background:#f5f9fc;color:#727682}
 #rankingScreen .ranking-rule summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;cursor:pointer;list-style:none;font-size:12px;font-weight:500}
 #rankingScreen .ranking-rule summary::-webkit-details-marker{display:none}
 #rankingScreen .ranking-rule summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0}
 #rankingScreen .ranking-rule[open] summary::after{transform:rotate(225deg)}
 #rankingScreen .ranking-rule-content{padding:0 0 14px;font-size:11px;line-height:2;word-break:keep-all;overflow-wrap:anywhere}
-#rankingScreen .ranking-item:focus-visible,#rankingScreen summary:focus-visible,#rankingScreen .ranking-tab:focus-visible{outline:2px solid #a43b81;outline-offset:3px}
+#rankingScreen .ranking-item:focus-visible,#rankingScreen summary:focus-visible,#rankingScreen .ranking-tab:focus-visible{outline:2px solid #3b55a4;outline-offset:3px}
 @media(max-width:360px){
  #rankingScreen .ranking-item{grid-template-columns:18px 44px minmax(0,1fr) auto;gap:7px}
  #rankingScreen .hsm-ranking-emblem-wrap{width:44px;height:56px}
@@ -403,48 +403,48 @@ body.collection-open{overflow:hidden}
 
 /* Smart review: compact controls and a clear word-first reading order. */
 #smartReviewScreen .wrong-note-header{margin-bottom:18px}
-#smartReviewScreen #smartReviewSummary{margin-top:8px;font-size:13px;line-height:1.65;color:#8a7482;word-break:keep-all;overflow-wrap:anywhere}
+#smartReviewScreen #smartReviewSummary{margin-top:8px;font-size:13px;line-height:1.65;color:#747a8a;word-break:keep-all;overflow-wrap:anywhere}
 #smartReviewScreen .smart-review-controls{display:grid;gap:12px;margin:0 0 22px}
-#smartReviewScreen .smart-review-count{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #eee5eb;border-radius:14px;background:#fcf9fb}
-#smartReviewScreen .smart-review-count label{margin:0;color:#7d6574;font-size:13px;font-weight:500}
-#smartReviewScreen #smartReviewCount{width:92px;min-width:0;min-height:40px;margin:0;padding:8px 10px;border:1px solid #e8dce4;border-radius:10px;background-color:#fff;color:#64364f;font-size:16px;font-weight:600}
-#smartReviewScreen #smartReviewStartButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0;padding:12px 14px;border:0;border-radius:13px;background:#8f145f;color:white;font-size:14px;font-weight:600;line-height:1.5;box-shadow:none;transform:none}
-#smartReviewScreen #smartReviewStartButton:disabled{background:#eee7ec;color:#a18c99;cursor:default}
+#smartReviewScreen .smart-review-count{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #e3eaf0;border-radius:14px;background:#f9fbfc}
+#smartReviewScreen .smart-review-count label{margin:0;color:#656b7d;font-size:13px;font-weight:500}
+#smartReviewScreen #smartReviewCount{width:92px;min-width:0;min-height:40px;margin:0;padding:8px 10px;border:1px solid #dae3ea;border-radius:10px;background-color:#fff;color:#364164;font-size:16px;font-weight:600}
+#smartReviewScreen #smartReviewStartButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0;padding:12px 14px;border:0;border-radius:13px;background:#25346b;color:white;font-size:14px;font-weight:600;line-height:1.5;box-shadow:none;transform:none}
+#smartReviewScreen #smartReviewStartButton:disabled{background:#e5ebf0;color:#8c94a1;cursor:default}
 #smartReviewScreen #smartReviewStartButton .hsm-ui-icon{width:18px;height:18px}
 #smartReviewScreen #smartReviewList{display:grid;gap:12px}
-#smartReviewScreen .smart-review-item{min-width:0;margin:0;padding:17px 16px;border:1px solid #eae1e7;border-radius:16px;background:#fff;box-shadow:none}
+#smartReviewScreen .smart-review-item{min-width:0;margin:0;padding:17px 16px;border:1px solid #dee6ed;border-radius:16px;background:#fff;box-shadow:none}
 #smartReviewScreen .smart-review-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-#smartReviewScreen .personal-meta{min-width:0;font-size:11px;line-height:1.5;color:#a08d99;word-break:keep-all;overflow-wrap:anywhere}
-#smartReviewScreen .smart-review-reason{display:inline-block;margin:0;padding:3px 7px;border:0;border-radius:6px;background:#f7edf3;color:#986180;font-size:10px;font-weight:500;line-height:1.5}
-#smartReviewScreen .personal-word{display:flex;align-items:baseline;gap:9px;margin:0;color:#422b39;font-size:21px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+#smartReviewScreen .personal-meta{min-width:0;font-size:11px;line-height:1.5;color:#8d94a0;word-break:keep-all;overflow-wrap:anywhere}
+#smartReviewScreen .smart-review-reason{display:inline-block;margin:0;padding:3px 7px;border:0;border-radius:6px;background:#edf2f7;color:#616f98;font-size:10px;font-weight:500;line-height:1.5}
+#smartReviewScreen .personal-word{display:flex;align-items:baseline;gap:9px;margin:0;color:#2b3142;font-size:21px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 #smartReviewScreen .personal-word>span:last-child{min-width:0}
-#smartReviewScreen .smart-review-number{flex-shrink:0;color:#b69caa;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
-#smartReviewScreen .wrong-note-meaning{margin:6px 0 0 24px;color:#675560;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
-#smartReviewScreen .smart-review-example{margin-top:14px;padding:12px;border-radius:10px;background:#faf7f9}
-#smartReviewScreen .wrong-note-example{margin:0;padding:0;border:0;color:#66535f;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-#smartReviewScreen .wrong-note-translation{margin:5px 0 0;padding:0;color:#9b8895;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+#smartReviewScreen .smart-review-number{flex-shrink:0;color:#9ca6b6;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+#smartReviewScreen .wrong-note-meaning{margin:6px 0 0 24px;color:#555a67;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#smartReviewScreen .smart-review-example{margin-top:14px;padding:12px;border-radius:10px;background:#f5f9fc}
+#smartReviewScreen .wrong-note-example{margin:0;padding:0;border:0;color:#535866;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#smartReviewScreen .wrong-note-translation{margin:5px 0 0;padding:0;color:#888f9b;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
 #smartReviewScreen #smartReviewLoading{margin:10px 0;font-size:13px;line-height:1.6}
 #smartReviewScreen #smartReviewLoading:empty{display:none}
-#smartReviewScreen button:focus-visible,#smartReviewScreen select:focus-visible{outline:2px solid #a43b81;outline-offset:3px}
+#smartReviewScreen button:focus-visible,#smartReviewScreen select:focus-visible{outline:2px solid #3b55a4;outline-offset:3px}
 
 /* Shared vocabulary card typography and layout; original controls remain in place. */
-#mainApp .hsm-unified-word{box-sizing:border-box!important;min-width:0!important;margin:12px 0 0!important;padding:17px 16px!important;border:1px solid #eae1e7!important;border-radius:16px!important;background:#fff;box-shadow:none!important;transform:none!important}
-#mainApp #vocabScreen.hsm-vocab-selecting .hsm-unified-word.checked{border-color:#cb8aaf!important;background:#fdf7fb}
+#mainApp .hsm-unified-word{box-sizing:border-box!important;min-width:0!important;margin:12px 0 0!important;padding:17px 16px!important;border:1px solid #dee6ed!important;border-radius:16px!important;background:#fff;box-shadow:none!important;transform:none!important}
+#mainApp #vocabScreen.hsm-vocab-selecting .hsm-unified-word.checked{border-color:#8aa3cb!important;background:#f7fafd}
 #mainApp .hsm-unified-word .word-content,#mainApp .hsm-unified-word .wrong-note-select-content,#mainApp .hsm-unified-word .personal-card-content{min-width:0!important;width:100%;max-width:100%}
 #mainApp .hsm-unified-word .hsm-word-meta{display:flex!important;align-items:flex-start!important;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 12px!important}
-#mainApp .hsm-unified-word .hsm-word-source,#mainApp .hsm-unified-word .wrong-note-source,#mainApp .hsm-unified-word .personal-meta{min-width:0;max-width:100%;margin:0!important;padding:0!important;font-size:11px!important;font-weight:400!important;line-height:1.5!important;color:#a08d99!important;text-align:left!important;word-break:keep-all;overflow-wrap:anywhere}
-#mainApp .hsm-unified-word .personal-book-label{min-width:0;max-width:100%;margin:0!important;padding:3px 7px!important;border-radius:6px;background:#f7edf3;color:#986180;font-size:10px!important;font-weight:500!important;line-height:1.5;overflow-wrap:anywhere}
+#mainApp .hsm-unified-word .hsm-word-source,#mainApp .hsm-unified-word .wrong-note-source,#mainApp .hsm-unified-word .personal-meta{min-width:0;max-width:100%;margin:0!important;padding:0!important;font-size:11px!important;font-weight:400!important;line-height:1.5!important;color:#8d94a0!important;text-align:left!important;word-break:keep-all;overflow-wrap:anywhere}
+#mainApp .hsm-unified-word .personal-book-label{min-width:0;max-width:100%;margin:0!important;padding:3px 7px!important;border-radius:6px;background:#edf2f7;color:#616f98;font-size:10px!important;font-weight:500!important;line-height:1.5;overflow-wrap:anywhere}
 #mainApp #wrongNotebookList .hsm-unified-word .wrong-note-meta{min-width:0;max-width:100%;display:flex!important;flex-wrap:wrap;gap:4px 7px;margin:0!important;font-size:10px!important;line-height:1.5!important}
-#mainApp #wrongNotebookList .hsm-unified-word .hsm-wrong-count{min-height:0;padding:3px 7px;border:0;border-radius:6px;background:#f7edf3;color:#986180;font-size:10px;font-weight:500}
-#mainApp #wrongNotebookList .hsm-unified-word .hsm-wrong-date{color:#a08d99;font-size:10px;font-weight:400;white-space:normal;overflow-wrap:anywhere}
+#mainApp #wrongNotebookList .hsm-unified-word .hsm-wrong-count{min-height:0;padding:3px 7px;border:0;border-radius:6px;background:#edf2f7;color:#616f98;font-size:10px;font-weight:500}
+#mainApp #wrongNotebookList .hsm-unified-word .hsm-wrong-date{color:#8d94a0;font-size:10px;font-weight:400;white-space:normal;overflow-wrap:anywhere}
 #mainApp .hsm-unified-word .hsm-word-heading{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;align-items:baseline!important;gap:6px!important;margin:0!important;padding:0!important;width:100%!important;min-width:0!important}
-#mainApp .hsm-unified-word .hsm-word-number{grid-column:1;grid-row:1;position:static!important;display:block!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;font-size:11px!important;font-weight:500!important;line-height:1.5;color:#b69caa!important;font-variant-numeric:tabular-nums}
-#mainApp .hsm-unified-word .word-English,#mainApp .hsm-unified-word .wrong-note-word,#mainApp .hsm-unified-word .personal-word{grid-column:2;grid-row:1;min-width:0!important;max-width:100%!important;width:auto!important;margin:0!important;padding:0;font-family:inherit!important;font-size:21px!important;font-weight:700!important;line-height:1.4!important;color:#422b39;word-break:normal!important;overflow-wrap:anywhere!important}
-#mainApp .hsm-unified-word .word-meaning,#mainApp .hsm-unified-word .wrong-note-meaning{box-sizing:border-box!important;width:calc(100% - 24px)!important;min-width:0!important;max-width:calc(100% - 24px)!important;margin:6px 0 0 24px!important;padding:0;font-size:15px!important;font-weight:400!important;line-height:1.6!important;color:#675560;word-break:keep-all!important;overflow-wrap:anywhere!important}
-#mainApp .hsm-unified-word .hsm-word-example,#mainApp .hsm-unified-word .word-details{min-width:0;margin:14px 0 0!important;padding:12px!important;border:0!important;border-radius:10px!important;background:#faf7f9!important}
-#mainApp .hsm-unified-word .word-details summary{min-height:32px;font-size:12px;font-weight:500;color:#8c7181;cursor:pointer}
-#mainApp .hsm-unified-word .word-example,#mainApp .hsm-unified-word .wrong-note-example{margin:0!important;padding:0!important;border:0!important;font-size:13px!important;font-weight:400!important;line-height:1.7!important;color:#66535f;overflow-wrap:anywhere!important}
-#mainApp .hsm-unified-word .word-translation,#mainApp .hsm-unified-word .wrong-note-translation{margin:5px 0 0!important;padding:0!important;border:0!important;font-size:12px!important;font-weight:400!important;line-height:1.65!important;color:#9b8895;overflow-wrap:anywhere!important}
+#mainApp .hsm-unified-word .hsm-word-number{grid-column:1;grid-row:1;position:static!important;display:block!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;font-size:11px!important;font-weight:500!important;line-height:1.5;color:#9ca6b6!important;font-variant-numeric:tabular-nums}
+#mainApp .hsm-unified-word .word-English,#mainApp .hsm-unified-word .wrong-note-word,#mainApp .hsm-unified-word .personal-word{grid-column:2;grid-row:1;min-width:0!important;max-width:100%!important;width:auto!important;margin:0!important;padding:0;font-family:inherit!important;font-size:21px!important;font-weight:700!important;line-height:1.4!important;color:#2b3142;word-break:normal!important;overflow-wrap:anywhere!important}
+#mainApp .hsm-unified-word .word-meaning,#mainApp .hsm-unified-word .wrong-note-meaning{box-sizing:border-box!important;width:calc(100% - 24px)!important;min-width:0!important;max-width:calc(100% - 24px)!important;margin:6px 0 0 24px!important;padding:0;font-size:15px!important;font-weight:400!important;line-height:1.6!important;color:#555a67;word-break:keep-all!important;overflow-wrap:anywhere!important}
+#mainApp .hsm-unified-word .hsm-word-example,#mainApp .hsm-unified-word .word-details{min-width:0;margin:14px 0 0!important;padding:12px!important;border:0!important;border-radius:10px!important;background:#f5f9fc!important}
+#mainApp .hsm-unified-word .word-details summary{min-height:32px;font-size:12px;font-weight:500;color:#71788c;cursor:pointer}
+#mainApp .hsm-unified-word .word-example,#mainApp .hsm-unified-word .wrong-note-example{margin:0!important;padding:0!important;border:0!important;font-size:13px!important;font-weight:400!important;line-height:1.7!important;color:#535866;overflow-wrap:anywhere!important}
+#mainApp .hsm-unified-word .word-translation,#mainApp .hsm-unified-word .wrong-note-translation{margin:5px 0 0!important;padding:0!important;border:0!important;font-size:12px!important;font-weight:400!important;line-height:1.65!important;color:#888f9b;overflow-wrap:anywhere!important}
 #mainApp .hsm-unified-word .wrong-note-actions{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0!important}
 #mainApp .hsm-unified-word .wrong-note-actions button{flex:0 1 auto;min-width:0;max-width:100%;min-height:40px;margin:0!important;padding:9px 11px!important;font-size:12px!important;font-weight:500!important;line-height:1.5;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}
 #mainApp .hsm-unified-word .word-save-button{position:static!important;flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;margin:-7px -5px -5px 0!important;padding:7px!important;align-self:center}
@@ -453,73 +453,73 @@ body.collection-open{overflow:hidden}
 
 /* School assessment keeps its checkboxes and saving/testing actions. */
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-list{display:grid!important;gap:12px!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;gap:6px!important;align-items:baseline!important;padding:17px 16px!important;border:1px solid #eae1e7!important;border-radius:16px!important;background:#fff;box-shadow:none!important;min-width:0!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;gap:6px!important;align-items:baseline!important;padding:17px 16px!important;border:1px solid #dee6ed!important;border-radius:16px!important;background:#fff;box-shadow:none!important;min-width:0!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row:has(.hsm-school-word-check){grid-template-columns:24px 18px minmax(0,1fr)!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-check{grid-column:1!important;grid-row:1/3!important;align-self:start!important;margin:2px 0 0!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-num{grid-column:1!important;grid-row:1!important;min-width:0!important;font-size:11px!important;font-weight:500!important;color:#b69caa!important;line-height:1.5!important;text-align:left!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-eng{grid-column:2!important;grid-row:1!important;min-width:0!important;font-size:21px!important;font-weight:700!important;line-height:1.4!important;color:#422b39;word-break:normal!important;overflow-wrap:anywhere!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-mean{grid-column:2!important;grid-row:2!important;min-width:0!important;font-size:15px!important;font-weight:400!important;line-height:1.6!important;color:#675560;word-break:keep-all!important;overflow-wrap:anywhere!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-num{grid-column:1!important;grid-row:1!important;min-width:0!important;font-size:11px!important;font-weight:500!important;color:#9ca6b6!important;line-height:1.5!important;text-align:left!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-eng{grid-column:2!important;grid-row:1!important;min-width:0!important;font-size:21px!important;font-weight:700!important;line-height:1.4!important;color:#2b3142;word-break:normal!important;overflow-wrap:anywhere!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-mean{grid-column:2!important;grid-row:2!important;min-width:0!important;font-size:15px!important;font-weight:400!important;line-height:1.6!important;color:#555a67;word-break:keep-all!important;overflow-wrap:anywhere!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row:has(.hsm-school-word-check) .hsm-school-word-num{grid-column:2!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row:has(.hsm-school-word-check) .hsm-school-word-eng,#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-word-row:has(.hsm-school-word-check) .hsm-school-word-mean{grid-column:3!important}
 
 /* Wrong-word actions: a compact, consistent footer. */
 #mainApp #wrongNotebookList .hsm-unified-word.mastered{opacity:1}
-#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin:14px 0 0!important;padding:12px 0 0!important;border-top:1px solid #f0e8ee}
-#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button{display:inline-flex!important;align-items:center;justify-content:center;flex:1 1 80px!important;width:auto!important;min-width:0!important;max-width:100%;min-height:44px!important;margin:0!important;padding:9px 8px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#8b6b7e!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap!important;box-shadow:none!important;transform:none!important}
-#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:first-child{background:#f5e9f1!important;color:#8f145f!important;font-weight:600!important}
+#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin:14px 0 0!important;padding:12px 0 0!important;border-top:1px solid #e7ecf1}
+#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button{display:inline-flex!important;align-items:center;justify-content:center;flex:1 1 80px!important;width:auto!important;min-width:0!important;max-width:100%;min-height:44px!important;margin:0!important;padding:9px 8px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#6b738b!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;white-space:nowrap!important;box-shadow:none!important;transform:none!important}
+#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:first-child{background:#e9eff5!important;color:#25346b!important;font-weight:600!important}
 #mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button.delete-mastered-button{flex:0 0 44px!important;color:#ad7784!important}
-#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:active{background:#efe2eb!important}
-#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:focus-visible{outline:2px solid #a43b81!important;outline-offset:2px}
+#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:active{background:#e2e9ef!important}
+#mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:focus-visible{outline:2px solid #3b55a4!important;outline-offset:2px}
 #mainApp #wrongNotebookList .hsm-unified-word .wrong-note-actions>button:disabled{opacity:.5;cursor:wait}
 #mainApp #wrongNotebookList.selection-mode .hsm-unified-word .wrong-note-actions{display:none!important}
 
 /* Book choice: compact title row with a dedicated dismiss button. */
 #personalBookDialog .book-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
 #personalBookDialog .book-dialog-header h2{flex:1;min-width:0;margin:0;align-self:center;overflow-wrap:anywhere}
-#personalBookDialog .book-dialog-close{flex:0 0 40px;width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;background:#f6f1f5;color:#897584;font-size:26px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center}
-#personalBookDialog .book-dialog-close:active{background:#eee3eb}
+#personalBookDialog .book-dialog-close{flex:0 0 40px;width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;background:#f0f4f7;color:#757a89;font-size:26px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center}
+#personalBookDialog .book-dialog-close:active{background:#e2e9ef}
 
 #personalVocabularyScreen .hsm-unified-word .hsm-word-meta{align-items:center!important;gap:4px 10px;margin-bottom:10px!important}
 #personalVocabularyScreen .hsm-unified-word .personal-meta{flex:1 1 auto}
-#personalVocabularyScreen .hsm-unified-word .hsm-word-added-date{flex:0 0 auto;margin-left:auto;color:#aa99a4;font-size:10px;line-height:1.5;white-space:nowrap}
+#personalVocabularyScreen .hsm-unified-word .hsm-word-added-date{flex:0 0 auto;margin-left:auto;color:#99a0aa;font-size:10px;line-height:1.5;white-space:nowrap}
 
 /* School book reading and selection controls. */
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study>h2{font-size:23px!important;line-height:1.35!important;letter-spacing:-.03em!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study>.hsm-school-meta{font-size:12px!important;margin-top:6px;line-height:1.6!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-list-back{display:block;width:auto!important;min-height:36px!important;margin:0 0 8px!important;padding:0 4px!important;border:0!important;background:transparent!important;color:#8d7383!important;font-size:12px!important;box-shadow:none!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-list-back{display:block;width:auto!important;min-height:36px!important;margin:0 0 8px!important;padding:0 4px!important;border:0!important;background:transparent!important;color:#737a8d!important;font-size:12px!important;box-shadow:none!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-search-dock{display:block!important;position:static!important;margin:18px 0 10px!important;padding:0!important;border:0!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-search-dock input{box-sizing:border-box;width:100%!important;min-width:0!important;height:46px;margin:0!important;font-size:16px!important;border-radius:12px!important}
-#hsmSchoolStudentPage #hsmSchoolSearchStatus{font-size:11px!important;margin-top:6px!important;color:#97828f!important}
+#hsmSchoolStudentPage #hsmSchoolSearchStatus{font-size:11px!important;margin-top:6px!important;color:#828a97!important}
 #hsmSchoolStudentPage #hsmSchoolSearchStatus:empty{display:none!important}
-#hsmSchoolStudentPage #hsmSchoolSelectionToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0 0 8px;padding:10px 13px;border:1px solid #e8dce5;border-radius:12px;background:#faf5f8;color:#883568;font-size:13px;font-weight:600;box-shadow:none}
+#hsmSchoolStudentPage #hsmSchoolSelectionToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0 0 8px;padding:10px 13px;border:1px solid #dae3ea;border-radius:12px;background:#f5f8fa;color:#354a88;font-size:13px;font-weight:600;box-shadow:none}
 #hsmSchoolStudentPage #hsmSchoolSelectionToggle:after{content:'⌄';font-size:17px}
 #hsmSchoolStudentPage #hsmSchoolSelectionToggle[aria-expanded=true]:after{content:'⌃'}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) #hsmSchoolSelectBar,
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) .hsm-school-word-check{display:none!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study #hsmSchoolSelectBar{grid-template-columns:auto auto!important;padding:0 0 8px!important;margin:0!important;border:0!important;background:transparent!important;gap:6px!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study #hsmSchoolSelectAll{justify-self:end}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study #hsmSchoolAddPersonal{grid-column:1/-1!important;justify-self:stretch!important;width:100%!important;background:#f5eaf1!important;color:#8f145f!important;border:0!important;min-height:44px}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study #hsmSchoolAddPersonal{grid-column:1/-1!important;justify-self:stretch!important;width:100%!important;background:#eaf0f5!important;color:#25346b!important;border:0!important;min-height:44px}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study #hsmSchoolAddPersonal[hidden]{display:none!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) .hsm-school-word-row{grid-template-columns:18px minmax(0,1fr)!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) .hsm-school-word-num{grid-column:1!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) .hsm-school-word-eng,
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study:not(.is-selecting) .hsm-school-word-mean{grid-column:2!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study.is-selecting .hsm-school-word-row{grid-template-columns:26px 18px minmax(0,1fr)!important;column-gap:8px!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-check{appearance:none!important;-webkit-appearance:none!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;padding:0!important;border:1.5px solid #cdbac6!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important;cursor:pointer}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-check:checked{background:#8f145f!important;border-color:#8f145f!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
-#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study.is-selecting .hsm-school-word-row.is-selected{background:#fcf5fa!important;border-color:#d6b1c9!important}
-#hsmSchoolStudentPage #hsmSchoolExamDialog{box-sizing:border-box;width:calc(100% - 24px);max-width:440px;max-height:calc(100dvh - 32px);margin:auto auto 12px;padding:20px 18px max(20px,env(safe-area-inset-bottom));border:1px solid #ede1e8;border-radius:24px;background:#fff;box-shadow:0 20px 70px #31132433;overflow:auto;color:#422b39}
-#hsmSchoolExamDialog::backdrop{background:#281b254d;backdrop-filter:blur(4px)}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-check{appearance:none!important;-webkit-appearance:none!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;padding:0!important;border:1.5px solid #bac1cd!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important;cursor:pointer}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-check:checked{background:#25346b!important;border-color:#25346b!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+#hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study.is-selecting .hsm-school-word-row.is-selected{background:#f5f9fc!important;border-color:#b1bfd6!important}
+#hsmSchoolStudentPage #hsmSchoolExamDialog{box-sizing:border-box;width:calc(100% - 24px);max-width:440px;max-height:calc(100dvh - 32px);margin:auto auto 12px;padding:20px 18px max(20px,env(safe-area-inset-bottom));border:1px solid #e0e7ee;border-radius:24px;background:#fff;box-shadow:0 20px 70px #131a3133;overflow:auto;color:#2b3142}
+#hsmSchoolExamDialog::backdrop{background:#1b1e284d;backdrop-filter:blur(4px)}
 #hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-#hsmSchoolStudentPage #hsmSchoolExamDialog h3{margin:0;font-size:21px;color:#55143d;text-align:left}
-#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-dialog-close{flex:0 0 40px;width:40px!important;min-height:40px!important;height:40px;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f6f1f5!important;color:#897584!important;font-size:26px!important;font-weight:400!important}
+#hsmSchoolStudentPage #hsmSchoolExamDialog h3{margin:0;font-size:21px;color:#1c2854;text-align:left}
+#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-dialog-close{flex:0 0 40px;width:40px!important;min-height:40px!important;height:40px;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f0f4f7!important;color:#757a89!important;font-size:26px!important;font-weight:400!important}
 #hsmSchoolStudentPage #hsmSchoolExamDialog #hsmSchoolTestSetup{box-sizing:border-box;display:block;padding:0;border:0;background:#fff;box-shadow:none}
 #hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-native-setting{display:none!important}
 #hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-setup-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px}
-#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments{display:flex;gap:4px;padding:4px;border-radius:12px;background:#f5eff3}
-#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments button{flex:1;min-width:0;min-height:42px!important;margin:0!important;padding:8px 4px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#8b7785!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap}
-#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments button[aria-pressed=true]{background:#fff!important;color:#8f145f!important;box-shadow:0 2px 6px #46223709!important}
-#hsmSchoolStudentPage #hsmSchoolExamDialog #hsmSchoolSetupNotice{font-size:11px!important;line-height:1.6;color:#998391!important;margin:10px 0 18px}
+#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments{display:flex;gap:4px;padding:4px;border-radius:12px;background:#eef2f6}
+#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments button{flex:1;min-width:0;min-height:42px!important;margin:0!important;padding:8px 4px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#777c8b!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap}
+#hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-segments button[aria-pressed=true]{background:#fff!important;color:#25346b!important;box-shadow:0 2px 6px #222b4609!important}
+#hsmSchoolStudentPage #hsmSchoolExamDialog #hsmSchoolSetupNotice{font-size:11px!important;line-height:1.6;color:#838b99!important;margin:10px 0 18px}
 #hsmSchoolStudentPage #hsmSchoolExamDialog #hsmSchoolTestCount{box-sizing:border-box;font-size:16px;min-height:46px}
 #hsmSchoolStudentPage #hsmSchoolExamDialog #hsmSchoolStartNow{min-height:48px!important;margin-top:20px!important;font-weight:700!important}
 
@@ -535,10 +535,10 @@ body.collection-open{overflow:hidden}
 #mainApp #vocabScreen.hsm-vocab-selecting .hsm-number-text,
 #mainApp #wrongNotebookList.selection-mode .hsm-number-text,
 #mainApp #personalVocabularyList.selection-mode .hsm-number-text{visibility:hidden}
-#mainApp .hsm-unified-word .hsm-slot-control input[type=checkbox]{display:block!important;position:static!important;appearance:none!important;-webkit-appearance:none!important;opacity:1!important;pointer-events:auto!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0!important;padding:0!important;border:1.5px solid #c7b5c1!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important;cursor:pointer}
-#mainApp #vocabScreen.hsm-vocab-selecting .hsm-unified-word:has(input[type=checkbox]:checked),#mainApp #wrongNotebookList.selection-mode .hsm-unified-word:has(input[type=checkbox]:checked),#mainApp #personalVocabularyList.selection-mode .hsm-unified-word:has(input[type=checkbox]:checked){background:#fcf5fa!important;border-color:#d6b1c9!important}
-#mainApp .hsm-unified-word .hsm-slot-control input:checked{background:#8f145f!important;border-color:#8f145f!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m4 9 3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")!important}
-#mainApp .hsm-unified-word .hsm-slot-control input:focus-visible{outline:2px solid #8f145f!important;outline-offset:3px}
+#mainApp .hsm-unified-word .hsm-slot-control input[type=checkbox]{display:block!important;position:static!important;appearance:none!important;-webkit-appearance:none!important;opacity:1!important;pointer-events:auto!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0!important;padding:0!important;border:1.5px solid #b5bcc7!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important;cursor:pointer}
+#mainApp #vocabScreen.hsm-vocab-selecting .hsm-unified-word:has(input[type=checkbox]:checked),#mainApp #wrongNotebookList.selection-mode .hsm-unified-word:has(input[type=checkbox]:checked),#mainApp #personalVocabularyList.selection-mode .hsm-unified-word:has(input[type=checkbox]:checked){background:#f5f9fc!important;border-color:#b1bfd6!important}
+#mainApp .hsm-unified-word .hsm-slot-control input:checked{background:#25346b!important;border-color:#25346b!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m4 9 3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")!important}
+#mainApp .hsm-unified-word .hsm-slot-control input:focus-visible{outline:2px solid #25346b!important;outline-offset:3px}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-row,
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study.is-selecting .hsm-school-word-row{grid-template-columns:18px minmax(0,1fr)!important;column-gap:6px!important}
 #hsmSchoolStudentPage #hsmSchoolPageBody .hsm-school-study .hsm-school-word-row .hsm-school-word-eng,
@@ -558,27 +558,27 @@ body.collection-open{overflow:hidden}
 #hsmSchoolStudentPage #hsmSchoolExamDialog .hsm-school-dialog-close:focus-visible{outline:none!important;box-shadow:none!important}
 
 /* Compact growth overview: one profile panel and one metrics panel. */
-#myPageScreen .my-growth-panel{display:grid;grid-template-columns:94px minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin:0 0 12px;border:1px solid #eee4eb;border-radius:18px;background:#fff}
+#myPageScreen .my-growth-panel{display:grid;grid-template-columns:94px minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin:0 0 12px;border:1px solid #e3e9ef;border-radius:18px;background:#fff}
 #myPageScreen .my-growth-panel #myExperienceCard{grid-column:2;grid-row:1;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-width:0}
 #myPageScreen .my-growth-panel .experience-card::before{display:none}
 #myPageScreen .my-growth-panel .experience-head{justify-content:flex-start;flex-wrap:wrap;gap:4px 8px;margin:0 0 12px}
 #myPageScreen .my-growth-panel .experience-level{font-size:28px}
 #myPageScreen .my-growth-panel .experience-title{max-width:100%;padding:0;border:0;background:none;font-size:11px;text-align:left}
 #myPageScreen .my-growth-panel .experience-level-range{display:none}
-#myPageScreen .my-growth-panel .experience-progress-wrap{height:7px;background:#f0e6ed}
+#myPageScreen .my-growth-panel .experience-progress-wrap{height:7px;background:#e5ebf1}
 #myPageScreen .my-growth-panel .experience-meta{gap:3px;margin-top:7px;font-size:10px}
 #myPageScreen .my-growth-panel .experience-meta #myExperienceXp{display:none}
 #myPageScreen .my-growth-panel .experience-card-guide{display:flex;align-items:center;justify-content:flex-end;min-height:44px;margin:0;font-size:11px}
 #myPageScreen .my-growth-panel #hsmMyEmblemCard{grid-column:1;grid-row:1;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #myPageScreen .my-growth-panel .hsm-emblem-current{display:flex;flex-direction:column;gap:0;text-align:center}
 #myPageScreen .my-growth-panel .hsm-emblem-current img{flex:0 0 auto;width:88px;height:82px;padding:0;border-radius:0;background:radial-gradient(ellipse,#fff1d9,transparent 70%)}
-#myPageScreen .my-growth-panel .hsm-emblem-current-name{font-size:10px;font-weight:500;line-height:1.4;letter-spacing:0;color:#8d7786}
+#myPageScreen .my-growth-panel .hsm-emblem-current-name{font-size:10px;font-weight:500;line-height:1.4;letter-spacing:0;color:#777c8d}
 #myPageScreen .my-growth-panel .hsm-emblem-equipped,#myPageScreen .my-growth-panel .hsm-emblem-current-sub{display:none}
 #myPageScreen .my-growth-panel .hsm-emblem-open{min-height:44px;margin:0;padding:6px 0;font-size:11px;text-align:center;width:100%;white-space:nowrap}
-#myPageScreen .my-summary{gap:0;padding:4px 0;margin:0 0 20px;border:1px solid #eee4eb;border-radius:18px;background:#fff;overflow:hidden}
+#myPageScreen .my-summary{gap:0;padding:4px 0;margin:0 0 20px;border:1px solid #e3e9ef;border-radius:18px;background:#fff;overflow:hidden}
 #myPageScreen .my-summary-card{padding:13px 18px;border:0;border-radius:0;box-shadow:none;background:none}
-#myPageScreen .my-summary-card:nth-child(odd){border-right:1px solid #f0e8ed}
-#myPageScreen .my-summary-card:nth-child(-n+2){border-bottom:1px solid #f0e8ed}
+#myPageScreen .my-summary-card:nth-child(odd){border-right:1px solid #e7ecf1}
+#myPageScreen .my-summary-card:nth-child(-n+2){border-bottom:1px solid #e7ecf1}
 #myPageScreen .my-summary-label{margin:0 0 5px;font-size:11px}
 #myPageScreen .my-summary .growth-stat-icon{display:none}
 #myPageScreen .my-summary-value{font-size:23px;line-height:1.2}
@@ -587,9 +587,9 @@ body.collection-open{overflow:hidden}
 /* A quiet, single-row summary keeps the focus on learning records. */
 #myPageScreen .my-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:15px 0;margin:2px 0 20px;border:0;border-radius:0;background:none;overflow:visible}
 #myPageScreen .my-summary-card{position:relative;padding:0 5px!important;text-align:center;border:0!important;background:none;min-width:0}
-#myPageScreen .my-summary-card+.my-summary-card::before{content:"";position:absolute;left:0;top:8px;width:1px;height:27px;background:#eee7ec}
-#myPageScreen .my-summary-label{display:block;margin:0 0 8px;font-size:10px;font-weight:500;line-height:1.4;white-space:nowrap;letter-spacing:-.3px;color:#94858f}
-#myPageScreen .my-summary-value{font-size:21px;font-weight:650;line-height:1.2;letter-spacing:-.6px;color:#543747}
+#myPageScreen .my-summary-card+.my-summary-card::before{content:"";position:absolute;left:0;top:8px;width:1px;height:27px;background:#e5ebf0}
+#myPageScreen .my-summary-label{display:block;margin:0 0 8px;font-size:10px;font-weight:500;line-height:1.4;white-space:nowrap;letter-spacing:-.3px;color:#858b94}
+#myPageScreen .my-summary-value{font-size:21px;font-weight:650;line-height:1.2;letter-spacing:-.6px;color:#373e54}
 @media(max-width:360px){#myPageScreen .my-summary-label{font-size:9px}#myPageScreen .my-summary-value{font-size:19px}}
 
 /* Keep the exact point total readable within the existing four-column summary. */

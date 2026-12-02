@@ -7,15 +7,15 @@
 :is(#testScreen, #hsmFlashcards .fc-exam) .progress-wrap {
   height: 9px;
   margin-bottom: 18px;
-  border: 1px solid rgba(143, 20, 95, 0.06);
-  background: #f3e9ee;
+  border: 1px solid rgba(37, 52, 107, 0.06);
+  background: #e9eef3;
 }
 
 :is(#testScreen, #hsmFlashcards .fc-exam) .progress-bar {
   position: relative;
   overflow: visible;
-  background: linear-gradient(90deg, #8f145f, #c6478e);
-  box-shadow: 0 3px 10px rgba(143, 20, 95, 0.22);
+  background: linear-gradient(90deg, #25346b, #4a68c3);
+  box-shadow: 0 3px 10px rgba(37, 52, 107, 0.22);
   transition: width 0.48s cubic-bezier(.22, .78, .28, 1);
 }
 
@@ -28,22 +28,22 @@
   height: 9px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: #b52f7c;
-  box-shadow: 0 2px 7px rgba(102, 15, 67, 0.28);
+  background: #3955ab;
+  box-shadow: 0 2px 7px rgba(29, 44, 88, 0.28);
   transform: translateY(-50%);
 }
 
 :is(#testScreen, #hsmFlashcards .fc-exam) .question-info {
   margin-bottom: 13px;
-  color: var(--hsm-text-secondary, #74656e);
+  color: var(--hsm-text-secondary, #617188);
   font-size: 14px;
   font-weight: 650;
 }
 
 :is(#testScreen, #hsmFlashcards .fc-exam) .question-type {
   padding: 7px 13px;
-  border: 1px solid #ead5e1;
-  background: #fff6fa;
+  border: 1px solid #d5e0ea;
+  background: #f4f9fd;
   font-size: 13px;
 }
 
@@ -75,10 +75,10 @@
   margin-top: 10px;
   padding: 15px 17px;
   overflow: hidden;
-  border: 1.5px solid #eadfe5;
+  border: 1.5px solid #dce6ef;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 5px 15px rgba(70, 29, 53, 0.045);
+  box-shadow: 0 5px 15px rgba(29, 39, 70, 0.045);
   font-weight: 600;
   line-height: 1.42;
   transition: transform .16s ease, border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
@@ -162,7 +162,7 @@
 
 :is(#testScreen, #hsmFlashcards .fc-exam) .feedback-status {
   display: block;
-  color: #30232b;
+  color: #232630;
   font-weight: 800;
 }
 
@@ -170,7 +170,7 @@
   display: block;
   width: 100%;
   margin: 0;
-  color: #74656e;
+  color: #617188;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
@@ -178,8 +178,8 @@
 }
 
 :is(#testScreen, #hsmFlashcards .fc-exam) .feedback:not(:empty) {
-  border: 1px solid #eadfe5;
-  background: #fff9fc;
+  border: 1px solid #dce6ef;
+  background: #fafcfe;
   animation: hsmFeedbackUp .28s ease both;
 }
 
@@ -205,14 +205,14 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at center, #fff 0 61%, transparent 62%),
-    conic-gradient(#9a1b67 calc(var(--hsm-result-score, 0) * 1%), #f0e4ea 0);
-  color: #7d1655;
+    conic-gradient(#2d4488 calc(var(--hsm-result-score, 0) * 1%), #e4eaf0 0);
+  color: #20305f;
   place-items: center;
   font-size: 43px;
   font-weight: 850;
   letter-spacing: -0.05em;
   text-shadow: none;
-  box-shadow: 0 13px 35px rgba(95, 22, 67, 0.12);
+  box-shadow: 0 13px 35px rgba(29, 44, 88, 0.12);
   animation: hsmScorePop .62s cubic-bezier(.2, .9, .2, 1.12) both;
 }
 
@@ -221,7 +221,7 @@
   position: absolute;
   top: 49px;
   left: 50%;
-  color: #907d88;
+  color: #7d8290;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -239,24 +239,24 @@
   padding: 0 8px;
   border: 3px solid #fff;
   border-radius: 999px;
-  background: #8f145f;
+  background: #25346b;
   color: #fff;
   place-items: center;
   font-size: 13px;
   font-weight: 850;
   letter-spacing: -0.02em;
-  box-shadow: 0 7px 17px rgba(84, 19, 60, 0.22);
+  box-shadow: 0 7px 17px rgba(26, 39, 77, 0.22);
 }
 
 #resultScreen .result-text {
   max-width: 620px;
   margin: 0 auto 20px;
   padding: 17px 18px;
-  border: 1px solid #eadfe5;
+  border: 1px solid #dce6ef;
   border-radius: 18px;
-  background: linear-gradient(180deg, #fff, #fff8fb);
+  background: linear-gradient(180deg, #fff, #f7fbfe);
   line-height: 1.7;
-  box-shadow: 0 7px 20px rgba(70, 29, 53, 0.05);
+  box-shadow: 0 7px 20px rgba(29, 39, 70, 0.05);
 }
 
 #resultScreen .result-text > * {
@@ -275,7 +275,7 @@
 #resultScreen .wrong-item {
   margin: 9px 0;
   padding: 15px 17px;
-  border: 1px solid #eddde5;
+  border: 1px solid #dde6ed;
   border-left: 4px solid #c84368;
   border-radius: 15px;
   background: #fffafb;
@@ -304,7 +304,7 @@
 
 /* 엠블럼 보상 화면 */
 #hsmAchievementCelebration {
-  background: rgba(39, 16, 31, .74) !important;
+  background: rgba(16, 22, 39, .74) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
 }
@@ -314,7 +314,7 @@
   border: 1px solid rgba(238, 189, 86, .72) !important;
   background:
     radial-gradient(circle at 50% 18%, rgba(255, 225, 140, .44), transparent 34%),
-    linear-gradient(180deg, #fffdf8, #fff5fa) !important;
+    linear-gradient(180deg, #fffdf8, #f7fafd) !important;
   box-shadow: 0 32px 90px rgba(0, 0, 0, .38), 0 0 0 7px rgba(255,255,255,.08) !important;
   animation: hsmEmblemRewardIn .62s cubic-bezier(.16, .92, .22, 1.12) both !important;
 }

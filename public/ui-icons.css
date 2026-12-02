@@ -58,8 +58,8 @@ h3.hsm-icon-label {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: #f8e7f0;
-  color: #8f145f;
+  background: #e7f0f8;
+  color: #25346b;
   place-items: center;
   font-size: 0;
 }
@@ -86,9 +86,9 @@ h3.hsm-icon-label {
   flex-basis: 25px;
   padding: 3px;
   border-radius: 8px;
-  background: linear-gradient(145deg, #fffafd, #f5deea);
-  color: #8f145f;
-  box-shadow: inset 0 0 0 1px rgba(143, 20, 95, .10);
+  background: linear-gradient(145deg, #fbfdfe, #deeaf5);
+  color: #25346b;
+  box-shadow: inset 0 0 0 1px rgba(37, 52, 107, .10);
 }
 
 .hsm-mobile-more-grid .hsm-icon-label > .hsm-more-symbol {
@@ -101,8 +101,8 @@ h3.hsm-icon-label {
   padding: 7px;
   flex: 0 0 34px;
   border-radius: 11px;
-  background: #f4dce9;
-  color: #8f145f;
+  background: #dce9f4;
+  color: #25346b;
 }
 
 .hsm-rank-medal {
@@ -115,7 +115,7 @@ h3.hsm-icon-label {
   place-items: center;
   font-size: 18px;
   font-weight: 900;
-  box-shadow: 0 7px 17px rgba(75, 33, 56, .17);
+  box-shadow: 0 7px 17px rgba(33, 44, 75, .17);
 }
 
 .hsm-rank-medal-1 { background: linear-gradient(145deg, #f7c94e, #d99a1a); }

@@ -8,26 +8,26 @@
   #hsmSchoolStudentPage .hsm-school-free-card{
     overflow:hidden!important;
     padding:20px!important;
-    border:1px solid rgba(75,43,61,.09)!important;
+    border:1px solid rgba(43, 51, 75,.09)!important;
     border-radius:22px!important;
     background:#fff!important;
-    box-shadow:0 8px 24px rgba(70,29,53,.07)!important;
+    box-shadow:0 8px 24px rgba(29, 39, 70,.07)!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .progress-wrap{
     height:9px!important;
     margin-bottom:18px!important;
-    border:1px solid rgba(143,20,95,.06)!important;
+    border:1px solid rgba(37, 52, 107,.06)!important;
     border-radius:20px!important;
     overflow:hidden!important;
-    background:#f3e9ee!important;
+    background:#e9eef3!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .progress-bar{
     position:relative!important;
     height:100%!important;
     overflow:visible!important;
     border-radius:20px!important;
-    background:linear-gradient(90deg,#8f145f,#c6478e)!important;
-    box-shadow:0 3px 10px rgba(143,20,95,.22)!important;
+    background:linear-gradient(90deg,#25346b,#4a68c3)!important;
+    box-shadow:0 3px 10px rgba(37, 52, 107,.22)!important;
     transition:width .48s cubic-bezier(.22,.78,.28,1)!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .progress-bar::after{
@@ -39,8 +39,8 @@
     height:9px!important;
     border:2px solid #fff!important;
     border-radius:50%!important;
-    background:#b52f7c!important;
-    box-shadow:0 2px 7px rgba(102,15,67,.28)!important;
+    background:#3955ab!important;
+    box-shadow:0 2px 7px rgba(29, 44, 88,.28)!important;
     transform:translateY(-50%)!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .question-info{
@@ -49,7 +49,7 @@
     align-items:center!important;
     gap:12px!important;
     margin-bottom:13px!important;
-    color:#74656e!important;
+    color:#617188!important;
     font-size:14px!important;
     font-weight:650!important;
   }
@@ -61,10 +61,10 @@
     display:inline-block!important;
     margin:0!important;
     padding:7px 13px!important;
-    border:1px solid #ead5e1!important;
+    border:1px solid #d5e0ea!important;
     border-radius:30px!important;
-    background:#fff6fa!important;
-    color:#8f145f!important;
+    background:#f4f9fd!important;
+    color:#25346b!important;
     font-size:13px!important;
     font-weight:700!important;
   }
@@ -80,7 +80,7 @@
     font-size:clamp(27px,6vw,36px)!important;
     font-weight:800!important;
     line-height:1.38!important;
-    color:#251b22!important;
+    color:#1e2b40!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .choice{
     position:relative!important;
@@ -89,11 +89,11 @@
     margin-top:10px!important;
     padding:15px 17px!important;
     overflow:hidden!important;
-    border:1.5px solid #eadfe5!important;
+    border:1.5px solid #dce6ef!important;
     border-radius:16px!important;
     background:#fff!important;
-    color:#251b22!important;
-    box-shadow:0 5px 15px rgba(70,29,53,.045)!important;
+    color:#1e2b40!important;
+    box-shadow:0 5px 15px rgba(29, 39, 70,.045)!important;
     text-align:left!important;
     font-size:16px!important;
     font-weight:600!important;
@@ -138,8 +138,8 @@
     font-weight:800!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .feedback.show{
-    border:1px solid #eadfe5!important;
-    background:#fff9fc!important;
+    border:1px solid #dce6ef!important;
+    background:#fafcfe!important;
   }
   #hsmSchoolStudentPage .hsm-school-free-card .exam-stop-button{
     width:100%!important;
@@ -148,7 +148,7 @@
     padding:15px!important;
     border:1px solid transparent!important;
     border-radius:14px!important;
-    background:#6f5e68!important;
+    background:#5e626f!important;
     color:#fff!important;
     font-size:16px!important;
     font-weight:700!important;

@@ -13,7 +13,7 @@
     s.id='hsmSchoolSelectionFixStyle';
     s.textContent=`
       #hsmSchoolStudentPage .hsm-school-selectbar{display:grid!important;grid-template-columns:auto auto minmax(0,1fr)!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;margin:12px 0!important}
-      #hsmSchoolStudentPage .hsm-school-select-count{margin:0!important;min-width:62px!important;white-space:nowrap!important;color:#78636e!important;font-size:12px!important;font-weight:800!important}
+      #hsmSchoolStudentPage .hsm-school-select-count{margin:0!important;min-width:62px!important;white-space:nowrap!important;color:#617188!important;font-size:12px!important;font-weight:800!important}
       #hsmSchoolStudentPage #hsmSchoolClearAll{display:none!important}
       #hsmSchoolStudentPage #hsmSchoolSelectAll{min-width:72px!important;white-space:nowrap!important}
       #hsmSchoolStudentPage #hsmSchoolAddPersonal{justify-self:end!important;white-space:nowrap!important;min-width:0!important}
@@ -21,19 +21,19 @@
       #hsmSchoolStudentPage .hsm-school-word-num{text-align:center!important;line-height:1!important}
       #hsmSchoolStudentPage .hsm-school-word-check{width:24px!important;height:24px!important;margin:0!important;justify-self:center!important;flex:0 0 24px!important}
       #hsmSchoolStudentPage .hsm-school-word-eng,#hsmSchoolStudentPage .hsm-school-word-mean{min-width:0!important;line-height:1.45!important}
-      #hsmSchoolPersonalPicker{position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(35,22,31,.48);backdrop-filter:blur(4px)}
+      #hsmSchoolPersonalPicker{position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(22, 25, 35,.48);backdrop-filter:blur(4px)}
       #hsmSchoolPersonalPicker[hidden]{display:none!important}
-      #hsmSchoolPersonalPicker .hsm-sp-panel{width:min(430px,100%);max-height:min(72vh,640px);overflow:auto;padding:20px;border:1px solid #eadce4;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(58,22,43,.22)}
+      #hsmSchoolPersonalPicker .hsm-sp-panel{width:min(430px,100%);max-height:min(72vh,640px);overflow:auto;padding:20px;border:1px solid #dbe4eb;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(22, 31, 58,.22)}
       #hsmSchoolPersonalPicker .hsm-sp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
-      #hsmSchoolPersonalPicker .hsm-sp-title{font-size:20px;font-weight:900;color:#65103f;letter-spacing:-.03em}
-      #hsmSchoolPersonalPicker .hsm-sp-close{width:auto!important;margin:0!important;padding:8px 11px!important;border-radius:11px!important;background:#f5eff3!important;color:#66545f!important;font-size:13px!important}
-      #hsmSchoolPersonalPicker .hsm-sp-desc{margin:0 0 14px;color:#7a6872;font-size:13px;line-height:1.55}
+      #hsmSchoolPersonalPicker .hsm-sp-title{font-size:20px;font-weight:900;color:#1d2c58;letter-spacing:-.03em}
+      #hsmSchoolPersonalPicker .hsm-sp-close{width:auto!important;margin:0!important;padding:8px 11px!important;border-radius:11px!important;background:#eef2f6!important;color:#545966!important;font-size:13px!important}
+      #hsmSchoolPersonalPicker .hsm-sp-desc{margin:0 0 14px;color:#686c7a;font-size:13px;line-height:1.55}
       #hsmSchoolPersonalPicker .hsm-sp-list{display:grid;gap:9px}
-      #hsmSchoolPersonalPicker .hsm-sp-book{width:100%!important;margin:0!important;padding:14px 15px!important;border:1px solid #ead9e2!important;border-radius:15px!important;background:#fff!important;color:#311d29!important;text-align:left!important;box-shadow:none!important}
-      #hsmSchoolPersonalPicker .hsm-sp-book:active{transform:scale(.995);background:#fff5fa!important}
-      #hsmSchoolPersonalPicker .hsm-sp-name{font-size:15px;font-weight:900;color:#7d1655}
-      #hsmSchoolPersonalPicker .hsm-sp-meta{margin-top:4px;color:#8b7a84;font-size:12px;font-weight:650}
-      #hsmSchoolPersonalPicker .hsm-sp-loading{padding:18px 8px;text-align:center;color:#8b7a84;font-size:13px}
+      #hsmSchoolPersonalPicker .hsm-sp-book{width:100%!important;margin:0!important;padding:14px 15px!important;border:1px solid #d9e2ea!important;border-radius:15px!important;background:#fff!important;color:#1d2231!important;text-align:left!important;box-shadow:none!important}
+      #hsmSchoolPersonalPicker .hsm-sp-book:active{transform:scale(.995);background:#f7fafd!important}
+      #hsmSchoolPersonalPicker .hsm-sp-name{font-size:15px;font-weight:900;color:#20305f}
+      #hsmSchoolPersonalPicker .hsm-sp-meta{margin-top:4px;color:#7a7e8b;font-size:12px;font-weight:650}
+      #hsmSchoolPersonalPicker .hsm-sp-loading{padding:18px 8px;text-align:center;color:#7a7e8b;font-size:13px}
       @media(max-width:600px){
         #hsmSchoolStudentPage .hsm-school-selectbar{grid-template-columns:auto auto minmax(0,1fr)!important;gap:7px!important;padding:9px 10px!important}
         #hsmSchoolStudentPage .hsm-school-select-count{min-width:54px!important;font-size:11px!important}
