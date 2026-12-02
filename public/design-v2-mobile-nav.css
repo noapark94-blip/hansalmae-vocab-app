@@ -1,4 +1,4 @@
-/* 한살매 보카 디자인 2차: 모바일 전용 하단 내비게이션 */
+/* 시엔보카 디자인 2차: 모바일 전용 하단 내비게이션 */
 /* iOS: use a bounded body scroller instead of scrolling the root viewport.
    Keep the original DOM and viewport-fixed overlays, including launcher home. */
 html.hsm-ios-body-scroll {

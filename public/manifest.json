@@ -1,7 +1,7 @@
 {
-  "name": "한살매 보카",
-  "short_name": "한살매 보카",
-  "description": "한살매 보카 · 영어 단어시험·오답노트·나만의 단어장",
+  "name": "시엔보카",
+  "short_name": "시엔보카",
+  "description": "시엔보카 · 영어 단어시험·오답노트·나만의 단어장",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

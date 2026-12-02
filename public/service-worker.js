@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261027-226';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261202-227';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -128,7 +128,7 @@ self.addEventListener('push', function (event) {
   let data = {};
   try { data = event.data ? event.data.json() : {}; }
   catch (_error) { data = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(data.title || '한살매 보카', {
+  event.waitUntil(self.registration.showNotification(data.title || '시엔보카', {
     body: data.body || '새로운 알림이 도착했습니다.',
     icon: './icon-chick-192.png',
     badge: './icon-chick-192.png',
