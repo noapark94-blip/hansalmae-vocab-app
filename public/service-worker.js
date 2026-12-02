@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261202-231';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261202-232';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -77,6 +77,7 @@ const REQUIRED_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
+  './images/battle-faceoff-cien-v3.webp',
   './teacher.html',
   versioned('./school-vocab-ui-patch.js'),
   versioned('./teacher-school-vocab-search-fix.js'),
