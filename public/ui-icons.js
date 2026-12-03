@@ -110,7 +110,7 @@
 
   function decorateElement(element) {
     if (!element || element.nodeType !== 1) return;
-    if (element.closest('.bc-tools, .bc-panel')) return;
+    if (element.closest('.bc-tools, .bc-panel, #recordsPanel, .tr-dialog')) return;
     // Collectible names are artwork captions, not action labels.
     if (element.id === 'hsmCollectionDetailTitle') return;
     if (element.classList.contains('word-bookmark') || element.id === 'personalBookPickerButton') return;

@@ -1,3 +1,4 @@
+import { examRecords } from "./exam-records.mts";
 import { emblemImage } from "./emblem-forms.mts";
 import { gradeEvidence } from "./grading.mts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -1956,6 +1957,11 @@ async function dispatch(
         }, { value: "혼합", label: "DB + 직접 입력" }],
       };
     }
+    case "teacherGetExamRecords":
+    case "teacherGetRecordHistory":
+    case "teacherRequestRecordRetakes":
+      await requireStaff(args[0]);
+      return examRecords(admin, name, args[1] ?? {});
     case "teacherCreateExam":
       return teacherCreate(args);
     case "teacherListExams": {
@@ -2319,6 +2325,10 @@ async function dispatch(
         attempt: num(payload.attempt, num(assignment.attempt) + 1),
         raw_result: {
           testKind: "teacher",
+          details,
+          passingScore: exam.passing_score,
+          studentGrade: studentView(p).grade,
+          examTitle: exam.title,
           examId: id,
           sheetName: exam.word_sets?.name ?? "",
           questionType: exam.question_type,
@@ -2553,11 +2563,9 @@ async function teacherCreate(args: unknown[]) {
     ).eq("role", "student").eq("enabled", true));
   } else if (p.targetType === "학년") {
     ({ data: students } = await admin.from("profiles").select(
-      "id,student_id,display_name",
-    ).eq("role", "student").eq("enabled", true).eq(
-      "base_grade",
-      str(p.targetGrade),
-    ));
+      "id,student_id,display_name,base_grade,base_year",
+    ).eq("role", "student").eq("enabled", true));
+    students = (students ?? []).filter((s: any) => studentView(s).grade === str(p.targetGrade));
   } else if (ids.length) {
     ({ data: students } = await admin.from("profiles").select(
       "id,student_id,display_name",
