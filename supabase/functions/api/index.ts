@@ -1,4 +1,4 @@
-import { examRecords } from "./exam-records.mts";
+import { allRecordRows, examRecords } from "./exam-records.mts";
 import { emblemImage } from "./emblem-forms.mts";
 import { gradeEvidence } from "./grading.mts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -1923,6 +1923,23 @@ async function dispatch(
         historyTotalCount: count ?? 0,
         hasMoreHistory: offset + rows.length < (count ?? 0),
       };
+    }
+    case "teacherEnrollmentList": {
+      await requireStaff(args[0]);
+      const students = await allRecordRows(() => admin.from("profiles")
+        .select("id,student_id,display_name,base_grade,base_year,withdrawn_at")
+        .eq("role", "student").or("enabled.eq.true,withdrawn_at.not.is.null").order("display_name").order("id"));
+      return { success: true, students: students.map(s => ({ ...s, grade: studentView(s).grade })) };
+    }
+    case "teacherChangeEnrollment": {
+      await requireStaff(args[0]);
+      const payload = args[1] as { id?: string; withdraw?: boolean };
+      if (!payload?.id || typeof payload.withdraw !== "boolean") throw new Error("학생과 처리 유형을 확인해주세요.");
+      const { error } = await admin.rpc("change_student_enrollment", {
+        p_student: payload.id, p_withdraw: payload.withdraw,
+      });
+      if (error) throw error;
+      return { success: true };
     }
     case "teacherGetSetupData": {
       await requireStaff(args[0]);

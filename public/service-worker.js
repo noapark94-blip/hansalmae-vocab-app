@@ -1,10 +1,11 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261203-235';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261203-236';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
 };
 
 const REQUIRED_ASSETS = [
+  versioned('./teacher-enrollment.js'),
   versioned('./teacher-records.js'),
   versioned('./teacher-records.css'),
   versioned('./battle-audio.js'),
