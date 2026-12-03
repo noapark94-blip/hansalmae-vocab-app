@@ -16,7 +16,7 @@
   #hsmSchoolStudentPage .hsm-school-test-setup{display:none;width:100%;padding:14px;border:1px solid #d9e2ea;border-radius:16px;background:#fafcfe;box-shadow:0 10px 24px rgba(29, 44, 88,.08)}
   #hsmSchoolStudentPage .hsm-school-test-setup.open{display:block}
   #hsmSchoolStudentPage .hsm-school-setup-grid{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px}
-  #hsmSchoolStudentPage .hsm-school-setup-field label{display:block;margin:0 0 6px;font-size:12px;font-weight:850;color:#70515f}
+  #hsmSchoolStudentPage .hsm-school-setup-field label{display:block;margin:0 0 6px;font-size:12px;font-weight:850;color:#516070}
   #hsmSchoolStudentPage .hsm-school-setup-field select,#hsmSchoolStudentPage .hsm-school-setup-field input{width:100%;margin:0!important;padding:12px 13px;border:1px solid #d4dee7;border-radius:12px;background:#fff;color:#20232d;font-size:14px}
   #hsmSchoolStudentPage .hsm-school-start-now{width:100%!important;margin:11px 0 0!important;padding:13px!important;border-radius:12px!important;background:#2b407d!important;color:#fff!important;font-size:14px!important;font-weight:850!important}
   #hsmSchoolStudentPage .hsm-school-selectbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 11px;border:1px solid #e1e8ee;border-radius:14px;background:#fbfdfe}

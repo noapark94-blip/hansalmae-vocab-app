@@ -1,15 +1,15 @@
-.fb-root,.fb-sheet{--fb-ink:#422f3d;--fb-accent:#901462;--fb-muted:#998593;color:var(--fb-ink);font-family:inherit;box-sizing:border-box}
+.fb-root,.fb-sheet{--fb-ink:#2f3442;--fb-accent:#293d7b;--fb-muted:#858d99;color:var(--fb-ink);font-family:inherit;box-sizing:border-box}
 .fb-root *, .fb-sheet *{box-sizing:border-box;min-width:0}
-.fb-root h2,.fb-sheet h2{font-size:25px!important;margin:0!important;line-height:1.35;color:#55143d;letter-spacing:-.04em}
+.fb-root h2,.fb-sheet h2{font-size:25px!important;margin:0!important;line-height:1.35;color:#1a274f;letter-spacing:-.04em}
 .fb-root h3,.fb-sheet h3{font-size:16px;margin:26px 0 12px;line-height:1.5}.fb-root h3>span{font-size:13px;color:var(--fb-muted);margin-left:5px}
-.fb-heading,.fb-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.fb-heading{margin-bottom:10px}.fb-eyebrow{display:block;color:#a08095;font-size:12px;margin-bottom:8px}.fb-mark{flex:0 0 44px;color:var(--fb-accent);padding:9px;background:#f8eff5;border-radius:15px}.fb-mark svg{width:100%}
-.fb-sub{color:#8c7986;font-size:13px!important;line-height:1.7;margin:10px 0 24px!important;overflow-wrap:anywhere}.fb-connection{font-size:12px;color:#a16b30}.fb-connection:empty{display:none}
-.fb-root .fb-btn,.fb-sheet .fb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;margin:0;border:1px solid #eadfe6;border-radius:12px;background:#fff;color:#79576e;font-size:13px;font-weight:600;line-height:1.45;box-shadow:none;cursor:pointer;white-space:normal;word-break:keep-all}
-.fb-root button,.fb-sheet button{font-family:inherit}.fb-root .fb-primary,.fb-sheet .fb-primary{background:var(--fb-accent);color:#fff;border-color:transparent}.fb-root .fb-soft,.fb-sheet .fb-soft{background:#f8eff5;color:var(--fb-accent);border-color:transparent}.fb-root .fb-text,.fb-sheet .fb-text{border:0;background:transparent;padding:8px;color:#987f90}.fb-root .fb-wide,.fb-sheet .fb-wide{width:100%}.fb-root button:disabled,.fb-sheet button:disabled{cursor:default;opacity:.55}.fb-root button:focus:not(:focus-visible),.fb-sheet:focus,.fb-sheet button:focus:not(:focus-visible){outline:none;box-shadow:none}.fb-root button:focus-visible,.fb-sheet button:focus-visible{outline:2px solid #ad7a9c;outline-offset:3px}
-.fb-root label,.fb-sheet label{display:block;font-size:13px;font-weight:650;color:#715968;margin:16px 0 8px}.fb-search>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.fb-root input,.fb-sheet select{width:100%;height:46px;border:1px solid #e8dce4;border-radius:12px;background:#fff;color:#594451;font-family:inherit;font-size:14px;font-weight:400;line-height:1.5;padding:10px 12px;box-shadow:none;margin:6px 0 0}.fb-search input{margin:0}.fb-search{margin-bottom:22px}
-.fb-person{display:flex;align-items:center;gap:12px;flex:1;overflow:hidden}.fb-avatar{width:48px;height:48px;object-fit:contain;flex-shrink:0}.fb-person strong{display:block;font-size:16px;overflow-wrap:anywhere}.fb-person small{display:block;color:#9e8898;font-size:11px;margin-top:4px}.fb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #f1e9ef}.fb-actions{display:flex;gap:2px}.fb-muted{font-size:11px;color:#a58e9e}.fb-friend{padding:16px;border:1px solid #eee3ea;border-radius:18px;margin:10px 0}.fb-friend-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0 60px}.fb-presence{font-size:11px;color:#a2929c;white-space:nowrap}.fb-presence:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#c9bdc5;margin-right:5px}.fb-presence.is-online:before{background:#6d9a84}.fb-empty{text-align:center;background:#faf7f9;border-radius:18px;padding:30px 12px}.fb-empty>span{display:block;width:34px;color:#b594a9;margin:0 auto 14px}.fb-empty strong{font-size:15px}.fb-empty p,.fb-wait p{font-size:13px;color:#9b8694;line-height:1.8}.fb-note{font-size:11px!important;line-height:1.8;color:#a08d99;margin:20px 0!important}.fb-invite{background:#faf4f8;border-radius:18px;padding:16px;margin:12px 0}.fb-invite p{font-size:12px;line-height:1.6;color:#9a7e90}.fb-history{width:100%;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #f0e8ed;background:#fff;padding:16px 0;color:#87717f;font-size:13px;text-align:left}.fb-history strong{margin-left:auto;font-size:12px;color:#8f145f}
-.fb-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:18px 8px;margin:14px 0 24px;background:#faf6f9;border-radius:20px;text-align:center}.fb-scoreboard .fb-avatar{width:58px;height:58px}.fb-scoreboard strong{display:block;font-size:14px;overflow-wrap:anywhere}.fb-scoreboard small{display:block;font-size:10px;color:#ab92a2;margin-top:3px}.fb-score{display:flex;gap:12px;align-items:center;color:#8f145f;font-variant-numeric:tabular-nums}.fb-score b{font-size:29px}.fb-score>span{color:#ccb8c5}.fb-progress{height:4px;background:#f2e8ef;overflow:hidden;border-radius:4px}.fb-progress i{display:block;height:100%;background:#a3347e;transition:width .3s}.fb-round{display:flex;justify-content:space-between;font-size:12px;color:#9b7e91;padding:12px 0;font-variant-numeric:tabular-nums}.fb-question{font-size:26px!important;line-height:1.5!important;margin:8px 0 24px!important;overflow-wrap:anywhere;letter-spacing:-.02em}.fb-prompt-label{font-size:12px;color:#a18999;margin:16px 0 0}.fb-options{display:grid;gap:10px}.fb-option{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:16px 14px;min-height:62px;background:#fff;border:1px solid #eadee6;border-radius:14px;color:#5d4756}.fb-option>span{font-size:11px;color:#b19aa8;flex:0 0 20px}.fb-option b{font-size:15px;font-weight:550;line-height:1.6;overflow-wrap:anywhere}.fb-option em{margin-left:auto;font-style:normal}.fb-root .fb-option:disabled{opacity:1}.fb-option.is-picked{background:#f8eff5;border-color:#b3709b}.fb-option.is-correct{background:#edf6f1;border-color:#a1c8b2;color:#3b7157}.fb-option.is-wrong{background:#fbf1f3;border-color:#d7aab5;color:#9d5a6e}.fb-answer-status{min-height:24px;text-align:center;font-size:12px;color:#a08698;margin:18px 0 0}.fb-wait{text-align:center;padding:12px 0 24px}.fb-wait h3{font-size:20px}.fb-orbit{display:block;width:44px;margin:16px auto;color:#a45386}.fb-readiness{display:flex;justify-content:center;gap:24px;font-size:13px;color:#93657f;margin-top:24px}.fb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fb-countdown{text-align:center;padding:44px 0}.fb-countdown span{font-size:64px;font-weight:750;color:#901462}.fb-countdown p{font-size:13px;color:#9e8295}.fb-result{text-align:center;margin:28px 0}.fb-result-badge{font-size:11px;background:#f8eff5;color:#ab648f;padding:7px 12px;border-radius:20px}.fb-result h3{font-size:25px;margin:20px 0}.fb-result p{font-size:12px;color:#a48698}.fb-result-stats{display:grid;grid-template-columns:1fr 1fr;margin:22px 0}.fb-result-stats>div+div{border-left:1px solid #eee5eb}.fb-result-stats small{display:block;font-size:11px;color:#9d8695}.fb-result-stats strong{display:block;font-size:25px;color:#82506e;margin-top:8px}.fb-result-stats em{font-size:12px;font-style:normal;font-weight:400;color:#a891a0}.fb-review{margin:26px 0 0}.fb-review summary{font-size:14px;font-weight:600;padding:14px 0;cursor:pointer}.fb-review summary span{color:#a38798;font-size:12px}.fb-review article{padding:18px 0;border-top:1px solid #eee5eb}.fb-review article>strong{font-size:21px}.fb-review article>p{font-size:14px;color:#8b7382}.fb-review article>div{padding:14px;background:#faf7f9;border-radius:12px;font-size:13px;line-height:1.7;color:#8e7787}.fb-review article small{display:block;margin-top:8px;color:#ac97a4;font-size:12px}
-.fb-overlay{position:fixed;inset:0;z-index:100030;background:rgba(49,32,44,.36);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:16px}.fb-sheet{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;background:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 16px 50px #3920341a}.fb-sheet .fb-close{width:44px;flex:0 0 44px;font-size:27px;font-weight:400;border:0;background:transparent;padding:0;color:#9a8493}.fb-sheet form>.fb-btn{margin-top:8px}.fb-manage-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1e9ef}.fb-manage-row strong{font-size:14px}.fb-manage-row>div{display:flex}.fb-toast{position:fixed;z-index:100060;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:#55404e;color:#fff;font-size:13px;line-height:1.6;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #39203422;text-align:center}.fb-root [hidden],.fb-sheet [hidden],.fb-toast[hidden]{display:none!important}#fbShortcut .section-icon svg{width:24px;height:24px}
+.fb-heading,.fb-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.fb-heading{margin-bottom:10px}.fb-eyebrow{display:block;color:#808ca0;font-size:12px;margin-bottom:8px}.fb-mark{flex:0 0 44px;color:var(--fb-accent);padding:9px;background:#eff4f8;border-radius:15px}.fb-mark svg{width:100%}
+.fb-sub{color:#797e8c;font-size:13px!important;line-height:1.7;margin:10px 0 24px!important;overflow-wrap:anywhere}.fb-connection{font-size:12px;color:#a16b30}.fb-connection:empty{display:none}
+.fb-root .fb-btn,.fb-sheet .fb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;margin:0;border:1px solid #dde5ec;border-radius:12px;background:#fff;color:#576079;font-size:13px;font-weight:600;line-height:1.45;box-shadow:none;cursor:pointer;white-space:normal;word-break:keep-all}
+.fb-root button,.fb-sheet button{font-family:inherit}.fb-root .fb-primary,.fb-sheet .fb-primary{background:var(--fb-accent);color:#fff;border-color:transparent}.fb-root .fb-soft,.fb-sheet .fb-soft{background:#eff4f8;color:var(--fb-accent);border-color:transparent}.fb-root .fb-text,.fb-sheet .fb-text{border:0;background:transparent;padding:8px;color:#7f8598}.fb-root .fb-wide,.fb-sheet .fb-wide{width:100%}.fb-root button:disabled,.fb-sheet button:disabled{cursor:default;opacity:.55}.fb-root button:focus:not(:focus-visible),.fb-sheet:focus,.fb-sheet button:focus:not(:focus-visible){outline:none;box-shadow:none}.fb-root button:focus-visible,.fb-sheet button:focus-visible{outline:2px solid #7a8ead;outline-offset:3px}
+.fb-root label,.fb-sheet label{display:block;font-size:13px;font-weight:650;color:#595f71;margin:16px 0 8px}.fb-search>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.fb-root input,.fb-sheet select{width:100%;height:46px;border:1px solid #dae3ea;border-radius:12px;background:#fff;color:#444959;font-family:inherit;font-size:14px;font-weight:400;line-height:1.5;padding:10px 12px;box-shadow:none;margin:6px 0 0}.fb-search input{margin:0}.fb-search{margin-bottom:22px}
+.fb-person{display:flex;align-items:center;gap:12px;flex:1;overflow:hidden}.fb-avatar{width:48px;height:48px;object-fit:contain;flex-shrink:0}.fb-person strong{display:block;font-size:16px;overflow-wrap:anywhere}.fb-person small{display:block;color:#88909e;font-size:11px;margin-top:4px}.fb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #e8edf2}.fb-actions{display:flex;gap:2px}.fb-muted{font-size:11px;color:#8e97a5}.fb-friend{padding:16px;border:1px solid #e2e9ef;border-radius:18px;margin:10px 0}.fb-friend-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0 60px}.fb-presence{font-size:11px;color:#9298a2;white-space:nowrap}.fb-presence:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#bdc2c9;margin-right:5px}.fb-presence.is-online:before{background:#6d9a84}.fb-empty{text-align:center;background:#f7f9fa;border-radius:18px;padding:30px 12px}.fb-empty>span{display:block;width:34px;color:#94a1b5;margin:0 auto 14px}.fb-empty strong{font-size:15px}.fb-empty p,.fb-wait p{font-size:13px;color:#868e9b;line-height:1.8}.fb-note{font-size:11px!important;line-height:1.8;color:#8d94a0;margin:20px 0!important}.fb-invite{background:#f4f7fa;border-radius:18px;padding:16px;margin:12px 0}.fb-invite p{font-size:12px;line-height:1.6;color:#7e859a}.fb-history{width:100%;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #e7ecf1;background:#fff;padding:16px 0;color:#717687;font-size:13px;text-align:left}.fb-history strong{margin-left:auto;font-size:12px;color:#25346b}
+.fb-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:18px 8px;margin:14px 0 24px;background:#f6f8fa;border-radius:20px;text-align:center}.fb-scoreboard .fb-avatar{width:58px;height:58px}.fb-scoreboard strong{display:block;font-size:14px;overflow-wrap:anywhere}.fb-scoreboard small{display:block;font-size:10px;color:#929cab;margin-top:3px}.fb-score{display:flex;gap:12px;align-items:center;color:#25346b;font-variant-numeric:tabular-nums}.fb-score b{font-size:29px}.fb-score>span{color:#b8c0cc}.fb-progress{height:4px;background:#e8edf2;overflow:hidden;border-radius:4px}.fb-progress i{display:block;height:100%;background:#3651a1;transition:width .3s}.fb-round{display:flex;justify-content:space-between;font-size:12px;color:#7e899b;padding:12px 0;font-variant-numeric:tabular-nums}.fb-question{font-size:26px!important;line-height:1.5!important;margin:8px 0 24px!important;overflow-wrap:anywhere;letter-spacing:-.02em}.fb-prompt-label{font-size:12px;color:#8992a1;margin:16px 0 0}.fb-options{display:grid;gap:10px}.fb-option{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:16px 14px;min-height:62px;background:#fff;border:1px solid #dce5ec;border-radius:14px;color:#474c5d}.fb-option>span{font-size:11px;color:#9aa3b1;flex:0 0 20px}.fb-option b{font-size:15px;font-weight:550;line-height:1.6;overflow-wrap:anywhere}.fb-option em{margin-left:auto;font-style:normal}.fb-root .fb-option:disabled{opacity:1}.fb-option.is-picked{background:#eff4f8;border-color:#708ab3}.fb-option.is-correct{background:#edf6f1;border-color:#a1c8b2;color:#3b7157}.fb-option.is-wrong{background:#fbf1f3;border-color:#d7aab5;color:#9d5a6e}.fb-answer-status{min-height:24px;text-align:center;font-size:12px;color:#8690a0;margin:18px 0 0}.fb-wait{text-align:center;padding:12px 0 24px}.fb-wait h3{font-size:20px}.fb-orbit{display:block;width:44px;margin:16px auto;color:#5367a4}.fb-readiness{display:flex;justify-content:center;gap:24px;font-size:13px;color:#657093;margin-top:24px}.fb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fb-countdown{text-align:center;padding:44px 0}.fb-countdown span{font-size:64px;font-weight:750;color:#293d7b}.fb-countdown p{font-size:13px;color:#828d9e}.fb-result{text-align:center;margin:28px 0}.fb-result-badge{font-size:11px;background:#eff4f8;color:#6476ab;padding:7px 12px;border-radius:20px}.fb-result h3{font-size:25px;margin:20px 0}.fb-result p{font-size:12px;color:#8692a4}.fb-result-stats{display:grid;grid-template-columns:1fr 1fr;margin:22px 0}.fb-result-stats>div+div{border-left:1px solid #e3eaf0}.fb-result-stats small{display:block;font-size:11px;color:#868f9d}.fb-result-stats strong{display:block;font-size:25px;color:#505c82;margin-top:8px}.fb-result-stats em{font-size:12px;font-style:normal;font-weight:400;color:#919aa8}.fb-review{margin:26px 0 0}.fb-review summary{font-size:14px;font-weight:600;padding:14px 0;cursor:pointer}.fb-review summary span{color:#8792a3;font-size:12px}.fb-review article{padding:18px 0;border-top:1px solid #e3eaf0}.fb-review article>strong{font-size:21px}.fb-review article>p{font-size:14px;color:#73798b}.fb-review article>div{padding:14px;background:#f7f9fa;border-radius:12px;font-size:13px;line-height:1.7;color:#777d8e}.fb-review article small{display:block;margin-top:8px;color:#979fac;font-size:12px}
+.fb-overlay{position:fixed;inset:0;z-index:100030;background:rgba(32, 36, 49,.36);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:16px}.fb-sheet{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;background:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 16px 50px #2026391a}.fb-sheet .fb-close{width:44px;flex:0 0 44px;font-size:27px;font-weight:400;border:0;background:transparent;padding:0;color:#848c9a}.fb-sheet form>.fb-btn{margin-top:8px}.fb-manage-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e8edf2}.fb-manage-row strong{font-size:14px}.fb-manage-row>div{display:flex}.fb-toast{position:fixed;z-index:100060;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:#404555;color:#fff;font-size:13px;line-height:1.6;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #20263922;text-align:center}.fb-root [hidden],.fb-sheet [hidden],.fb-toast[hidden]{display:none!important}#fbShortcut .section-icon svg{width:24px;height:24px}
 @media(min-width:600px){.fb-overlay{align-items:center}.fb-root{padding:28px!important}}@media(max-width:360px){.fb-friend-bottom{margin-left:0}.fb-root .fb-btn{padding:9px 11px}.fb-scoreboard{gap:8px}.fb-score{gap:8px}.fb-person{gap:8px}.fb-avatar{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.fb-progress i{transition:none}}
 /* Keep legacy full-width button rules from squeezing headings and friend rows. */
@@ -24,14 +24,14 @@
 #friendBattleScreen .fb-scoreboard{margin:12px 0 20px;padding:14px 8px}
 #friendBattleScreen .fb-option b{font-size:15px!important;line-height:1.6}
 #friendBattleScreen h2{text-align:left!important}
-.fb-invite-notice{position:fixed;z-index:500;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content!important;max-width:calc(100% - 32px);padding:12px 16px!important;margin:0!important;min-height:44px;border:1px solid #ead7e4;border-radius:16px;background:#fff;color:#8f145f;font:600 12px/1.6 sans-serif;box-shadow:0 6px 24px #4b24432b;cursor:pointer}
+.fb-invite-notice{position:fixed;z-index:500;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content!important;max-width:calc(100% - 32px);padding:12px 16px!important;margin:0!important;min-height:44px;border:1px solid #d7e1ea;border-radius:16px;background:#fff;color:#25346b;font:600 12px/1.6 sans-serif;box-shadow:0 6px 24px #242e4b2b;cursor:pointer}
 .fb-invite-notice[hidden]{display:none!important}
 
 .fb-sheet .fb-count-field{border:0;padding:0;margin:20px 0 0;min-width:0}
-.fb-sheet .fb-count-field legend{font-size:13px;font-weight:650;color:#715968;margin-bottom:8px;padding:0}
-.fb-sheet .fb-count-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f5eff3;border-radius:14px}
-.fb-sheet .fb-count-options .fb-btn{width:100%;border:0;background:transparent;color:#998593;padding:10px 4px;white-space:nowrap}
-.fb-sheet .fb-count-options .fb-btn[aria-pressed="true"]{background:#fff;color:#901462;box-shadow:0 2px 8px #422f3d08}
+.fb-sheet .fb-count-field legend{font-size:13px;font-weight:650;color:#595f71;margin-bottom:8px;padding:0}
+.fb-sheet .fb-count-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#eef2f6;border-radius:14px}
+.fb-sheet .fb-count-options .fb-btn{width:100%;border:0;background:transparent;color:#858d99;padding:10px 4px;white-space:nowrap}
+.fb-sheet .fb-count-options .fb-btn[aria-pressed="true"]{background:#fff;color:#293d7b;box-shadow:0 2px 8px #2f344208}
 
 
 /* One continuous match-intro card, scoped away from other learning shortcuts. */
@@ -59,11 +59,11 @@
 .fb-challenge-sheet .fb-count-field legend{margin-bottom:7px;font-size:12px;font-weight:650}
 .fb-challenge-sheet .fb-count-options .fb-btn{min-height:40px;padding:8px 4px;font-size:13px}
 .fb-day-range{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:8px}
-.fb-day-range>span{text-align:center;color:#b39caa}
+.fb-day-range>span{text-align:center;color:#9ca5b3}
 .fb-sheet .fb-day-range .fb-btn{display:flex;width:100%;justify-content:space-between;font-size:15px;min-height:44px}
-.fb-day-range .fb-btn span{color:#a08b99}
-.fb-challenge-rules{font-size:11px;line-height:1.65;color:#8e7b88;background:#faf6f9;border-radius:10px;padding:10px 12px;margin:16px 0 0;word-break:keep-all}
-.fb-challenge-hint{font-size:11px;line-height:1.6;color:#9a8794;margin:13px 0 6px;text-align:center}
+.fb-day-range .fb-btn span{color:#8b93a0}
+.fb-challenge-rules{font-size:11px;line-height:1.65;color:#7b808e;background:#f6f8fa;border-radius:10px;padding:10px 12px;margin:16px 0 0;word-break:keep-all}
+.fb-challenge-hint{font-size:11px;line-height:1.6;color:#617188;margin:13px 0 6px;text-align:center}
 .fb-challenge-sheet #fbChallenge>.fb-primary{display:flex;gap:12px;min-height:46px;font-size:14px;margin-top:0}
 .fb-challenge-sheet.fb-day-open{overflow:hidden;display:flex;flex-direction:column}
 .fb-challenge-sheet.fb-day-open>:not(.fb-day-picker){display:none!important}
@@ -72,43 +72,43 @@
 .fb-day-picker .fb-sub{font-size:12px;margin:6px 0 16px;flex-shrink:0}
 .fb-day-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:3px 3px 6px;scroll-padding:4px}
 .fb-sheet .fb-day-grid .fb-btn{width:100%;min-height:44px;padding:8px 0;border-radius:11px;font-size:14px}
-.fb-sheet .fb-day-grid .fb-btn[aria-pressed="true"]{background:#901462;color:#fff;border-color:#901462}
+.fb-sheet .fb-day-grid .fb-btn[aria-pressed="true"]{background:#293d7b;color:#fff;border-color:#293d7b}
 @media(max-width:360px){.fb-challenge-sheet{padding:16px 14px calc(16px + env(safe-area-inset-bottom))}.fb-day-grid{gap:6px}}
 /* Live arena: scoped to battle play so global button states cannot obscure answers. */
 #friendBattleScreen.fb-game{padding:20px 18px 24px}
-#friendBattleScreen .fb-game-title{font-size:21px!important;font-style:italic;letter-spacing:-.045em;color:#55143d}
+#friendBattleScreen .fb-game-title{font-size:21px!important;font-style:italic;letter-spacing:-.045em;color:#1a274f}
 #friendBattleScreen.fb-game>.fb-sub{font-size:11px!important;line-height:1.6;margin:4px 0 14px!important}
-#friendBattleScreen .fb-arena{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:4px;padding:14px 8px 12px;margin:0 0 14px;background:radial-gradient(ellipse at 10% 65%,#b1267759,transparent 58%),radial-gradient(ellipse at 95% 45%,#7846d36b,transparent 60%),#27132f;border:1px solid #ffffff30;border-radius:20px;color:#fff;box-shadow:0 8px 24px #39152f16}
-.fb-arena:before{content:'';position:absolute;z-index:-1;inset:-30%;background:linear-gradient(118deg,transparent 49.5%,#f8d9ff70 50%,transparent 50.5%);pointer-events:none}
+#friendBattleScreen .fb-arena{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:4px;padding:14px 8px 12px;margin:0 0 14px;background:radial-gradient(ellipse at 10% 65%,#3651a159,transparent 58%),radial-gradient(ellipse at 95% 45%,#537fc66b,transparent 60%),#131a2f;border:1px solid #ffffff30;border-radius:20px;color:#fff;box-shadow:0 8px 24px #151e3916}
+.fb-arena:before{content:'';position:absolute;z-index:-1;inset:-30%;background:linear-gradient(118deg,transparent 49.5%,#e0edf870 50%,transparent 50.5%);pointer-events:none}
 .fb-arena .fb-fighter{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
-#friendBattleScreen .fb-arena .fb-avatar{width:78px;height:78px;filter:drop-shadow(0 5px 9px #ed83ce36);margin:0}
-.fb-arena .fb-player-tag{font-size:9px;letter-spacing:1.5px;color:#f4b5d7;font-weight:750}
-.fb-arena .fb-guest .fb-player-tag{color:#d0b5ff}
+#friendBattleScreen .fb-arena .fb-avatar{width:78px;height:78px;filter:drop-shadow(0 5px 9px #94b0dc36);margin:0}
+.fb-arena .fb-player-tag{font-size:9px;letter-spacing:1.5px;color:#b9d6f0;font-weight:750}
+.fb-arena .fb-guest .fb-player-tag{color:#c2dcf2}
 #friendBattleScreen .fb-arena strong{font-size:14px;color:#fff;line-height:1.3}
-#friendBattleScreen .fb-arena small{font-size:10px;color:#d1bdd2;line-height:1.5;margin-top:2px}
+#friendBattleScreen .fb-arena small{font-size:10px;color:#bdc5d2;line-height:1.5;margin-top:2px}
 #friendBattleScreen .fb-arena small.is-done{color:#bceacb}
-.fb-score-center{align-self:center}.fb-versus{display:block;font-size:30px;font-weight:900;font-style:italic;color:#ffedbc;line-height:1.1;text-shadow:0 2px #ac577d}
+.fb-score-center{align-self:center}.fb-versus{display:block;font-size:30px;font-weight:900;font-style:italic;color:#ffedbc;line-height:1.1;text-shadow:0 2px #576cac}
 #friendBattleScreen .fb-score{justify-content:center;gap:8px;color:#fff;margin-top:8px}
 #friendBattleScreen .fb-score b{font-size:27px;line-height:1.2}
-#friendBattleScreen .fb-score-center>small{font-size:7px;letter-spacing:1px;color:#c3a5c6}
-#friendBattleScreen .fb-round{align-items:center;padding:0 0 8px;color:#71536a;font-size:12px;font-weight:700}
-.fb-round small{font-size:9px;letter-spacing:1px;margin-right:5px;color:#aa8e9f}
-#fbTimer{background:#f5edf4;border-radius:8px;padding:4px 10px;min-width:51px;text-align:center;color:#853162}
+#friendBattleScreen .fb-score-center>small{font-size:7px;letter-spacing:1px;color:#a5b2c6}
+#friendBattleScreen .fb-round{align-items:center;padding:0 0 8px;color:#535a71;font-size:12px;font-weight:700}
+.fb-round small{font-size:9px;letter-spacing:1px;margin-right:5px;color:#8e99aa}
+#fbTimer{background:#edf1f5;border-radius:8px;padding:4px 10px;min-width:51px;text-align:center;color:#314685}
 #fbTimer.is-urgent{background:#fff0eb;color:#bb493b}
-#friendBattleScreen .fb-time-track{height:5px;background:#f1eaf2}
-#fbTimeFill{width:100%;background:linear-gradient(90deg,#cb579d,#825ac4);transition:width .5s linear}
+#friendBattleScreen .fb-time-track{height:5px;background:#e9eef3}
+#fbTimeFill{width:100%;background:linear-gradient(90deg,#5a84c8,#5a83c4);transition:width .5s linear}
 #fbTimeFill.is-urgent{background:#d76c51}
-#friendBattleScreen.fb-game .fb-prompt-label{margin:18px 0 4px;font-size:11px;color:#947887}
+#friendBattleScreen.fb-game .fb-prompt-label{margin:18px 0 4px;font-size:11px;color:#787f94}
 #friendBattleScreen.fb-game .fb-question{font-size:26px!important;margin:0 0 18px!important;line-height:1.35!important}
 #friendBattleScreen.fb-game .fb-options{gap:8px}
-#friendBattleScreen.fb-game button.fb-option{min-height:52px;padding:12px;gap:10px;margin:0;background:#fff!important;color:#513e4d!important;border:1px solid #e8dfe7!important;border-radius:12px;box-shadow:none!important;transform:none;opacity:1!important;-webkit-text-fill-color:currentColor;transition:background .15s,border-color .15s}
+#friendBattleScreen.fb-game button.fb-option{min-height:52px;padding:12px;gap:10px;margin:0;background:#fff!important;color:#3e4351!important;border:1px solid #dce4eb!important;border-radius:12px;box-shadow:none!important;transform:none;opacity:1!important;-webkit-text-fill-color:currentColor;transition:background .15s,border-color .15s}
 #friendBattleScreen.fb-game button.fb-option b{font-size:14px;color:inherit!important;font-weight:600;line-height:1.45}
-#friendBattleScreen.fb-game button.fb-option>span{font-size:10px;flex-basis:19px;color:#9d8797!important}
-#friendBattleScreen.fb-game button.fb-option.is-picked{background:#f5ebf7!important;border-color:#b88cbd!important;color:#743879!important}
+#friendBattleScreen.fb-game button.fb-option>span{font-size:10px;flex-basis:19px;color:#878f9d!important}
+#friendBattleScreen.fb-game button.fb-option.is-picked{background:#ebf1f7!important;border-color:#8c9fbd!important;color:#384879!important}
 #friendBattleScreen.fb-game button.fb-option.is-correct{background:#edf8f1!important;border-color:#85b699!important;color:#276448!important}
 #friendBattleScreen.fb-game button.fb-option.is-wrong{background:#fff0f1!important;border-color:#d9a0aa!important;color:#a34357!important}
-#friendBattleScreen.fb-game .fb-answer-status{font-size:11px;line-height:1.5;margin:12px 0 0;min-height:17px;color:#8f7486}
-.fb-score-gain{position:absolute;right:8px;top:26px;font-size:25px;font-weight:850;color:#fff2b7;text-shadow:0 2px 8px #2d122c;animation:fb-gain 1s ease-out forwards;pointer-events:none}
+#friendBattleScreen.fb-game .fb-answer-status{font-size:11px;line-height:1.5;margin:12px 0 0;min-height:17px;color:#747b8f}
+.fb-score-gain{position:absolute;right:8px;top:26px;font-size:25px;font-weight:850;color:#fff2b7;text-shadow:0 2px 8px #12192d;animation:fb-gain 1s ease-out forwards;pointer-events:none}
 .fb-pop{animation:fb-pop .38s ease-out}
 @keyframes fb-pop{0%{transform:scale(.8);opacity:.5}65%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}
 @keyframes fb-gain{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-28px);opacity:0}}
@@ -117,181 +117,181 @@
 /* Compact game lobby. Explicit colors prevent legacy button styles leaking in. */
 #friendBattleScreen.fb-lobby{padding:18px!important}
 #friendBattleScreen .fb-lobby-banner{position:relative;overflow:hidden;border-radius:17px;min-height:154px;background:#10172e url('./images/battle-faceoff-cien-v3.webp') center 45%/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 7px 20px #20294512}
-#friendBattleScreen .fb-lobby-title{padding:16px 0;color:#fff2d0;text-shadow:0 2px 8px #170c27}
+#friendBattleScreen .fb-lobby-title{padding:16px 0;color:#fff2d0;text-shadow:0 2px 8px #0d1326}
 #friendBattleScreen .fb-lobby-title h2{font:900 italic 29px/.94 Arial,sans-serif!important;letter-spacing:-1.5px;color:#ffebbd!important;text-align:center!important;margin:8px 0!important}
-#friendBattleScreen .fb-lobby-welcome{font-size:12px;color:#887080;margin:18px 0 4px;text-align:center}
+#friendBattleScreen .fb-lobby-welcome{font-size:12px;color:#707688;margin:18px 0 4px;text-align:center}
 #friendBattleScreen.fb-lobby .fb-section-head{margin:22px 0 10px;gap:8px;min-height:32px}
-#friendBattleScreen.fb-lobby .fb-section-head h3{font-size:15px;color:#493440}
-.fb-section-caption{font-size:8px;letter-spacing:1px;color:#9d8795}
-#friendBattleScreen .fb-match-card{padding:14px;border-radius:18px;background:linear-gradient(125deg,#42213b,#25172f);color:#fff3db;margin:10px 0 14px;border:1px solid #65405a}
-.fb-match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:1px;color:#bca6b9}
+#friendBattleScreen.fb-lobby .fb-section-head h3{font-size:15px;color:#343949}
+.fb-section-caption{font-size:8px;letter-spacing:1px;color:#878f9d}
+#friendBattleScreen .fb-match-card{padding:14px;border-radius:18px;background:linear-gradient(125deg,#212942,#171d2f);color:#fff3db;margin:10px 0 14px;border:1px solid #404965}
+.fb-match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:1px;color:#a6aebc}
 .fb-live-state{color:#ffe5ab;font-size:11px;letter-spacing:0}
 .fb-live-state:before{content:'';display:inline-block;width:5px;height:5px;background:#f4d28c;border-radius:50%;margin-right:6px;animation:fb-lobby-pulse 2s ease-in-out infinite}
 .fb-match-players{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:center;text-align:center;margin:14px 0}
 .fb-lobby-player{display:flex;flex-direction:column;align-items:center;gap:3px}
-.fb-lobby-player small{font-size:8px;letter-spacing:1.5px;color:#d6b8ce}
+.fb-lobby-player small{font-size:8px;letter-spacing:1.5px;color:#b8c3d6}
 #friendBattleScreen .fb-lobby-player .fb-avatar{height:60px;width:60px;filter:drop-shadow(0 3px 7px #f4c28528)}
 .fb-lobby-player strong{font-size:13px;line-height:1.4;color:#fff3e4;overflow-wrap:anywhere}
-.fb-lobby-vs{font:bold italic 25px Arial,sans-serif;color:#ffe4a5;text-shadow:0 2px #926777}
+.fb-lobby-vs{font:bold italic 25px Arial,sans-serif;color:#ffe4a5;text-shadow:0 2px #677292}
 .fb-match-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0 0 13px}
-.fb-match-chips>span{font-size:10px;line-height:1.5;color:#e1ccdb;background:#ffffff0d;border:1px solid #ffffff13;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere}
-#friendBattleScreen .fb-match-enter{width:100%;background:linear-gradient(#fff0cd,#edcd92);color:#542b43;border:1px solid #f7deb2;min-height:42px;border-radius:10px;font-size:13px;font-weight:750}
-#friendBattleScreen .fb-add-friend{margin:0 0 12px;border-bottom:1px solid #f0e7ed;padding-bottom:10px}
-.fb-add-friend>summary{width:max-content;min-height:36px;display:flex;align-items:center;gap:12px;cursor:pointer;color:#8f326e;font-size:12px;font-weight:650;list-style:none}
+.fb-match-chips>span{font-size:10px;line-height:1.5;color:#cbd7e2;background:#ffffff0d;border:1px solid #ffffff13;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere}
+#friendBattleScreen .fb-match-enter{width:100%;background:linear-gradient(#fff0cd,#edcd92);color:#2b3554;border:1px solid #f7deb2;min-height:42px;border-radius:10px;font-size:13px;font-weight:750}
+#friendBattleScreen .fb-add-friend{margin:0 0 12px;border-bottom:1px solid #e6ecf1;padding-bottom:10px}
+.fb-add-friend>summary{width:max-content;min-height:36px;display:flex;align-items:center;gap:12px;cursor:pointer;color:#32498f;font-size:12px;font-weight:650;list-style:none}
 .fb-add-friend>summary::-webkit-details-marker,.fb-rules>summary::-webkit-details-marker{display:none}
 .fb-add-friend>summary span{font-size:18px;line-height:1}
 .fb-add-friend[open]>summary span{transform:rotate(45deg)}
 #friendBattleScreen .fb-add-friend .fb-search{margin:0 0 4px}
 #friendBattleScreen .fb-add-friend input{font-size:16px}
-#friendBattleScreen.fb-lobby .fb-friend{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:13px 11px;margin:8px 0;border:1px solid #eee4eb;border-radius:14px;background:#fff}
+#friendBattleScreen.fb-lobby .fb-friend{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:13px 11px;margin:8px 0;border:1px solid #e3e9ef;border-radius:14px;background:#fff}
 #friendBattleScreen.fb-lobby .fb-person{gap:8px}
 #friendBattleScreen.fb-lobby .fb-person .fb-avatar{width:48px;height:48px}
-#friendBattleScreen.fb-lobby .fb-person strong{font-size:14px;line-height:1.4;color:#493440}
-#friendBattleScreen.fb-lobby .fb-person small{font-size:10px;line-height:1.5;margin-top:3px;color:#947c8c}
+#friendBattleScreen.fb-lobby .fb-person strong{font-size:14px;line-height:1.4;color:#343949}
+#friendBattleScreen.fb-lobby .fb-person small{font-size:10px;line-height:1.5;margin-top:3px;color:#7c8294}
 #friendBattleScreen.fb-lobby .fb-friend-bottom{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0}
-#friendBattleScreen.fb-lobby .fb-friend-bottom .fb-btn{font-size:11px;min-height:38px;padding:8px 11px;border-radius:9px;background:#f7edf4;color:#8c2368}
-#friendBattleScreen .fb-presence{font-size:9px;color:#85727d}.fb-presence.is-busy:before{background:#c4924f}
-#friendBattleScreen button.fb-history{display:flex;align-items:center;gap:8px;width:100%;min-height:62px;margin:0;padding:10px 2px;background:#fff!important;color:#67505f!important;border:0;border-bottom:1px solid #eee5eb;border-radius:0;box-shadow:none!important;text-align:left;transform:none}
+#friendBattleScreen.fb-lobby .fb-friend-bottom .fb-btn{font-size:11px;min-height:38px;padding:8px 11px;border-radius:9px;background:#edf2f7;color:#2c4283}
+#friendBattleScreen .fb-presence{font-size:9px;color:#727785}.fb-presence.is-busy:before{background:#c4924f}
+#friendBattleScreen button.fb-history{display:flex;align-items:center;gap:8px;width:100%;min-height:62px;margin:0;padding:10px 2px;background:#fff!important;color:#505667!important;border:0;border-bottom:1px solid #e3eaf0;border-radius:0;box-shadow:none!important;text-align:left;transform:none}
 #friendBattleScreen .fb-history .fb-avatar{width:31px;height:31px}
 .fb-history-name{flex:1;font-size:12px;font-weight:600;overflow-wrap:anywhere}
-.fb-history-result{font-size:10px;color:#8a7582;white-space:nowrap}
-#friendBattleScreen .fb-rules{margin:20px 0 0;padding-top:13px;border-top:1px solid #eee5eb;color:#998390}
+.fb-history-result{font-size:10px;color:#757a8a;white-space:nowrap}
+#friendBattleScreen .fb-rules{margin:20px 0 0;padding-top:13px;border-top:1px solid #e3eaf0;color:#838b99}
 .fb-rules summary{font-size:11px;list-style:none;cursor:pointer;padding:6px 0}
 .fb-rules summary:after{content:'⌄';margin-left:8px}.fb-rules[open] summary:after{content:'⌃'}
-.fb-rules p{font-size:11px;line-height:1.8;margin:8px 0;color:#8f7a87}
+.fb-rules p{font-size:11px;line-height:1.8;margin:8px 0;color:#7a7f8f}
 @keyframes fb-lobby-pulse{50%{opacity:.35}}
 @media(min-width:600px){#friendBattleScreen.fb-lobby{padding:24px!important}.fb-friend-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#friendBattleScreen .fb-lobby-banner{min-height:200px}#friendBattleScreen .fb-lobby-title h2{font-size:38px!important}}
 @media(max-width:360px){#friendBattleScreen.fb-lobby{padding:14px!important}#friendBattleScreen .fb-lobby-banner{min-height:130px}#friendBattleScreen .fb-lobby-title h2{font-size:25px!important}.fb-section-caption{font-size:7px;letter-spacing:.5px}#friendBattleScreen.fb-lobby .fb-person .fb-avatar{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.fb-live-state:before{animation:none}}
 /* Refined lobby: one title, a compact toolbar, and quiet result typography. */
-#friendBattleScreen .fb-lobby-title h2{font-size:32px!important;line-height:.97!important;letter-spacing:-1.4px;text-shadow:0 2px 0 #855243,0 4px 12px #150718}
-#friendBattleScreen .fb-lobby-welcome{font-size:11px;margin:15px 0 0;color:#8e7987}
+#friendBattleScreen .fb-lobby-title h2{font-size:32px!important;line-height:.97!important;letter-spacing:-1.4px;text-shadow:0 2px 0 #855243,0 4px 12px #080c17}
+#friendBattleScreen .fb-lobby-welcome{font-size:11px;margin:15px 0 0;color:#797e8e}
 #friendBattleScreen.fb-lobby .fb-section-head{margin:20px 0 9px}
-#friendBattleScreen.fb-lobby .fb-section-head h3>span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:#f5eff3;border-radius:7px;font-size:10px;color:#977889;vertical-align:middle;margin-left:4px}
+#friendBattleScreen.fb-lobby .fb-section-head h3>span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:#eef2f6;border-radius:7px;font-size:10px;color:#788097;vertical-align:middle;margin-left:4px}
 .fb-lobby-tools{display:flex;gap:4px;align-items:center}
 #friendBattleScreen .fb-lobby-tools .fb-btn{min-height:36px;font-size:11px;padding:6px 9px;border-radius:9px}
 #friendBattleScreen .fb-lobby-tools .fb-add-toggle{background:#fff9ed;border:1px solid #eee1c9;color:#836340;gap:5px}
 #friendBattleScreen .fb-add-toggle span{font-size:16px;line-height:1}
 #friendBattleScreen .fb-add-toggle[aria-expanded=true] span{transform:rotate(45deg)}
 #friendBattleScreen .fb-add-friend{padding:0;margin:0;border:0}
-#friendBattleScreen .fb-add-friend[open]{padding:4px 12px 12px;margin:0 0 12px;background:#faf7f9;border:1px solid #efe5ec;border-radius:12px}
+#friendBattleScreen .fb-add-friend[open]{padding:4px 12px 12px;margin:0 0 12px;background:#f7f9fa;border:1px solid #e4eaf0;border-radius:12px}
 #friendBattleScreen .fb-add-friend>summary{display:none}
-#friendBattleScreen.fb-lobby .fb-friend{position:relative;padding:15px 12px;background:linear-gradient(115deg,#fffbf2 0%,#fff 48%,#faf6fb 100%);border-color:#e9dfe5;border-radius:16px;box-shadow:0 4px 14px #49223906;overflow:hidden}
-#friendBattleScreen.fb-lobby .fb-friend:before{content:'';position:absolute;left:0;top:23%;bottom:23%;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#e5c684,#c08bab)}
+#friendBattleScreen.fb-lobby .fb-friend{position:relative;padding:15px 12px;background:linear-gradient(115deg,#fffbf2 0%,#fff 48%,#f6f9fb 100%);border-color:#dce5ec;border-radius:16px;box-shadow:0 4px 14px #222c4906;overflow:hidden}
+#friendBattleScreen.fb-lobby .fb-friend:before{content:'';position:absolute;left:0;top:23%;bottom:23%;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#e5c684,#8b9fc0)}
 #friendBattleScreen.fb-lobby .fb-person .fb-avatar{width:56px;height:56px;border-radius:50%;background:radial-gradient(ellipse,#f5e4c3 0%,#fff5df90 48%,transparent 70%);filter:drop-shadow(0 3px 3px #8b5a2720)}
 #friendBattleScreen.fb-lobby .fb-person strong{font-size:15px;letter-spacing:-.3px}
 #friendBattleScreen.fb-lobby .fb-friend-bottom{gap:7px}
-#friendBattleScreen.fb-lobby .fb-friend-bottom .fb-btn{display:flex;gap:5px;background:linear-gradient(125deg,#75345f,#4c2a48);border:1px solid #683153;color:#fff2dc;min-height:38px;padding:8px 10px;box-shadow:0 3px 7px #4b234318}
+#friendBattleScreen.fb-lobby .fb-friend-bottom .fb-btn{display:flex;gap:5px;background:linear-gradient(125deg,#344475,#2a324c);border:1px solid #313f68;color:#fff2dc;min-height:38px;padding:8px 10px;box-shadow:0 3px 7px #232d4b18}
 #friendBattleScreen .fb-friend-bottom .fb-btn svg{width:13px;height:13px;flex-shrink:0}
 #friendBattleScreen .fb-presence.is-online{color:#5a8b73}
-#friendBattleScreen .fb-history-list{border:1px solid #eee5eb;border-radius:15px;background:#fcfafc;overflow:hidden;padding:0 12px}
+#friendBattleScreen .fb-history-list{border:1px solid #e3eaf0;border-radius:15px;background:#fafbfc;overflow:hidden;padding:0 12px}
 #friendBattleScreen button.fb-history{background:transparent!important;min-height:62px;padding:10px 0;gap:10px}
 #friendBattleScreen button.fb-history:last-child{border-bottom:0}
 #friendBattleScreen .fb-history .fb-avatar{width:38px;height:38px}
-#friendBattleScreen .fb-history-name{font-size:12px;color:#674f5f}
-#friendBattleScreen .fb-history-result{font:800 italic 13px/1.4 Arial,sans-serif;letter-spacing:.7px;margin-left:auto;color:#8d7898;background:none;padding:0}
+#friendBattleScreen .fb-history-name{font-size:12px;color:#4f5567}
+#friendBattleScreen .fb-history-result{font:800 italic 13px/1.4 Arial,sans-serif;letter-spacing:.7px;margin-left:auto;color:#788098;background:none;padding:0}
 #friendBattleScreen .fb-history-result.is-win{color:#ab7d37}
 #friendBattleScreen .fb-history-result.is-draw{color:#7b8991}
-#friendBattleScreen .fb-history>span:last-child{font-size:16px;color:#b7a7b1}
+#friendBattleScreen .fb-history>span:last-child{font-size:16px;color:#a7adb7}
 #friendBattleScreen .fb-rules{margin-top:15px;border:0;padding-top:0}
-@media(hover:hover){#friendBattleScreen .fb-friend-bottom .fb-btn:hover{filter:brightness(1.1)}#friendBattleScreen button.fb-history:hover{background:#f5eef4!important}}
+@media(hover:hover){#friendBattleScreen .fb-friend-bottom .fb-btn:hover{filter:brightness(1.1)}#friendBattleScreen button.fb-history:hover{background:#eef2f5!important}}
 @media(min-width:600px){#friendBattleScreen .fb-lobby-title h2{font-size:42px!important}}
 @media(max-width:360px){#friendBattleScreen .fb-lobby-title h2{font-size:28px!important}#friendBattleScreen.fb-lobby .fb-person .fb-avatar{width:44px;height:44px}#friendBattleScreen.fb-lobby .fb-friend{padding:12px 9px}#friendBattleScreen.fb-lobby .fb-person strong{font-size:13px}#friendBattleScreen .fb-lobby-tools .fb-btn{padding:6px 7px}}
 /* Friend management shares the lobby's player-card styling. */
 .fb-sheet.fb-manage-sheet{background:linear-gradient(180deg,#fffaf3 0,#fff 150px);padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
 .fb-manage-sheet h2{font-size:21px!important}
-.fb-manage-sheet>.fb-sub{font-size:12px!important;margin:7px 0 18px!important;color:#927c88}
-.fb-manage-sheet .fb-manage-row{display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid #eee2e9;border-radius:14px;background:#fff;margin:8px 0}
+.fb-manage-sheet>.fb-sub{font-size:12px!important;margin:7px 0 18px!important;color:#7c8292}
+.fb-manage-sheet .fb-manage-row{display:flex;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid #e2e8ee;border-radius:14px;background:#fff;margin:8px 0}
 .fb-manage-sheet .fb-person{gap:8px;flex:1 1 145px}
 .fb-manage-sheet .fb-person .fb-avatar{width:44px;height:44px;background:radial-gradient(ellipse,#fff0ce,transparent 70%)}
-.fb-manage-sheet .fb-person strong{font-size:14px;color:#553b4b;overflow-wrap:anywhere}
+.fb-manage-sheet .fb-person strong{font-size:14px;color:#3b4255;overflow-wrap:anywhere}
 .fb-manage-sheet .fb-person small{font-size:10px;line-height:1.5}
 .fb-manage-sheet .fb-manage-actions{gap:3px;margin-left:auto}
-.fb-manage-sheet .fb-manage-actions .fb-btn{min-height:36px;padding:7px 9px;border-radius:8px;font-size:11px;color:#967888;background:#faf5f8}
+.fb-manage-sheet .fb-manage-actions .fb-btn{min-height:36px;padding:7px 9px;border-radius:8px;font-size:11px;color:#787f96;background:#f5f8fa}
 .fb-manage-sheet .fb-manage-actions [data-action=block]{color:#a0726c;background:#fbf3ef}
-.fb-manage-sheet>h3{font-size:12px;color:#9a8290;margin:24px 0 10px}
-.fb-manage-sheet .fb-manage-empty{padding:19px 12px;border:1px dashed #e8dfe5;border-radius:12px;background:#fcfafb;text-align:center;margin:0!important}
+.fb-manage-sheet>h3{font-size:12px;color:#828b9a;margin:24px 0 10px}
+.fb-manage-sheet .fb-manage-empty{padding:19px 12px;border:1px dashed #dce4eb;border-radius:12px;background:#fafbfc;text-align:center;margin:0!important}
 /* Server-confirmed rewards use the existing monthly points and cumulative XP. */
-#friendBattleScreen .fb-rewards{margin:18px 0;padding:18px 16px 14px;border:1px solid #eee0c6;border-radius:17px;background:linear-gradient(125deg,#fff9e9,#fff 60%,#faf4fb);animation:fb-reward-enter .35s ease-out}
+#friendBattleScreen .fb-rewards{margin:18px 0;padding:18px 16px 14px;border:1px solid #eee0c6;border-radius:17px;background:linear-gradient(125deg,#fff9e9,#fff 60%,#f4f8fb);animation:fb-reward-enter .35s ease-out}
 .fb-reward-values{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-bottom:18px}
 .fb-reward-values>div+div{border-left:1px solid #eee3dc}
-.fb-reward-values small{display:block;font-size:11px;color:#9b808b}
+.fb-reward-values small{display:block;font-size:11px;color:#808a9b}
 .fb-reward-values strong{display:block;margin-top:5px;font-size:28px;font-weight:850;line-height:1.3;color:#a37930}
-.fb-reward-values>div+div strong{color:#924b89}
+.fb-reward-values>div+div strong{color:#4b5d92}
 .fb-reward-values em{font-size:10px;font-style:normal;margin-left:5px;letter-spacing:.5px}
-.fb-reward-level{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#8a6b7e;line-height:1.5;margin-bottom:7px;flex-wrap:wrap}
+.fb-reward-level{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#6b738a;line-height:1.5;margin-bottom:7px;flex-wrap:wrap}
 .fb-reward-level>span+span{color:#a88240;font-size:9px}
-.fb-reward-track{height:6px;border-radius:6px;background:#eee5ec;overflow:hidden}
-.fb-reward-track i{display:block;height:100%;width:var(--reward-progress);border-radius:6px;background:linear-gradient(90deg,#d1a86b,#a76ca0);animation:fb-reward-fill .8s ease-out}
-#friendBattleScreen .fb-reward-note{font-size:10px;line-height:1.7;text-align:center;color:#9b8492;margin:11px 0 0;word-break:keep-all}
+.fb-reward-track{height:6px;border-radius:6px;background:#e3eaf0;overflow:hidden}
+.fb-reward-track i{display:block;height:100%;width:var(--reward-progress);border-radius:6px;background:linear-gradient(90deg,#d1a86b,#6c7ba7);animation:fb-reward-fill .8s ease-out}
+#friendBattleScreen .fb-reward-note{font-size:10px;line-height:1.7;text-align:center;color:#848d9b;margin:11px 0 0;word-break:keep-all}
 .fb-challenge-sheet .fb-reward-preview{padding:10px 12px;background:#fff7e7;border:1px solid #f0e3c9;border-radius:10px;font-size:11px;line-height:1.7;color:#96743c;margin:9px 0;word-break:keep-all}
 @keyframes fb-reward-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fb-reward-fill{from{width:0}to{width:var(--reward-progress)}}
 @media(prefers-reduced-motion:reduce){#friendBattleScreen .fb-rewards,.fb-reward-track i{animation:none}}
 /* Matching friend controls, with a clear expanded state and a stable add icon. */
-#friendBattleScreen .fb-lobby-tools{display:flex;align-items:center;gap:4px;padding:4px;background:#f6f1f5;border:1px solid #eee5ed;border-radius:13px}
+#friendBattleScreen .fb-lobby-tools{display:flex;align-items:center;gap:4px;padding:4px;background:#f0f4f7;border:1px solid #e3eaf0;border-radius:13px}
 #friendBattleScreen .fb-lobby-tools .fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid transparent;border-radius:9px;font-size:11px;line-height:1.4;font-weight:650;box-shadow:none;white-space:nowrap;transition:background .16s,color .16s}
-#friendBattleScreen .fb-lobby-tools .fb-add-toggle{background:#fff;color:#794265;border-color:#eadde6;box-shadow:0 2px 5px #48203607}
-#friendBattleScreen .fb-lobby-tools .fb-manage-toggle{background:transparent;color:#907888}
+#friendBattleScreen .fb-lobby-tools .fb-add-toggle{background:#fff;color:#425079;border-color:#dce4eb;box-shadow:0 2px 5px #202a4807}
+#friendBattleScreen .fb-lobby-tools .fb-manage-toggle{background:transparent;color:#787e90}
 #friendBattleScreen .fb-lobby-tools .fb-btn svg{width:15px;height:15px;flex:0 0 15px}
 #friendBattleScreen .fb-lobby-tools .fb-add-toggle>span{font-size:inherit;line-height:inherit;transform:none}
-#friendBattleScreen .fb-lobby-tools .fb-add-toggle[aria-expanded=true]{background:#75415f;color:#fff7ed;border-color:#75415f;box-shadow:0 2px 6px #65395017}
-@media(hover:hover){#friendBattleScreen .fb-lobby-tools .fb-manage-toggle:hover{background:#fff;color:#75415f}#friendBattleScreen .fb-lobby-tools .fb-add-toggle:hover{border-color:#c5a7bb}}
+#friendBattleScreen .fb-lobby-tools .fb-add-toggle[aria-expanded=true]{background:#414e75;color:#fff7ed;border-color:#414e75;box-shadow:0 2px 6px #39446517}
+@media(hover:hover){#friendBattleScreen .fb-lobby-tools .fb-manage-toggle:hover{background:#fff;color:#414e75}#friendBattleScreen .fb-lobby-tools .fb-add-toggle:hover{border-color:#a7b2c5}}
 @media(max-width:360px){#friendBattleScreen .fb-lobby-tools{gap:2px;padding:3px}#friendBattleScreen .fb-lobby-tools .fb-btn{gap:4px;padding:7px 7px;font-size:10px}#friendBattleScreen .fb-lobby-tools .fb-btn svg{width:14px;height:14px;flex-basis:14px}}
 @media(prefers-reduced-motion:reduce){#friendBattleScreen .fb-lobby-tools .fb-btn{transition:none}}
 /* Finished match: outcome, arena, rewards and replay form one compact result. */
-#friendBattleScreen.fb-finished{background:linear-gradient(165deg,#fff 35%,#fcf8fc);padding:20px 18px 22px}
+#friendBattleScreen.fb-finished{background:linear-gradient(165deg,#fff 35%,#f8fafc);padding:20px 18px 22px}
 #friendBattleScreen.fb-finished .fb-game-title{font-size:15px!important;letter-spacing:.02em}
-#friendBattleScreen.fb-finished>.fb-sub{font-size:10px!important;color:#927e91}
+#friendBattleScreen.fb-finished>.fb-sub{font-size:10px!important;color:#7e8392}
 .fb-result-heading{text-align:center;padding:14px 0 18px}
-.fb-result-heading>span{font:700 9px/1.4 Arial,sans-serif;letter-spacing:3px;color:#998293}
-#friendBattleScreen .fb-result-heading h3{font:900 italic 52px/.95 Arial,sans-serif!important;letter-spacing:-2px;margin:9px 0 11px!important;color:#866688}
+.fb-result-heading>span{font:700 9px/1.4 Arial,sans-serif;letter-spacing:3px;color:#828b99}
+#friendBattleScreen .fb-result-heading h3{font:900 italic 52px/.95 Arial,sans-serif!important;letter-spacing:-2px;margin:9px 0 11px!important;color:#666e88}
 #friendBattleScreen .fb-result-heading.is-win h3{color:#a07837;text-shadow:0 3px 0 #f3e4c5}
 #friendBattleScreen .fb-result-heading.is-draw h3{color:#6e7299}
-#friendBattleScreen .fb-result-heading p{font-size:11px;line-height:1.6;color:#8d788b;margin:0;word-break:keep-all}
-#friendBattleScreen.fb-finished .fb-arena{padding:24px 8px 20px;border-radius:18px;background:linear-gradient(0deg,#20112d55,#20112d22),url('./images/battle-result-arena-v1.webp') center/cover,#25142f;min-height:188px;box-shadow:0 12px 26px #31163719;border:1px solid #88709955}
+#friendBattleScreen .fb-result-heading p{font-size:11px;line-height:1.6;color:#787d8d;margin:0;word-break:keep-all}
+#friendBattleScreen.fb-finished .fb-arena{padding:24px 8px 20px;border-radius:18px;background:linear-gradient(0deg,#11182d55,#11182d22),url('./images/battle-result-arena-v1.webp') center/cover,#141b2f;min-height:188px;box-shadow:0 12px 26px #161e3719;border:1px solid #707a9955}
 #friendBattleScreen.fb-finished .fb-arena:before{display:none}
-#friendBattleScreen.fb-finished .fb-arena .fb-avatar{width:86px;height:86px;filter:drop-shadow(0 7px 10px #0f041d88)}
+#friendBattleScreen.fb-finished .fb-arena .fb-avatar{width:86px;height:86px;filter:drop-shadow(0 7px 10px #080c1988)}
 #friendBattleScreen.fb-finished .fb-fighter{gap:5px}
-#friendBattleScreen.fb-finished .fb-player-tag{font-size:8px;letter-spacing:2px;color:#e4d4ed}
+#friendBattleScreen.fb-finished .fb-player-tag{font-size:8px;letter-spacing:2px;color:#d4e1ed}
 #friendBattleScreen.fb-finished .is-winner .fb-player-tag{color:#ffe3a8}
 #friendBattleScreen.fb-finished .is-winner .fb-avatar{filter:drop-shadow(0 0 12px #f8d39970)}
 #friendBattleScreen.fb-finished .fb-versus{font:700 9px/1.5 Arial,sans-serif;letter-spacing:2px;color:#e4cfa4;text-shadow:none}
 #friendBattleScreen.fb-finished .fb-score{gap:7px;justify-content:center;margin:6px 0}
 #friendBattleScreen.fb-finished .fb-score b{font-size:30px;color:#fff5de}
-#friendBattleScreen.fb-finished .fb-score>span{font-size:17px;color:#b6a1c4}
-#friendBattleScreen.fb-finished .fb-arena small{font-size:10px;color:#e0d2e9;font-variant-numeric:tabular-nums}
+#friendBattleScreen.fb-finished .fb-score>span{font-size:17px;color:#a1aec4}
+#friendBattleScreen.fb-finished .fb-arena small{font-size:10px;color:#d2dee9;font-variant-numeric:tabular-nums}
 #friendBattleScreen.fb-finished .fb-result{margin:14px 0}
-#friendBattleScreen.fb-finished .fb-result-stats{margin:0;padding:15px 8px;background:#f5f0f6;border:1px solid #eee5ef;border-radius:14px}
-#friendBattleScreen.fb-finished .fb-result-stats strong{font-size:23px;margin-top:5px;color:#614568}
+#friendBattleScreen.fb-finished .fb-result-stats{margin:0;padding:15px 8px;background:#f0f3f6;border:1px solid #e4eaf0;border-radius:14px}
+#friendBattleScreen.fb-finished .fb-result-stats strong{font-size:23px;margin-top:5px;color:#454e68}
 #friendBattleScreen.fb-finished .fb-result-stats small{font-size:10px}
 #friendBattleScreen.fb-finished .fb-rewards{margin:14px 0}
 #friendBattleScreen.fb-finished .fb-result-actions{margin-top:20px;grid-template-columns:1fr 1.45fr}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-btn{min-height:48px;border-radius:12px;font-size:13px}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-primary{background:linear-gradient(120deg,#f3dfb3,#dbb77a)!important;color:#503820!important;border:1px solid #d3b47d!important;box-shadow:0 5px 12px #ae854722!important}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-primary span{margin-left:12px}
-#friendBattleScreen.fb-finished .fb-review{margin-top:18px;border-top:1px solid #ece3ed}
+#friendBattleScreen.fb-finished .fb-review{margin-top:18px;border-top:1px solid #e2e8ee}
 #friendBattleScreen.fb-finished .fb-review summary{font-size:12px}
-#friendBattleScreen .fb-review-clear{text-align:center;font-size:11px;color:#938397;margin:20px 0 0}
-.fb-review-clear>span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#eee8f1;color:#897296;margin-right:5px}
+#friendBattleScreen .fb-review-clear{text-align:center;font-size:11px;color:#838b97;margin:20px 0 0}
+.fb-review-clear>span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e7edf2;color:#727b96;margin-right:5px}
 @media(max-width:360px){#friendBattleScreen.fb-finished{padding:16px 12px 20px}#friendBattleScreen.fb-finished .fb-arena .fb-avatar{width:68px;height:68px}#friendBattleScreen.fb-finished .fb-score b{font-size:26px}}
 /* Keep feet anchored to the podiums; player records sit on a quiet panel. */
-.fb-final-arena{overflow:hidden;border-radius:18px;border:1px solid #564164;background:#21132d;box-shadow:0 10px 24px #31163719;margin-bottom:14px}
+.fb-final-arena{overflow:hidden;border-radius:18px;border:1px solid #414a64;background:#13192d;box-shadow:0 10px 24px #161e3719;margin-bottom:14px}
 .fb-final-stage{position:relative;aspect-ratio:1.8;background:url('./images/battle-result-arena-v1.webp') center/cover}
 .fb-stage-player{position:absolute;bottom:21%;width:34%;display:flex;flex-direction:column;align-items:center;isolation:isolate}
 .fb-stage-player.fb-host{left:3%}
 .fb-stage-player.fb-guest{right:3%}
-#friendBattleScreen .fb-stage-player .fb-avatar{display:block;width:clamp(64px,24vw,110px);height:clamp(64px,24vw,110px);margin:0 0 -5px;filter:drop-shadow(0 6px 3px #120b22a0)}
-#friendBattleScreen .fb-stage-player .fb-player-tag{font-size:9px;letter-spacing:2px;font-weight:750;color:#f0e4fa;margin-bottom:9px}
-.fb-stage-player:after{content:'';position:absolute;z-index:-1;bottom:-3px;width:68%;height:8px;border-radius:50%;background:#08041070;filter:blur(3px)}
+#friendBattleScreen .fb-stage-player .fb-avatar{display:block;width:clamp(64px,24vw,110px);height:clamp(64px,24vw,110px);margin:0 0 -5px;filter:drop-shadow(0 6px 3px #0b1122a0)}
+#friendBattleScreen .fb-stage-player .fb-player-tag{font-size:9px;letter-spacing:2px;font-weight:750;color:#e5f0f9;margin-bottom:9px}
+.fb-stage-player:after{content:'';position:absolute;z-index:-1;bottom:-3px;width:68%;height:8px;border-radius:50%;background:#05070f70;filter:blur(3px)}
 .fb-stage-player.is-winner:after{height:10px;background:#ffe3a840;box-shadow:0 0 12px #f6cb7980;border:1px solid #ffe2a8}
 #friendBattleScreen .fb-stage-player.is-winner .fb-player-tag{color:#ffe4a8}
 .fb-final-score{position:absolute;top:24%;left:32%;width:36%;text-align:center}
 .fb-final-score>span{font:700 9px Arial,sans-serif;color:#f1dcb3;letter-spacing:2px}
 #friendBattleScreen .fb-final-score .fb-score{margin:6px 0;gap:5px;justify-content:center}
 #friendBattleScreen .fb-final-score .fb-score b{color:#fff6e4;font-size:30px;line-height:1.2}
-#friendBattleScreen .fb-final-score>small{font-size:10px;color:#e2d3ed}
-.fb-nameplates{display:grid;grid-template-columns:1fr 1fr;padding:12px 10px 13px;border-top:1px solid #a381bf26;background:linear-gradient(110deg,#2b1a38,#21132d);gap:12px}
+#friendBattleScreen .fb-final-score>small{font-size:10px;color:#d3e1ed}
+.fb-nameplates{display:grid;grid-template-columns:1fr 1fr;padding:12px 10px 13px;border-top:1px solid #8199bf26;background:linear-gradient(110deg,#1a2138,#13192d);gap:12px}
 .fb-nameplate{text-align:center;min-width:0}
 .fb-nameplate+ .fb-nameplate{border-left:1px solid #ffffff14}
 #friendBattleScreen .fb-nameplate strong{display:block;font-size:14px;line-height:1.4;color:#fff7ed;overflow-wrap:anywhere}
@@ -300,53 +300,53 @@
 .fb-nameplate small span{font-size:10px;font-weight:400}
 #friendBattleScreen.fb-finished .fb-result-actions{gap:10px;grid-template-columns:1fr 1.35fr}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:13px;font-weight:650;border-radius:13px}
-#friendBattleScreen.fb-finished .fb-result-actions .fb-btn:not(.fb-primary){background:#f7f3f8!important;color:#7c667e!important;border:1px solid #e9e0ec!important;box-shadow:none!important}
-#friendBattleScreen.fb-finished .fb-result-actions .fb-primary{background:linear-gradient(125deg,#694477,#432b58)!important;color:#ffedc8!important;border:1px solid #987899!important;box-shadow:inset 0 1px 0 #ffffff25,0 5px 12px #49315520!important}
+#friendBattleScreen.fb-finished .fb-result-actions .fb-btn:not(.fb-primary){background:#f3f6f8!important;color:#666c7e!important;border:1px solid #dfe6ed!important;box-shadow:none!important}
+#friendBattleScreen.fb-finished .fb-result-actions .fb-primary{background:linear-gradient(125deg,#445177,#2b3658)!important;color:#ffedc8!important;border:1px solid #788099!important;box-shadow:inset 0 1px 0 #ffffff25,0 5px 12px #313a5520!important}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-primary svg{width:17px;height:17px;flex-shrink:0;color:#e9c990}
 #friendBattleScreen.fb-finished .fb-result-actions .fb-btn:active{transform:translateY(1px)}
 @media(min-width:600px){#friendBattleScreen .fb-stage-player .fb-avatar{width:140px;height:140px}}
 /* Battle setup follows the arena palette with compact, tactile choices. */
-.fb-sheet.fb-challenge-sheet{border:1px solid #e7dce9;border-radius:24px;background:linear-gradient(145deg,#fff 45%,#faf6fb);padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.fb-sheet.fb-challenge-sheet{border:1px solid #dbe3ea;border-radius:24px;background:linear-gradient(145deg,#fff 45%,#f6f9fb);padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .fb-challenge-sheet>.fb-section-head{margin-bottom:16px}
-.fb-challenge-sheet .fb-section-head h2{font-size:22px!important;letter-spacing:-.04em;color:#513054}
-.fb-challenge-sheet .fb-section-head .fb-close{width:34px;height:34px;min-height:34px;background:#f3eef5!important;border:1px solid #ebe2ef!important;border-radius:50%;font-size:23px!important;line-height:1;padding:0;color:#8b7492!important}
-.fb-setup-opponent{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #654474;border-radius:15px;background:radial-gradient(ellipse at top right,#78508a66,transparent 70%),#2d1c3d;color:#fff3df;margin-bottom:19px}
-.fb-setup-opponent .fb-avatar{width:54px;height:54px;flex-shrink:0;margin:0;filter:drop-shadow(0 3px 6px #13081e55)}
+.fb-challenge-sheet .fb-section-head h2{font-size:22px!important;letter-spacing:-.04em;color:#303954}
+.fb-challenge-sheet .fb-section-head .fb-close{width:34px;height:34px;min-height:34px;background:#eef2f5!important;border:1px solid #e2e9ef!important;border-radius:50%;font-size:23px!important;line-height:1;padding:0;color:#747b92!important}
+.fb-setup-opponent{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #445074;border-radius:15px;background:radial-gradient(ellipse at top right,#505e8a66,transparent 70%),#1c243d;color:#fff3df;margin-bottom:19px}
+.fb-setup-opponent .fb-avatar{width:54px;height:54px;flex-shrink:0;margin:0;filter:drop-shadow(0 3px 6px #0a0e1c55)}
 .fb-setup-opponent>div{min-width:0;flex:1}
 .fb-setup-opponent small{display:block;font:700 8px Arial,sans-serif;letter-spacing:2px;color:#dabe8e}
 .fb-setup-opponent strong{display:block;font-size:16px;margin:4px 0;overflow-wrap:anywhere}
-.fb-setup-opponent span{font-size:10px;color:#d5c3df}
+.fb-setup-opponent span{font-size:10px;color:#c3d2df}
 .fb-setup-opponent>b{width:24px;color:#dfbf8b;opacity:.8;flex-shrink:0}
 .fb-setup-opponent>b svg{width:24px;height:24px}
 .fb-challenge-sheet #fbSource[hidden]{display:none!important}
 .fb-source-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.fb-challenge-sheet .fb-source-cards .fb-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;min-height:80px;background:#fff!important;border:1px solid #e7dfeb!important;border-radius:12px;color:#826c89!important;box-shadow:none!important}
-.fb-source-cards .fb-btn>span{font-size:18px;line-height:1;color:#b39abd}
+.fb-challenge-sheet .fb-source-cards .fb-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;min-height:80px;background:#fff!important;border:1px solid #dee5ec!important;border-radius:12px;color:#6c7389!important;box-shadow:none!important}
+.fb-source-cards .fb-btn>span{font-size:18px;line-height:1;color:#9aa7bd}
 .fb-source-cards strong{font-size:12px;font-weight:650;overflow-wrap:anywhere;text-align:left}
-.fb-source-cards small{font:600 8px/1.4 Arial,sans-serif;letter-spacing:.6px;color:#a18ba8}
-.fb-challenge-sheet .fb-source-cards .fb-btn[aria-pressed=true]{background:#f0e9f5!important;border-color:#9877ab!important;color:#583869!important;box-shadow:inset 0 0 0 1px #9877ab20!important}
+.fb-source-cards small{font:600 8px/1.4 Arial,sans-serif;letter-spacing:.6px;color:#8b96a8}
+.fb-challenge-sheet .fb-source-cards .fb-btn[aria-pressed=true]{background:#e9eff5!important;border-color:#778bab!important;color:#384469!important;box-shadow:inset 0 0 0 1px #778bab20!important}
 .fb-challenge-sheet .fb-count-field{margin-top:15px}
-.fb-challenge-sheet .fb-count-field legend,.fb-challenge-sheet #fbChallenge>label{font-size:11px;color:#846c88;font-weight:650}
-.fb-challenge-sheet .fb-count-options{background:#eee8f1;border-radius:12px;padding:4px;gap:4px}
-.fb-challenge-sheet .fb-count-options .fb-btn{min-height:38px;border-radius:9px;font-size:12px;background:transparent!important;color:#9b87a1!important;border:1px solid transparent!important;box-shadow:none!important}
-.fb-challenge-sheet .fb-count-options .fb-btn[aria-pressed=true]{background:#654576!important;color:#fff0d7!important;border-color:#785487!important;box-shadow:0 2px 5px #38214618!important}
-.fb-challenge-sheet .fb-day-range .fb-btn{background:#fff!important;border:1px solid #e3d8e9!important;border-radius:11px;color:#67496f!important;font-size:14px;min-height:43px;padding:10px 13px}
-.fb-challenge-sheet .fb-challenge-rules{margin-top:15px;padding:11px 12px;border:1px solid #ece4ef;background:#f6f2f8;color:#937f9a;font-size:10px;line-height:1.8}
+.fb-challenge-sheet .fb-count-field legend,.fb-challenge-sheet #fbChallenge>label{font-size:11px;color:#6c7388;font-weight:650}
+.fb-challenge-sheet .fb-count-options{background:#e7edf2;border-radius:12px;padding:4px;gap:4px}
+.fb-challenge-sheet .fb-count-options .fb-btn{min-height:38px;border-radius:9px;font-size:12px;background:transparent!important;color:#8791a1!important;border:1px solid transparent!important;box-shadow:none!important}
+.fb-challenge-sheet .fb-count-options .fb-btn[aria-pressed=true]{background:#455176!important;color:#fff0d7!important;border-color:#546187!important;box-shadow:0 2px 5px #212a4618!important}
+.fb-challenge-sheet .fb-day-range .fb-btn{background:#fff!important;border:1px solid #d8e1e9!important;border-radius:11px;color:#49526f!important;font-size:14px;min-height:43px;padding:10px 13px}
+.fb-challenge-sheet .fb-challenge-rules{margin-top:15px;padding:11px 12px;border:1px solid #e3eaf0;background:#f2f5f8;color:#7f899a;font-size:10px;line-height:1.8}
 .fb-challenge-sheet .fb-reward-preview{background:#fbf6eb;border-color:#eddfc2;font-size:10px;color:#977640;border-radius:10px}
 .fb-challenge-sheet .fb-challenge-hint{font-size:10px;margin:12px 0 9px}
-.fb-challenge-sheet #fbChallenge>.fb-primary{background:linear-gradient(120deg,#70497e,#422953)!important;color:#fff0d2!important;border:1px solid #92749a!important;box-shadow:inset 0 1px 0 #ffffff22,0 5px 12px #49275b20!important;border-radius:13px;min-height:48px;font-size:13px;justify-content:center}
+.fb-challenge-sheet #fbChallenge>.fb-primary{background:linear-gradient(120deg,#49567e,#293453)!important;color:#fff0d2!important;border:1px solid #747d9a!important;box-shadow:inset 0 1px 0 #ffffff22,0 5px 12px #27345b20!important;border-radius:13px;min-height:48px;font-size:13px;justify-content:center}
 .fb-challenge-sheet #fbChallenge>.fb-primary span{color:#e8c98f}
-.fb-day-current{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:#2f1e3c;color:#eee0f5;flex-shrink:0}
-.fb-day-current>span{font-size:10px;color:#c6b0d1}
+.fb-day-current{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:#1e253c;color:#e0ebf5;flex-shrink:0}
+.fb-day-current>span{font-size:10px;color:#b0bdd1}
 .fb-day-current strong{font-size:13px;color:#f1d7a6}
-.fb-day-current i{font-style:normal;margin:0 7px;color:#8e779d}
-.fb-challenge-sheet .fb-day-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:2px 2px 10px;max-height:56dvh;scrollbar-width:thin;scrollbar-color:#c5b2cd transparent}
-.fb-challenge-sheet .fb-day-grid .fb-btn{min-height:40px;padding:6px 0;border-radius:9px;font-size:12px;background:#fff!important;color:#9b86a2!important;border:1px solid #e8dfee!important;box-shadow:none!important}
-.fb-challenge-sheet .fb-day-grid .fb-btn.in-range{background:#f2ecf6!important;color:#785782!important;border-color:#e0d3e8!important}
-.fb-challenge-sheet .fb-day-grid .fb-btn[aria-pressed=true]{background:#654576!important;color:#ffebc5!important;border-color:#654576!important;box-shadow:0 3px 7px #38244620!important}
+.fb-day-current i{font-style:normal;margin:0 7px;color:#77809d}
+.fb-challenge-sheet .fb-day-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:2px 2px 10px;max-height:56dvh;scrollbar-width:thin;scrollbar-color:#b2bccd transparent}
+.fb-challenge-sheet .fb-day-grid .fb-btn{min-height:40px;padding:6px 0;border-radius:9px;font-size:12px;background:#fff!important;color:#8691a2!important;border:1px solid #dfe7ee!important;box-shadow:none!important}
+.fb-challenge-sheet .fb-day-grid .fb-btn.in-range{background:#ecf1f6!important;color:#576282!important;border-color:#d3dee8!important}
+.fb-challenge-sheet .fb-day-grid .fb-btn[aria-pressed=true]{background:#455176!important;color:#ffebc5!important;border-color:#455176!important;box-shadow:0 3px 7px #242c4620!important}
 @media(max-width:360px){.fb-sheet.fb-challenge-sheet{padding:17px 13px calc(17px + env(safe-area-inset-bottom))}.fb-challenge-sheet .fb-day-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.fb-source-cards .fb-btn strong{font-size:11px}}
 .fb-challenge-sheet .fb-source-cards .fb-btn{min-height:70px;padding:9px;gap:3px}
-.fb-source-cards .fb-btn>svg{width:17px;height:17px;flex-shrink:0;color:#ab8fba}
+.fb-source-cards .fb-btn>svg{width:17px;height:17px;flex-shrink:0;color:#8f9fba}
 .fb-challenge-sheet .fb-setup-opponent{padding:10px 12px;margin-bottom:15px}
 .fb-challenge-sheet .fb-count-field{margin-top:12px}
 .fb-challenge-sheet .fb-challenge-rules{margin-top:12px;padding:8px 11px}
@@ -355,90 +355,90 @@
 .fb-challenge-sheet .fb-source-cards .fb-btn{min-height:44px;padding:10px 6px;align-items:center;justify-content:center;gap:0}
 .fb-challenge-sheet .fb-source-cards strong{text-align:center;font-size:12px;line-height:1.5}
 /* Invitation and ready states share the podium arena without premature scores. */
-#friendBattleScreen.fb-pregame{padding:20px 18px 24px;background:linear-gradient(150deg,#fff 45%,#faf6fc)}
+#friendBattleScreen.fb-pregame{padding:20px 18px 24px;background:linear-gradient(150deg,#fff 45%,#f6f9fc)}
 #friendBattleScreen.fb-pregame .fb-game-title{font-size:18px!important}
-#friendBattleScreen.fb-pregame>.fb-sub{margin:4px 0 18px!important;color:#937c97;font-size:10px!important;line-height:1.7}
-#friendBattleScreen.fb-pregame>.fb-section-head .fb-btn{font-size:11px;min-height:34px;padding:7px 10px;background:#f5f0f7!important;border:1px solid #ece2ef!important;border-radius:10px;color:#8b7392!important;box-shadow:none!important}
-#friendBattleScreen .fb-stage-vs{display:block;font:900 italic 40px/1.2 Arial,sans-serif;color:#ffe4ac;text-shadow:0 3px 0 #77516f;margin:9px 0}
+#friendBattleScreen.fb-pregame>.fb-sub{margin:4px 0 18px!important;color:#7c8397;font-size:10px!important;line-height:1.7}
+#friendBattleScreen.fb-pregame>.fb-section-head .fb-btn{font-size:11px;min-height:34px;padding:7px 10px;background:#f0f4f7!important;border:1px solid #e2e9ef!important;border-radius:10px;color:#737b92!important;box-shadow:none!important}
+#friendBattleScreen .fb-stage-vs{display:block;font:900 italic 40px/1.2 Arial,sans-serif;color:#ffe4ac;text-shadow:0 3px 0 #515a77;margin:9px 0}
 #friendBattleScreen.fb-pregame .fb-final-score>span{font-size:7px;letter-spacing:1px}
-#friendBattleScreen.fb-pregame .fb-final-score>small{font-size:7px;letter-spacing:1px;color:#cfb4dd}
-#friendBattleScreen.fb-pregame .fb-nameplate small{font-size:10px;font-weight:500;color:#d8c4e2;margin-top:5px;gap:6px}
+#friendBattleScreen.fb-pregame .fb-final-score>small{font-size:7px;letter-spacing:1px;color:#b4c4dd}
+#friendBattleScreen.fb-pregame .fb-nameplate small{font-size:10px;font-weight:500;color:#c4d4e2;margin-top:5px;gap:6px}
 .fb-status-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#c9a66a;flex-shrink:0}
 .fb-status-dot.is-ready{background:#a5d5b8;box-shadow:0 0 6px #a5d5b844}
-#friendBattleScreen.fb-pregame .fb-wait{padding:23px 15px 20px;margin:20px 0 12px;border:1px solid #e9dfed;border-radius:16px;background:#f7f3f9;text-align:center}
-.fb-wait-label{display:flex;align-items:center;justify-content:center;gap:7px;color:#987d9f;font:700 8px/1.5 Arial,sans-serif;letter-spacing:1.7px}
-.fb-wait-label i{width:5px;height:5px;background:#b298bb;border-radius:50%;animation:fb-lobby-pulse 2s ease-in-out infinite}
-#friendBattleScreen.fb-pregame .fb-wait h3{font-size:18px;letter-spacing:-.04em;color:#533c60;margin:12px 0 9px;line-height:1.5;word-break:keep-all}
-#friendBattleScreen.fb-pregame .fb-wait p{font-size:11px;line-height:1.85;color:#98839f;margin:0}
-#friendBattleScreen.fb-pregame>.fb-note{text-align:center;font-size:10px;color:#a18ca6;margin:16px 0 0;line-height:1.7}
+#friendBattleScreen.fb-pregame .fb-wait{padding:23px 15px 20px;margin:20px 0 12px;border:1px solid #dfe6ed;border-radius:16px;background:#f3f6f9;text-align:center}
+.fb-wait-label{display:flex;align-items:center;justify-content:center;gap:7px;color:#7d8a9f;font:700 8px/1.5 Arial,sans-serif;letter-spacing:1.7px}
+.fb-wait-label i{width:5px;height:5px;background:#98a5bb;border-radius:50%;animation:fb-lobby-pulse 2s ease-in-out infinite}
+#friendBattleScreen.fb-pregame .fb-wait h3{font-size:18px;letter-spacing:-.04em;color:#3c4560;margin:12px 0 9px;line-height:1.5;word-break:keep-all}
+#friendBattleScreen.fb-pregame .fb-wait p{font-size:11px;line-height:1.85;color:#838e9f;margin:0}
+#friendBattleScreen.fb-pregame>.fb-note{text-align:center;font-size:10px;color:#8c96a6;margin:16px 0 0;line-height:1.7}
 #friendBattleScreen.fb-pregame .fb-readiness{display:none}
-#friendBattleScreen.fb-pregame>.fb-primary,#friendBattleScreen.fb-pregame>.fb-two .fb-primary{background:linear-gradient(120deg,#70497e,#422953)!important;color:#fff0d2!important;border:1px solid #92749a!important;box-shadow:inset 0 1px 0 #ffffff22,0 5px 12px #49275b20!important;border-radius:13px;min-height:48px;font-size:13px}
-#friendBattleScreen.fb-pregame>.fb-two .fb-btn:not(.fb-primary){border-radius:13px;background:#f7f3f9;font-size:12px}
+#friendBattleScreen.fb-pregame>.fb-primary,#friendBattleScreen.fb-pregame>.fb-two .fb-primary{background:linear-gradient(120deg,#49567e,#293453)!important;color:#fff0d2!important;border:1px solid #747d9a!important;box-shadow:inset 0 1px 0 #ffffff22,0 5px 12px #27345b20!important;border-radius:13px;min-height:48px;font-size:13px}
+#friendBattleScreen.fb-pregame>.fb-two .fb-btn:not(.fb-primary){border-radius:13px;background:#f3f6f9;font-size:12px}
 @media(max-width:360px){#friendBattleScreen.fb-pregame{padding:16px 12px 20px}#friendBattleScreen .fb-stage-vs{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.fb-wait-label i{animation:none}}
 /* Consistent live controls, countdown and closed-match presentation. */
-#friendBattleScreen.fb-game:not(.fb-finished)>.fb-section-head .fb-btn{font-size:11px;min-height:34px;padding:7px 10px;background:#f5f0f7!important;border:1px solid #ece2ef!important;border-radius:10px;color:#8b7392!important;box-shadow:none!important}
-#friendBattleScreen.fb-game:not(.fb-finished):not(.fb-pregame) .fb-arena{background:radial-gradient(ellipse at 5% 70%,#963b7c55,transparent 60%),radial-gradient(ellipse at 95% 25%,#7752bd66,transparent 60%),#271630;border-color:#674d7655}
-#friendBattleScreen.fb-game .fb-countdown{margin:16px 0;padding:35px 14px;border:1px solid #e7dcec;border-radius:17px;background:radial-gradient(ellipse at center,#eee3f5,transparent 72%),#faf7fc}
-#friendBattleScreen.fb-game .fb-countdown>span{font:900 italic 60px/1.2 Arial,sans-serif;color:#705080;text-shadow:0 3px #e5d2ec}
-#friendBattleScreen.fb-game .fb-countdown p{font-size:12px;color:#947b9c}
-#friendBattleScreen.fb-game .fb-question{color:#493153}
-#friendBattleScreen.fb-game button.fb-option>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:8px;background:#f4eef7;color:#967ca0!important;font-size:10px}
-#friendBattleScreen.fb-game button.fb-option.is-picked>span{background:#e9dbf0;color:#714787!important}
+#friendBattleScreen.fb-game:not(.fb-finished)>.fb-section-head .fb-btn{font-size:11px;min-height:34px;padding:7px 10px;background:#f0f4f7!important;border:1px solid #e2e9ef!important;border-radius:10px;color:#737b92!important;box-shadow:none!important}
+#friendBattleScreen.fb-game:not(.fb-finished):not(.fb-pregame) .fb-arena{background:radial-gradient(ellipse at 5% 70%,#3b529655,transparent 60%),radial-gradient(ellipse at 95% 25%,#526dbd66,transparent 60%),#161c30;border-color:#4d577655}
+#friendBattleScreen.fb-game .fb-countdown{margin:16px 0;padding:35px 14px;border:1px solid #dce5ec;border-radius:17px;background:radial-gradient(ellipse at center,#e3edf5,transparent 72%),#f7fafc}
+#friendBattleScreen.fb-game .fb-countdown>span{font:900 italic 60px/1.2 Arial,sans-serif;color:#505c80;text-shadow:0 3px #d2e0ec}
+#friendBattleScreen.fb-game .fb-countdown p{font-size:12px;color:#7b839c}
+#friendBattleScreen.fb-game .fb-question{color:#313a53}
+#friendBattleScreen.fb-game button.fb-option>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:8px;background:#eef3f7;color:#7c8aa0!important;font-size:10px}
+#friendBattleScreen.fb-game button.fb-option.is-picked>span{background:#dbe6f0;color:#475787!important}
 #friendBattleScreen.fb-game button.fb-option.is-correct>span{background:#d7eddf;color:#387453!important}
 #friendBattleScreen.fb-game button.fb-option.is-wrong>span{background:#f5dce1;color:#a04e60!important}
-#friendBattleScreen.fb-game .fb-answer-status{padding:10px 8px;background:#f8f4fa;border-radius:10px;margin-top:14px;color:#92779c}
-#friendBattleScreen.fb-pregame>.fb-primary:disabled{opacity:1;background:#eee6f3!important;color:#977ca1!important;border-color:#e2d5e9!important;box-shadow:none!important}
-#friendBattleScreen.fb-closed .fb-wait{padding:26px 16px;margin:18px 0;border:1px solid #e8dfed;border-radius:18px;background:#f8f4fa}
-.fb-closed-icon{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 16px;border-radius:15px;background:#ece2f2;color:#a180af;font-size:24px}
-#friendBattleScreen.fb-closed .fb-wait h3{font-size:20px;color:#5d4168;margin:14px 0 8px}
-#friendBattleScreen.fb-closed .fb-wait p{font-size:12px;color:#957e9d;line-height:1.8}
-#friendBattleScreen.fb-closed>.fb-primary{min-height:48px;border-radius:13px;background:linear-gradient(120deg,#70497e,#422953)!important;color:#fff0d2!important;border:1px solid #92749a!important;font-size:13px}
+#friendBattleScreen.fb-game .fb-answer-status{padding:10px 8px;background:#f4f7fa;border-radius:10px;margin-top:14px;color:#77809c}
+#friendBattleScreen.fb-pregame>.fb-primary:disabled{opacity:1;background:#e6edf3!important;color:#7c8aa1!important;border-color:#d5e0e9!important;box-shadow:none!important}
+#friendBattleScreen.fb-closed .fb-wait{padding:26px 16px;margin:18px 0;border:1px solid #dfe6ed;border-radius:18px;background:#f4f7fa}
+.fb-closed-icon{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 16px;border-radius:15px;background:#e2ebf2;color:#8092af;font-size:24px}
+#friendBattleScreen.fb-closed .fb-wait h3{font-size:20px;color:#414b68;margin:14px 0 8px}
+#friendBattleScreen.fb-closed .fb-wait p{font-size:12px;color:#7e8a9d;line-height:1.8}
+#friendBattleScreen.fb-closed>.fb-primary{min-height:48px;border-radius:13px;background:linear-gradient(120deg,#49567e,#293453)!important;color:#fff0d2!important;border:1px solid #747d9a!important;font-size:13px}
 
 /* Open waiting room: characters stand on individual porcelain podiums. */
 #friendBattleScreen.fb-pregame{background:#fff}
 #friendBattleScreen.fb-pregame .fb-final-arena{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;margin:0 0 10px}
 #friendBattleScreen.fb-pregame .fb-final-stage{background:transparent;isolation:isolate;aspect-ratio:1.95}
 #friendBattleScreen.fb-pregame .fb-stage-player{bottom:18%;isolation:isolate}
-#friendBattleScreen.fb-pregame .fb-stage-player .fb-avatar{position:relative;z-index:2;transform:none;margin:0 0 -5px;filter:drop-shadow(0 5px 3px #5b446324)}
-#friendBattleScreen.fb-pregame .fb-stage-player .fb-player-tag{color:#ad95b0;font-size:8px;letter-spacing:2px;margin-bottom:12px}
-#friendBattleScreen.fb-pregame .fb-stage-player:before{content:'';position:absolute;z-index:0;bottom:-17px;width:96%;height:28px;border-radius:50%;background:linear-gradient(90deg,#e4dce9,#f7f1f9 45%,#e0d3e4);box-shadow:0 11px 14px -8px #78578445,inset 0 -1px 0 #d1c1d7}
-#friendBattleScreen.fb-pregame .fb-stage-player:after{content:'';position:absolute;z-index:1;bottom:-6px;width:96%;height:23px;border-radius:50%;background:radial-gradient(ellipse at center,#d8cadd50,transparent 60%),linear-gradient(150deg,#fffdf9,#f3edf7);border:1px solid #ddcaa850;filter:none;box-shadow:inset 0 1px 0 #fff,0 2px 0 #d9c2a440}
+#friendBattleScreen.fb-pregame .fb-stage-player .fb-avatar{position:relative;z-index:2;transform:none;margin:0 0 -5px;filter:drop-shadow(0 5px 3px #444c6324)}
+#friendBattleScreen.fb-pregame .fb-stage-player .fb-player-tag{color:#959fb0;font-size:8px;letter-spacing:2px;margin-bottom:12px}
+#friendBattleScreen.fb-pregame .fb-stage-player:before{content:'';position:absolute;z-index:0;bottom:-17px;width:96%;height:28px;border-radius:50%;background:linear-gradient(90deg,#dbe3ea,#f1f5f9 45%,#d2dce5);box-shadow:0 11px 14px -8px #57628445,inset 0 -1px 0 #c1c9d7}
+#friendBattleScreen.fb-pregame .fb-stage-player:after{content:'';position:absolute;z-index:1;bottom:-6px;width:96%;height:23px;border-radius:50%;background:radial-gradient(ellipse at center,#c7d4e050,transparent 60%),linear-gradient(150deg,#fffdf9,#edf2f7);border:1px solid #ddcaa850;filter:none;box-shadow:inset 0 1px 0 #fff,0 2px 0 #d9c2a440}
 #friendBattleScreen.fb-pregame .fb-stage-player.is-ready:after{border-color:#d2b373;box-shadow:0 0 15px #e8d3a14d,inset 0 1px 0 #fff,0 2px 0 #d4b575}
 #friendBattleScreen.fb-pregame .fb-final-score{top:45%;left:38%;width:24%;text-shadow:none}
 #friendBattleScreen.fb-pregame .fb-stage-vs{margin:0;font:800 italic 25px/1 Arial,sans-serif;letter-spacing:-1px;color:#b79a62;text-shadow:none;transform:none}
 #friendBattleScreen.fb-pregame .fb-nameplates{background:none;border:0;padding:8px 0 0;grid-template-columns:40% 40%;justify-content:space-between;gap:0}
 #friendBattleScreen.fb-pregame .fb-nameplate+.fb-nameplate{border:0}
-#friendBattleScreen.fb-pregame .fb-nameplate strong{color:#58425f;font-size:14px}
-#friendBattleScreen.fb-pregame .fb-nameplate small{color:#a08ba6;font-size:10px;margin-top:5px}
+#friendBattleScreen.fb-pregame .fb-nameplate strong{color:#42495f;font-size:14px}
+#friendBattleScreen.fb-pregame .fb-nameplate small{color:#8b95a6;font-size:10px;margin-top:5px}
 #friendBattleScreen.fb-pregame .fb-status-dot.is-ready{background:#85b396;box-shadow:none}
 #friendBattleScreen.fb-pregame .fb-wait{background:none;border:0;border-radius:0;margin:28px 0 0;padding:13px 8px 16px}
 .fb-wait-dots{display:flex;justify-content:center;gap:5px}
-.fb-wait-dots i{width:4px;height:4px;border-radius:50%;background:#b6a2bc;animation:fb-lobby-pulse 1.5s ease-in-out infinite}
+.fb-wait-dots i{width:4px;height:4px;border-radius:50%;background:#a2acbc;animation:fb-lobby-pulse 1.5s ease-in-out infinite}
 .fb-wait-dots i:nth-child(2){animation-delay:.2s}
 .fb-wait-dots i:nth-child(3){animation-delay:.4s}
 #friendBattleScreen.fb-pregame .fb-wait h3{font-size:17px;margin:13px 0 8px}
-#friendBattleScreen.fb-pregame>.fb-note{border-top:1px solid #f3edf5;padding-top:15px;margin-top:6px}
+#friendBattleScreen.fb-pregame>.fb-note{border-top:1px solid #edf1f5;padding-top:15px;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.fb-wait-dots i{animation:none}}
 
 /* Light broadcast scoreboard during play. */
-#friendBattleScreen.fb-game .fb-live-scoreboard{background:none!important;border:0;border-bottom:1px solid #f0e8f3;border-radius:0;box-shadow:none;overflow:visible;padding:8px 0 15px;margin:0 0 16px;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)}
+#friendBattleScreen.fb-game .fb-live-scoreboard{background:none!important;border:0;border-bottom:1px solid #e8eef3;border-radius:0;box-shadow:none;overflow:visible;padding:8px 0 15px;margin:0 0 16px;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)}
 #friendBattleScreen .fb-live-scoreboard:before{display:none}
 #friendBattleScreen .fb-live-scoreboard .fb-fighter{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;row-gap:3px;text-align:left;align-items:center}
 #friendBattleScreen .fb-live-scoreboard .fb-avatar{grid-column:1;grid-row:1/3;width:40px;height:44px;filter:none}
 #friendBattleScreen .fb-live-scoreboard .fb-player-tag{display:none}
-#friendBattleScreen .fb-live-scoreboard strong{font-size:12px;color:#614769;line-height:1.4}
-#friendBattleScreen .fb-live-scoreboard small{font-size:8px;color:#a18aa9;margin:0;line-height:1.4}
+#friendBattleScreen .fb-live-scoreboard strong{font-size:12px;color:#475069;line-height:1.4}
+#friendBattleScreen .fb-live-scoreboard small{font-size:8px;color:#8a96a9;margin:0;line-height:1.4}
 #friendBattleScreen .fb-live-scoreboard small.is-done{color:#508168}
 #friendBattleScreen .fb-live-scoreboard .fb-guest{grid-template-columns:minmax(0,1fr) 40px;text-align:right}
 #friendBattleScreen .fb-live-scoreboard .fb-guest .fb-avatar{grid-column:2}
 #friendBattleScreen .fb-live-scoreboard .fb-guest strong,#friendBattleScreen .fb-live-scoreboard .fb-guest small{grid-column:1}
-#friendBattleScreen .fb-live-scoreboard .fb-versus{font:700 8px/1.4 Arial,sans-serif;letter-spacing:2px;color:#af98b5;text-shadow:none}
+#friendBattleScreen .fb-live-scoreboard .fb-versus{font:700 8px/1.4 Arial,sans-serif;letter-spacing:2px;color:#98a3b5;text-shadow:none}
 #friendBattleScreen .fb-live-scoreboard .fb-score{gap:5px;margin:3px 0}
-#friendBattleScreen .fb-live-scoreboard .fb-score b{font-size:25px;color:#63476f}
+#friendBattleScreen .fb-live-scoreboard .fb-score b{font-size:25px;color:#47516f}
 #friendBattleScreen .fb-live-scoreboard .fb-score b.is-leading{color:#ac853f}
-#friendBattleScreen .fb-live-scoreboard .fb-score>span{font-size:15px;color:#c4b5cb}
-#friendBattleScreen .fb-live-scoreboard .fb-score-center>small{font-size:8px;color:#aa94b1;letter-spacing:0}
+#friendBattleScreen .fb-live-scoreboard .fb-score>span{font-size:15px;color:#b5bdcb}
+#friendBattleScreen .fb-live-scoreboard .fb-score-center>small{font-size:8px;color:#949fb1;letter-spacing:0}
 #friendBattleScreen .fb-live-scoreboard .fb-score-gain{font-size:17px;top:0;right:0;color:#b7914a;text-shadow:none}
 #friendBattleScreen.fb-game .fb-countdown{position:relative;overflow:hidden}
 /* Results use the same open porcelain podiums as the waiting room. */
@@ -446,44 +446,44 @@
 #friendBattleScreen.fb-finished .fb-final-arena{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;margin:0 0 10px}
 #friendBattleScreen.fb-finished .fb-final-stage{background:transparent;isolation:isolate;aspect-ratio:1.95}
 #friendBattleScreen.fb-finished .fb-stage-player{bottom:18%;isolation:isolate}
-#friendBattleScreen.fb-finished .fb-stage-player .fb-avatar{position:relative;z-index:2;transform:none;margin:0 0 -5px;filter:drop-shadow(0 5px 3px #5b446324)}
-#friendBattleScreen.fb-finished .fb-stage-player .fb-player-tag{color:#ad95b0;font-size:8px;letter-spacing:2px;margin-bottom:12px}
-#friendBattleScreen.fb-finished .fb-stage-player:before{content:'';position:absolute;z-index:0;bottom:-17px;width:96%;height:28px;border-radius:50%;background:linear-gradient(90deg,#e4dce9,#f7f1f9 45%,#e0d3e4);box-shadow:0 11px 14px -8px #78578445,inset 0 -1px 0 #d1c1d7}
-#friendBattleScreen.fb-finished .fb-stage-player:after{content:'';position:absolute;z-index:1;bottom:-6px;width:96%;height:23px;border-radius:50%;background:radial-gradient(ellipse at center,#d8cadd50,transparent 60%),linear-gradient(150deg,#fffdf9,#f3edf7);border:1px solid #ddcaa850;filter:none;box-shadow:inset 0 1px 0 #fff,0 2px 0 #d9c2a440}
+#friendBattleScreen.fb-finished .fb-stage-player .fb-avatar{position:relative;z-index:2;transform:none;margin:0 0 -5px;filter:drop-shadow(0 5px 3px #444c6324)}
+#friendBattleScreen.fb-finished .fb-stage-player .fb-player-tag{color:#959fb0;font-size:8px;letter-spacing:2px;margin-bottom:12px}
+#friendBattleScreen.fb-finished .fb-stage-player:before{content:'';position:absolute;z-index:0;bottom:-17px;width:96%;height:28px;border-radius:50%;background:linear-gradient(90deg,#dbe3ea,#f1f5f9 45%,#d2dce5);box-shadow:0 11px 14px -8px #57628445,inset 0 -1px 0 #c1c9d7}
+#friendBattleScreen.fb-finished .fb-stage-player:after{content:'';position:absolute;z-index:1;bottom:-6px;width:96%;height:23px;border-radius:50%;background:radial-gradient(ellipse at center,#c7d4e050,transparent 60%),linear-gradient(150deg,#fffdf9,#edf2f7);border:1px solid #ddcaa850;filter:none;box-shadow:inset 0 1px 0 #fff,0 2px 0 #d9c2a440}
 #friendBattleScreen.fb-finished .fb-stage-player.is-winner:after{border-color:#d2b373;box-shadow:0 0 15px #e8d3a14d,inset 0 1px 0 #fff,0 2px 0 #d4b575}
 #friendBattleScreen.fb-finished .fb-final-score{top:45%;left:38%;width:24%;text-shadow:none}
 #friendBattleScreen.fb-finished .fb-stage-vs{margin:0;font:800 italic 25px/1 Arial,sans-serif;letter-spacing:-1px;color:#b79a62;text-shadow:none;transform:none}
 #friendBattleScreen.fb-finished .fb-nameplates{background:none;border:0;padding:8px 0 0;grid-template-columns:40% 40%;justify-content:space-between;gap:0}
 #friendBattleScreen.fb-finished .fb-nameplate+.fb-nameplate{border:0}
-#friendBattleScreen.fb-finished .fb-nameplate strong{color:#58425f;font-size:14px}
-#friendBattleScreen.fb-finished .fb-nameplate small{color:#a08ba6;font-size:10px;margin-top:5px}
+#friendBattleScreen.fb-finished .fb-nameplate strong{color:#42495f;font-size:14px}
+#friendBattleScreen.fb-finished .fb-nameplate small{color:#8b95a6;font-size:10px;margin-top:5px}
 #friendBattleScreen.fb-finished .fb-status-dot.is-ready{background:#85b396;box-shadow:none}
 
 #friendBattleScreen.fb-finished .fb-final-score{top:36%;left:34%;width:32%}
 #friendBattleScreen.fb-finished .fb-final-score>span{font:700 8px/1.4 Arial,sans-serif;letter-spacing:2px;color:#b39b77}
 #friendBattleScreen.fb-finished .fb-final-score .fb-score{gap:6px;margin:5px 0}
-#friendBattleScreen.fb-finished .fb-final-score .fb-score b{font-size:29px;color:#72547f}
-#friendBattleScreen.fb-finished .fb-final-score .fb-score>span{font-size:17px;color:#bdaec5}
-#friendBattleScreen.fb-finished .fb-final-score>small{font-size:9px;color:#aa96b1}
+#friendBattleScreen.fb-finished .fb-final-score .fb-score b{font-size:29px;color:#545f7f}
+#friendBattleScreen.fb-finished .fb-final-score .fb-score>span{font-size:17px;color:#aeb7c5}
+#friendBattleScreen.fb-finished .fb-final-score>small{font-size:9px;color:#96a0b1}
 #friendBattleScreen.fb-finished .fb-nameplate small{font-size:12px;color:#9e8458}
 #friendBattleScreen.fb-finished .fb-final-arena{margin-bottom:22px}
 #friendBattleScreen.fb-finished .fb-stage-player.is-winner .fb-player-tag{color:#b48e4b}
 @media(max-width:360px){#friendBattleScreen.fb-finished .fb-final-score .fb-score b{font-size:25px}}
 
 /* Open lobby stages, shared by incoming, waiting and active matches. */
-#friendBattleScreen .fb-match-card{padding:8px 0 20px;border:0;border-radius:0;background:#fff;color:#59455f;box-shadow:none;margin:10px 0 22px}
-#friendBattleScreen .fb-match-top{color:#aa9aaf;font-size:8px}
+#friendBattleScreen .fb-match-card{padding:8px 0 20px;border:0;border-radius:0;background:#fff;color:#454b5f;box-shadow:none;margin:10px 0 22px}
+#friendBattleScreen .fb-match-top{color:#9aa2af;font-size:8px}
 #friendBattleScreen .fb-live-state{color:#967640}
 #friendBattleScreen .fb-match-players{margin:23px 0 20px;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}
-#friendBattleScreen .fb-lobby-player small{color:#ac98b2;font-size:8px;letter-spacing:1.8px}
-#friendBattleScreen .fb-lobby-player strong{color:#4d3b56;font-size:14px;margin-top:20px;overflow-wrap:anywhere}
+#friendBattleScreen .fb-lobby-player small{color:#98a2b2;font-size:8px;letter-spacing:1.8px}
+#friendBattleScreen .fb-lobby-player strong{color:#3b4256;font-size:14px;margin-top:20px;overflow-wrap:anywhere}
 #friendBattleScreen .fb-lobby-podium{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:flex-end;width:min(116px,100%);height:100px;margin:8px auto 0}
-#friendBattleScreen .fb-lobby-podium .fb-avatar{position:relative;z-index:2;width:88px;height:92px;margin:0 0 -2px;object-fit:contain;filter:drop-shadow(0 4px 3px #68527326)}
-#friendBattleScreen .fb-lobby-podium:before{content:'';position:absolute;z-index:0;bottom:-12px;left:2%;width:96%;height:23px;border-radius:50%;background:linear-gradient(90deg,#e5deea,#f8f4f9 45%,#e1d6e7);box-shadow:0 10px 13px -8px #76578245,inset 0 -1px 0 #d6c9dd}
-#friendBattleScreen .fb-lobby-podium:after{content:'';position:absolute;z-index:1;bottom:-3px;left:2%;width:96%;height:20px;border-radius:50%;background:radial-gradient(ellipse,#dacdde55,transparent 62%),linear-gradient(150deg,#fffefa,#f3edf7);border:1px solid #dccaa95c;box-shadow:inset 0 1px 0 white,0 2px 0 #dbc7a94d}
+#friendBattleScreen .fb-lobby-podium .fb-avatar{position:relative;z-index:2;width:88px;height:92px;margin:0 0 -2px;object-fit:contain;filter:drop-shadow(0 4px 3px #525a7326)}
+#friendBattleScreen .fb-lobby-podium:before{content:'';position:absolute;z-index:0;bottom:-12px;left:2%;width:96%;height:23px;border-radius:50%;background:linear-gradient(90deg,#dce5ec,#f4f7f9 45%,#d5dfe8);box-shadow:0 10px 13px -8px #57628245,inset 0 -1px 0 #c7d4df}
+#friendBattleScreen .fb-lobby-podium:after{content:'';position:absolute;z-index:1;bottom:-3px;left:2%;width:96%;height:20px;border-radius:50%;background:radial-gradient(ellipse,#cad6e155,transparent 62%),linear-gradient(150deg,#fffefa,#edf2f7);border:1px solid #dccaa95c;box-shadow:inset 0 1px 0 white,0 2px 0 #dbc7a94d}
 #friendBattleScreen .fb-lobby-vs{font:800 italic 25px/1 Arial,sans-serif;color:#b49965;text-shadow:none;transform:none}
 #friendBattleScreen .fb-match-chips{gap:5px;margin-bottom:18px}
-#friendBattleScreen .fb-match-chips>span{color:#95859c;background:#f7f4f8;border:0;border-radius:6px;padding:4px 7px;font-size:10px}
+#friendBattleScreen .fb-match-chips>span{color:#858e9c;background:#f3f6f9;border:0;border-radius:6px;padding:4px 7px;font-size:10px}
 #friendBattleScreen .fb-match-enter{min-height:46px;border:1px solid #e6d2aa;background:linear-gradient(115deg,#fbefd4,#edd29d);color:#634c37;border-radius:13px;box-shadow:inset 0 1px 0 #ffffff80,0 4px 12px #b79b6820;font-size:13px}
 #friendBattleScreen .fb-match-enter:active{transform:translateY(1px)}
 @media(max-width:360px){#friendBattleScreen .fb-lobby-podium{width:94px;height:90px}#friendBattleScreen .fb-lobby-podium .fb-avatar{width:78px;height:82px}}
@@ -502,7 +502,7 @@
 #friendBattleScreen.fb-intro-running .fb-live-scoreboard .fb-avatar{visibility:hidden}
 #friendBattleScreen.fb-intro-running .fb-countdown>span,#friendBattleScreen.fb-intro-running .fb-countdown>p{visibility:hidden}
 .fb-match-intro{position:absolute;z-index:450;pointer-events:none;background:transparent;overflow:visible}
-.fb-flight-avatar{position:absolute;object-fit:contain;transform-origin:center;filter:drop-shadow(0 5px 5px #75558025);will-change:transform}
+.fb-flight-avatar{position:absolute;object-fit:contain;transform-origin:center;filter:drop-shadow(0 5px 5px #55608025);will-change:transform}
 .fb-match-intro>b{position:absolute;font:900 italic 32px/1 Arial,sans-serif;color:#b28d4a;transform:translate(-50%,-50%);animation:fb-flight-vs var(--intro-duration,1.15s) both;z-index:2}
 .fb-match-intro>i{position:absolute;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#efd39180,transparent 70%);transform:translate(-50%,-50%);animation:fb-flight-glow var(--intro-duration,1.15s) both}
 @keyframes fb-flight-vs{0%,15%{opacity:0;scale:.7}34%,55%{opacity:1;scale:1}75%,100%{opacity:0;scale:.85}}
@@ -511,50 +511,50 @@
 @media(prefers-reduced-motion:reduce){.fb-match-intro{display:none}}
 /* Quiet conversation in the lobby; reactions stay inside the score strip. */
 #friendBattleScreen .fb-game-tools{display:flex;align-items:center;gap:6px}
-#friendBattleScreen .fb-game-tools>.fb-btn{min-height:34px;padding:7px 10px;font-size:11px;border-radius:10px;background:#f5f0f7;color:#8b7392}
+#friendBattleScreen .fb-game-tools>.fb-btn{min-height:34px;padding:7px 10px;font-size:11px;border-radius:10px;background:#f0f4f7;color:#737b92}
 .bc-tools{position:relative}
-#friendBattleScreen .bc-toggle{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:7px!important;margin:0!important;border:1px solid #ece3f0;border-radius:11px;background:#f7f3fa;color:#876793;box-shadow:none}
+#friendBattleScreen .bc-toggle{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:7px!important;margin:0!important;border:1px solid #e3eaf0;border-radius:11px;background:#f3f7fa;color:#677293;box-shadow:none}
 .bc-toggle svg,.bc-heading svg{width:17px;height:17px;flex-shrink:0}
-#friendBattleScreen .bc-picker{position:absolute;z-index:15;right:-50px;top:42px;width:238px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border:1px solid #eee7f1;border-radius:16px;background:#fff;box-shadow:0 8px 30px #4b295922}
+#friendBattleScreen .bc-picker{position:absolute;z-index:15;right:-50px;top:42px;width:238px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border:1px solid #e7ecf1;border-radius:16px;background:#fff;box-shadow:0 8px 30px #29355922}
 #friendBattleScreen .bc-picker[hidden]{display:none!important}
 #friendBattleScreen .bc-picker button{min-width:0;min-height:40px;margin:0!important;padding:4px!important;background:#fff;border:0;border-radius:10px;font-size:25px;box-shadow:none}
-#friendBattleScreen .bc-picker button:active{background:#f5eff8}
+#friendBattleScreen .bc-picker button:active{background:#eff4f8}
 #friendBattleScreen .bc-picker button:disabled{opacity:.45}
-#friendBattleScreen .bc-picker .bc-mute{grid-column:1/-1;font-size:10px;min-height:28px;color:#96859e;border-top:1px solid #f2edf5;border-radius:0}
-#friendBattleScreen .bc-panel{margin:20px 0 8px;padding:14px;border:1px solid #eee7f0;border-radius:17px;background:linear-gradient(145deg,#fdfbfe,#f8f5fa)}
+#friendBattleScreen .bc-picker .bc-mute{grid-column:1/-1;font-size:10px;min-height:28px;color:#858f9e;border-top:1px solid #edf1f5;border-radius:0}
+#friendBattleScreen .bc-panel{margin:20px 0 8px;padding:14px;border:1px solid #e6ecf1;border-radius:17px;background:linear-gradient(145deg,#fbfdfe,#f5f8fa)}
 .bc-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
-.bc-heading strong{display:flex;align-items:center;gap:6px;font-size:12px;color:#695173}
-#friendBattleScreen .bc-heading .bc-mute{min-height:32px;margin:0!important;padding:4px 6px!important;background:transparent;border:0;box-shadow:none;font-size:10px;color:#927b9c}
+.bc-heading strong{display:flex;align-items:center;gap:6px;font-size:12px;color:#515973}
+#friendBattleScreen .bc-heading .bc-mute{min-height:32px;margin:0!important;padding:4px 6px!important;background:transparent;border:0;box-shadow:none;font-size:10px;color:#7b839c}
 .bc-log{height:100px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px}
-.bc-empty{margin:30px 0;text-align:center;font-size:11px;color:#ab98b0}
+.bc-empty{margin:30px 0;text-align:center;font-size:11px;color:#98a1b0}
 .bc-message{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 0 9px}
-.bc-message small{font-size:9px;color:#a08da8}
-.bc-message>span{max-width:90%;padding:7px 10px;border-radius:3px 12px 12px;background:#fff;color:#67536e;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.bc-message.is-mine{align-items:flex-end}.bc-message.is-mine>span{border-radius:12px 3px 12px 12px;background:#eee5f3;color:#694775}
-.bc-compose{display:flex;align-items:center;gap:8px;margin-top:10px;padding:3px 4px 3px 11px;background:#fff;border:1px solid #e8dfed;border-radius:12px}
-#friendBattleScreen .bc-compose input{width:100%;min-width:0;min-height:38px;margin:0;padding:4px 0;border:0;background:transparent;box-shadow:none;font-size:16px;color:#594260;outline:none}
-#friendBattleScreen .bc-compose:focus-within{border-color:#bda3cc;box-shadow:0 0 0 2px #bda3cc16}
-#friendBattleScreen .bc-compose input::placeholder{font-size:12px;color:#b0a1b7}
-#friendBattleScreen .bc-compose button{flex:0 0 34px;display:grid;place-items:center;min-height:34px;margin:0!important;padding:7px!important;border:0;border-radius:9px;background:#785886;color:#fff;box-shadow:none}
-.bc-compose svg{width:19px;height:19px}.bc-hint{font-size:9px;color:#aa97b0;margin:7px 0 0}
+.bc-message small{font-size:9px;color:#8d97a8}
+.bc-message>span{max-width:90%;padding:7px 10px;border-radius:3px 12px 12px;background:#fff;color:#535a6e;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.bc-message.is-mine{align-items:flex-end}.bc-message.is-mine>span{border-radius:12px 3px 12px 12px;background:#e5ecf3;color:#475275}
+.bc-compose{display:flex;align-items:center;gap:8px;margin-top:10px;padding:3px 4px 3px 11px;background:#fff;border:1px solid #dfe6ed;border-radius:12px}
+#friendBattleScreen .bc-compose input{width:100%;min-width:0;min-height:38px;margin:0;padding:4px 0;border:0;background:transparent;box-shadow:none;font-size:16px;color:#424a60;outline:none}
+#friendBattleScreen .bc-compose:focus-within{border-color:#a3b3cc;box-shadow:0 0 0 2px #a3b3cc16}
+#friendBattleScreen .bc-compose input::placeholder{font-size:12px;color:#a1a9b7}
+#friendBattleScreen .bc-compose button{flex:0 0 34px;display:grid;place-items:center;min-height:34px;margin:0!important;padding:7px!important;border:0;border-radius:9px;background:#586386;color:#fff;box-shadow:none}
+.bc-compose svg{width:19px;height:19px}.bc-hint{font-size:9px;color:#97a1b0;margin:7px 0 0}
 #friendBattleScreen.fb-pregame:has(.bc-panel) .fb-wait{margin-top:8px;padding-top:10px}
 #friendBattleScreen .fb-live-scoreboard .fb-fighter{position:relative}
-#friendBattleScreen .bc-reaction{position:absolute;z-index:3;left:33px;top:-13px;display:grid;place-items:center;width:34px;height:34px;border-radius:12px 12px 12px 3px;background:#fff;box-shadow:0 2px 10px #6c4a7c1f;border:1px solid #f0e8f3;font-size:23px;line-height:1;pointer-events:none}
+#friendBattleScreen .bc-reaction{position:absolute;z-index:3;left:33px;top:-13px;display:grid;place-items:center;width:34px;height:34px;border-radius:12px 12px 12px 3px;background:#fff;box-shadow:0 2px 10px #4a567c1f;border:1px solid #e8eef3;font-size:23px;line-height:1;pointer-events:none}
 #friendBattleScreen .fb-guest .bc-reaction{left:auto;right:33px;border-radius:12px 12px 3px 12px}
 #friendBattleScreen.fb-intro-running .bc-reaction{display:none}
-#friendBattleScreen [data-chat]:focus-visible{outline:2px solid #b18dc3;outline-offset:2px}
+#friendBattleScreen [data-chat]:focus-visible{outline:2px solid #8da2c3;outline-offset:2px}
 @media(max-width:360px){#friendBattleScreen .fb-game-title{font-size:19px!important}#friendBattleScreen .fb-game-tools{gap:4px}#friendBattleScreen .bc-reaction{left:22px}#friendBattleScreen .fb-guest .bc-reaction{left:auto;right:22px}}
 
 #friendBattleScreen .bc-heading strong{white-space:nowrap;flex-shrink:0}
 #friendBattleScreen .bc-heading .bc-mute{width:auto!important;flex:0 0 auto;white-space:nowrap}
-#friendBattleScreen .bc-picker button[data-emoji],#friendBattleScreen .bc-reaction{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;color:#594260;-webkit-text-fill-color:currentColor}
+#friendBattleScreen .bc-picker button[data-emoji],#friendBattleScreen .bc-reaction{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;color:#424a60;-webkit-text-fill-color:currentColor}
 
 /* Keep the match decision ahead of the compact conversation. */
 #friendBattleScreen.fb-pregame .fb-wait{margin:8px 0 10px;padding:6px 0 0}
 #friendBattleScreen.fb-pregame .fb-wait-dots{display:none}
 #friendBattleScreen.fb-pregame .fb-wait h3{font-size:16px;margin:0 0 4px}
 #friendBattleScreen.fb-pregame .fb-wait p{font-size:11px;line-height:1.5}
-#friendBattleScreen.fb-pregame .bc-panel{margin:16px 0 0;padding:10px 12px;border-radius:14px;background:#fcfafd}
+#friendBattleScreen.fb-pregame .bc-panel{margin:16px 0 0;padding:10px 12px;border-radius:14px;background:#fafcfd}
 #friendBattleScreen .bc-heading{margin-bottom:4px}
 #friendBattleScreen .bc-log{height:auto;max-height:88px;padding:0 2px}
 #friendBattleScreen .bc-log.is-empty{max-height:none}

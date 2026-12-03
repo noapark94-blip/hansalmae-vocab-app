@@ -13,6 +13,7 @@ const accept=()=>d.querySelector('.hsm-app-dialog form').dispatchEvent(new w.Eve
 d.querySelector('#origin').focus();
 let first=w.HSMDialog.confirm('이 단어를 삭제할까요?');
 assert.equal(d.activeElement.textContent,'취소');
+assert.ok(d.querySelector('[data-accept]').classList.contains('is-danger'),'actual deletion remains a danger action');
 assert.equal(await w.HSMDialog.confirm('이 단어를 삭제할까요?'),false,'duplicate click must not execute a second delete');
 d.querySelector('dialog').dispatchEvent(new w.Event('click',{bubbles:true}));
 assert.ok(d.querySelector('dialog').open,'backdrop must not confirm');
@@ -28,7 +29,11 @@ function load(from,to){const start=html.indexOf(from);assert.ok(start>=0);const 
 let moved=0,stopped=0,resumed=0;
 w.isNormalTestInProgress_=()=>true;w.stopNormalTestForMenuMove_=()=>stopped++;
 load('    async function moveFromTestWithConfirm_', '    function showTestHome');
-let pending=w.moveFromTestWithConfirm_(()=>moved++);assert.equal(moved,0);cancel();await pending;assert.equal(stopped,0);
+let pending=w.moveFromTestWithConfirm_(()=>moved++);assert.equal(moved,0);
+assert.equal(d.querySelector('[data-accept]').textContent,'나가기');
+assert.ok(!d.querySelector('[data-accept]').classList.contains('is-danger'),'exam exit uses primary theme');
+assert.match(d.querySelector('.hsm-dialog-message').textContent,/기록이 삭제/,'exit still explains lost progress');
+cancel();await pending;assert.equal(stopped,0);
 pending=w.moveFromTestWithConfirm_(()=>moved++);accept();await pending;assert.equal(moved,1);assert.equal(stopped,1);
 w.clearTestProgress=()=>assert.fail('later must preserve the saved exam');w.resumeSavedTest=()=>resumed++;
 w.currentStudent={studentId:'fixture'};w.getTestProgressStorageKey=()=> 'progress:fixture';w.isNormalTestInProgress_=()=>false;

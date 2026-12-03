@@ -8,7 +8,7 @@
 #signupScreen input,#signupScreen select{display:block;width:100%;min-width:0;height:52px;min-height:52px;margin:0;padding:0 15px;border:1px solid #dee5ec;border-radius:13px;background:#fafbfc;box-shadow:none;font-size:16px;color:#232733;transition:border-color .16s,box-shadow .16s}
 #signupScreen input::placeholder{color:#a4a9b2;font-size:14px}
 #signupScreen input:focus,#signupScreen select:focus{outline:none;border-color:#7a93ba;box-shadow:0 0 0 3px #25346b0c;background-color:#fff}
-#signupScreen select{appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23998391' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+#signupScreen select{appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23617188' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
 #signupScreen .signup-id-row{display:flex;flex-direction:row;align-items:center;gap:8px}
 #signupScreen .signup-id-row input{flex:1;width:0}
 #signupScreen #idCheckButton{flex:0 0 80px;width:80px;min-width:80px;min-height:52px;margin:0;padding:0 8px;border:1px solid #d5e0ea;border-radius:13px;background:#f1f6fa;color:#25346b;box-shadow:none;font-size:12px;font-weight:650;white-space:nowrap;transform:none}
