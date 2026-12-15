@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261215-237';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261215-238';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -75,8 +75,7 @@ const REQUIRED_ASSETS = [
   versioned('./learning-shortcut-stable-layout.js'),
   versioned('./school-vocab-shortcut-status.js'),
   versioned('./word-cover.js'),
-  versioned('./school-content-student.js'),
-  './icon-chick-512.png'
+  versioned('./school-content-student.js')
 ];
 
 const OPTIONAL_ASSETS = [
