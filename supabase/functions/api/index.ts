@@ -165,6 +165,7 @@ async function profileFromToken(token: unknown) {
     throw new StudentSessionError("NO_SESSION", "로그인 정보가 없습니다.");
   }
   const { data, error } = await admin.auth.getUser(value);
+  if (error && (!error.status || error.status >= 500 || error.status === 429)) throw error;
   if (error || !data.user) {
     throw new StudentSessionError(
       "SESSION_EXPIRED",
@@ -200,10 +201,11 @@ async function profileFromToken(token: unknown) {
       }).eq("user_id", data.user.id).eq("token_hash", tokenHash);
     }
   }
-  const { data: profile } = await admin.from("profiles").select("*").eq(
+  const { data: profile, error: profileError } = await admin.from("profiles").select("*").eq(
     "id",
     data.user.id,
   ).single();
+  if (profileError) throw profileError;
   if (!profile?.enabled) {
     throw new StudentSessionError("ACCOUNT_DISABLED", "현재 사용할 수 없는 계정입니다.");
   }
@@ -469,6 +471,7 @@ async function refreshStudentSession(args: unknown[]) {
   const { data, error } = await client.auth.refreshSession({
     refresh_token: refreshToken,
   });
+  if (error && (!error.status || error.status >= 500 || error.status === 429)) throw error;
   if (error || !data.session || !data.user) {
     throw new StudentSessionError(
       "SESSION_EXPIRED",
@@ -1048,7 +1051,7 @@ async function dispatch(
       } catch (e) {
         return {
           success: false,
-          code: e instanceof StudentSessionError ? e.code : "INVALID_SESSION",
+          code: e instanceof StudentSessionError ? e.code : "SESSION_CHECK_FAILED",
           message: e instanceof Error ? e.message : String(e),
         };
       }

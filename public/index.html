@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <script src="./app-dialogs.js?v=20261215-238"></script>
+  <script src="./app-dialogs.js?v=20261215-239"></script>
   <base target="_top">
 
   <meta charset="UTF-8">
@@ -35,14 +35,14 @@
 
 
   <!-- PWA 설정 -->
-  <link rel="manifest" href="./manifest.json?v=20261215-238">
+  <link rel="manifest" href="./manifest.json?v=20261215-239">
   <meta name="theme-color" content="#25346b">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="시엔보카">
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261215-238">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261215-239">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-chick-180.png">
 
   <style>
@@ -2670,9 +2670,9 @@
     - 요청 시간 제한
     - 기존 google.script.run 문법 유지
   -->
-  <script src="./school-runtime.js?v=20261215-238"></script>
-  <script src="./config.js?v=20261215-238"></script>
-  <script src="./app-update.js?v=20261215-238"></script>
+  <script src="./school-runtime.js?v=20261215-239"></script>
+  <script src="./config.js?v=20261215-239"></script>
+  <script src="./app-update.js?v=20261215-239"></script>
   <script>
     const APPS_SCRIPT_API_URL =
       window.HANSALMAE_CONFIG && window.HANSALMAE_CONFIG.apiUrl;
@@ -2907,6 +2907,9 @@
             );
           }
 
+          if (currentLoginToken !== token || localStorage.getItem('hansalmaeStudentToken') !== token) {
+            throw makeError('로그인 계정이 변경되었습니다.', 'ACCOUNT_CHANGED');
+          }
           currentLoginToken = result.token;
           currentRefreshToken = result.refreshToken || currentRefreshToken;
           currentTokenExpiresAt = Number(result.expiresAt || 0);
@@ -4422,9 +4425,9 @@
   .hsm-install-actions button { margin:0; }
   @media(max-width:560px){.hsm-install-actions{flex-direction:column}}
 </style>
-<link rel="stylesheet" href="./design-v1.css?v=20261215-238">
-<link rel="stylesheet" href="./design-v2-mobile-nav.css?v=20261215-238">
-<link rel="stylesheet" href="./design-v3-test-rewards.css?v=20261215-238">
+<link rel="stylesheet" href="./design-v1.css?v=20261215-239">
+<link rel="stylesheet" href="./design-v2-mobile-nav.css?v=20261215-239">
+<link rel="stylesheet" href="./design-v3-test-rewards.css?v=20261215-239">
 <link rel="stylesheet" href="./ui-icons.css?v=1">
 <style id="hsm-launcher-home-style">
   body.hsm-launcher-open { overflow: hidden; }
@@ -4690,19 +4693,19 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 #personalTestSelectionHint{margin:8px 0 14px;padding:10px 12px;border:1px solid #dce6ef;border-radius:12px;background:#f5f9fc;color:#617188;font-size:13px;line-height:1.55}
 #personalTestSelectionHint.is-ready{color:#25346b;background:#f8fbfe}
 </style>
-<link rel="stylesheet" href="./test-setup.css?v=20261215-238">
-<link rel="stylesheet" href="./vocab-polish.css?v=20261215-238">
-<link rel="stylesheet" href="./student-ui.css?v=20261215-238">
-<script defer src="./test-setup.js?v=20261215-238"></script>
-<link rel="stylesheet" href="./wrong-review.css?v=20261215-238">
-<script defer src="./wrong-review.js?v=20261215-238"></script>
-<script defer src="./vocab-selection.js?v=20261215-238"></script>
-<script defer src="./personal-dialogs.js?v=20261215-238"></script>
-<link rel="stylesheet" href="./flashcards.css?v=20261215-238">
-<script defer src="./flashcards.js?v=20261215-238"></script>
-<link rel="stylesheet" href="./word-audio.css?v=20261215-238">
-<script defer src="./word-audio.js?v=20261215-238"></script>
-  <link rel="stylesheet" href="./app-dialogs.css?v=20261215-238">
+<link rel="stylesheet" href="./test-setup.css?v=20261215-239">
+<link rel="stylesheet" href="./vocab-polish.css?v=20261215-239">
+<link rel="stylesheet" href="./student-ui.css?v=20261215-239">
+<script defer src="./test-setup.js?v=20261215-239"></script>
+<link rel="stylesheet" href="./wrong-review.css?v=20261215-239">
+<script defer src="./wrong-review.js?v=20261215-239"></script>
+<script defer src="./vocab-selection.js?v=20261215-239"></script>
+<script defer src="./personal-dialogs.js?v=20261215-239"></script>
+<link rel="stylesheet" href="./flashcards.css?v=20261215-239">
+<script defer src="./flashcards.js?v=20261215-239"></script>
+<link rel="stylesheet" href="./word-audio.css?v=20261215-239">
+<script defer src="./word-audio.js?v=20261215-239"></script>
+  <link rel="stylesheet" href="./app-dialogs.css?v=20261215-239">
 <style id="hsm-ranking-refresh-polish">
 #rankingScreen #rankingLoading:empty{display:none;min-height:0;margin:0}
 #rankingScreen #rankingLoading{font-size:12px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
@@ -4713,20 +4716,20 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 #rankingScreen[aria-busy=true] .ranking-tabs:after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#758fb9,transparent);background-size:200% 100%;animation:hsmRankingLoading 1.2s linear infinite}
 @keyframes hsmRankingLoading{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){#rankingScreen .ranking-pull-refresh,#rankingScreen .ranking-pull-refresh-icon{transition:none}#rankingScreen .is-refreshing .ranking-pull-refresh-icon,#rankingScreen[aria-busy=true] .ranking-tabs:after{animation:none}}
-</style><link rel="stylesheet" href="./friend-battle.css?v=20261215-238">
-<script defer src="./battle-chat.js?v=20261215-238"></script>
-<script defer src="./friend-battle.js?v=20261215-238"></script>
-<link rel="stylesheet" href="./battle-rooms.css?v=20261215-238">
-<script defer src="./battle-audio.js?v=20261215-238"></script>
-<script defer src="./battle-rooms.js?v=20261215-238"></script>
-<link rel="stylesheet" href="./home-refresh.css?v=20261215-238">
-<link rel="stylesheet" href="./exam-visuals.css?v=20261215-238">
-<link rel="stylesheet" href="./login-polish.css?v=20261215-238">
-<link rel="stylesheet" href="./signup-polish.css?v=20261215-238">
-<link rel="stylesheet" href="./tablet-layout.css?v=20261215-238">
-<link rel="stylesheet" href="./desktop-layout.css?v=20261215-238">
-<link rel="stylesheet" href="./wide-bottom-nav.css?v=20261215-238">
-<link rel="stylesheet" href="./teacher-workspace.css?v=20261215-238">
+</style><link rel="stylesheet" href="./friend-battle.css?v=20261215-239">
+<script defer src="./battle-chat.js?v=20261215-239"></script>
+<script defer src="./friend-battle.js?v=20261215-239"></script>
+<link rel="stylesheet" href="./battle-rooms.css?v=20261215-239">
+<script defer src="./battle-audio.js?v=20261215-239"></script>
+<script defer src="./battle-rooms.js?v=20261215-239"></script>
+<link rel="stylesheet" href="./home-refresh.css?v=20261215-239">
+<link rel="stylesheet" href="./exam-visuals.css?v=20261215-239">
+<link rel="stylesheet" href="./login-polish.css?v=20261215-239">
+<link rel="stylesheet" href="./signup-polish.css?v=20261215-239">
+<link rel="stylesheet" href="./tablet-layout.css?v=20261215-239">
+<link rel="stylesheet" href="./desktop-layout.css?v=20261215-239">
+<link rel="stylesheet" href="./wide-bottom-nav.css?v=20261215-239">
+<link rel="stylesheet" href="./teacher-workspace.css?v=20261215-239">
 </head>
 
 <body>
@@ -6948,9 +6951,11 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
     function savePersistentStudentLogin_(token, student, refreshToken, expiresAt) {
       localStorage.setItem(HSM_STUDENT_TOKEN_KEY_, String(token || ''));
       localStorage.setItem(HSM_STUDENT_INFO_KEY_, JSON.stringify(student || {}));
-      window.dispatchEvent(new Event('hsm:student-session'));
       if (refreshToken) localStorage.setItem(HSM_STUDENT_REFRESH_KEY_, String(refreshToken));
+      else localStorage.removeItem(HSM_STUDENT_REFRESH_KEY_);
       if (expiresAt) localStorage.setItem(HSM_STUDENT_EXPIRES_KEY_, String(expiresAt));
+      else localStorage.removeItem(HSM_STUDENT_EXPIRES_KEY_);
+      window.dispatchEvent(new Event('hsm:student-session'));
     }
 
 
@@ -7673,95 +7678,88 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
     }
 
 
-    function verifyRestoredStudentSession_(token, savedStudent, openWhenNeeded) {
-      google.script.run
-        .withSuccessHandler(function (result) {
-          document.getElementById('loginMessage').textContent = '';
-          if (result && result.success) {
-            applyRestoredStudentSession_(
-              token,
-              currentRefreshToken,
-              currentTokenExpiresAt,
-              result.student,
-              openWhenNeeded
-            );
-
-            if (!openWhenNeeded && result.student) {
-              document.getElementById('studentName').value = result.student.studentName || '';
-              document.getElementById('loggedInStudent').textContent =
-                (result.student.studentName || '') +
-                (result.student.grade ? ' · ' + result.student.grade : '');
-            }
-            return;
-          }
-          if (shouldClearLoginForSessionResult_(result) &&
-              typeof window.handleTerminatedStudentSession_ === 'function') {
-            window.handleTerminatedStudentSession_(result);
-          }
-        })
-        .withFailureHandler(function (error) {
-          console.warn('백그라운드 로그인 상태 확인 실패', error);
-          /* 통신 장애만으로 저장된 로그인 정보를 삭제하지 않습니다. */
-        })
-        .checkStudentSession(token);
-    }
-
-
-    window.onload = function () {
+    function restoreStudentLogin_() {
       const savedToken = localStorage.getItem(HSM_STUDENT_TOKEN_KEY_);
-      currentRefreshToken = localStorage.getItem(HSM_STUDENT_REFRESH_KEY_) || '';
-      currentTokenExpiresAt = Number(localStorage.getItem(HSM_STUDENT_EXPIRES_KEY_) || 0);
-      const savedStudent = readPersistentStudent_();
-
-      if (!savedToken) {
-        return;
-      }
+      if (!savedToken) return;
 
       currentLoginToken = savedToken;
+      currentRefreshToken = localStorage.getItem(HSM_STUDENT_REFRESH_KEY_) || '';
+      currentTokenExpiresAt = Number(localStorage.getItem(HSM_STUDENT_EXPIRES_KEY_) || 0);
+      currentStudent = readPersistentStudent_();
+      const student = currentStudent;
+      const message = document.getElementById('loginMessage');
+      let opened = false;
+      let retries = 0;
 
-      const shouldRefreshFirst = Boolean(
-        currentRefreshToken &&
-        (!currentTokenExpiresAt ||
-          currentTokenExpiresAt * 1000 - Date.now() < 10 * 60 * 1000)
-      );
-
-      /*
-       * 같은 기기에서는 저장된 학생 정보로 즉시 앱을 엽니다.
-       * 서버 세션 확인 때문에 로그인 화면에서 기다리지 않습니다.
-       */
-      if (savedStudent && !shouldRefreshFirst) {
-        currentStudent = savedStudent;
-        if (savedStudent.mustChangePassword) {
-          showForcedPasswordChange_();
-        } else {
-          openMainApp(savedStudent);
-        }
-      } else {
-        document.getElementById('loginMessage').textContent =
-          shouldRefreshFirst
-            ? '로그인을 안전하게 이어가는 중입니다.'
-            : '로그인 상태를 확인하는 중입니다.';
+      function stillCurrent(token) {
+        return currentLoginToken === token && localStorage.getItem(HSM_STUDENT_TOKEN_KEY_) === token;
       }
 
-      /*
-       * 앱을 다시 열었을 때 만료 검사를 먼저 하지 않습니다.
-       * 토큰이 만료되었거나 곧 만료되면 저장된 refresh token으로 조용히
-       * 갱신한 뒤 새 access token을 검증합니다.
-       */
-      window.setTimeout(function () {
-        if (!shouldRefreshFirst) {
-          verifyRestoredStudentSession_(savedToken, savedStudent, !savedStudent);
+      function openSavedStudent() {
+        if (opened || !currentStudent) return;
+        opened = true;
+        if (currentStudent.mustChangePassword) showForcedPasswordChange_();
+        else openMainApp(currentStudent);
+      }
+
+      function retry(token, error) {
+        if (!stillCurrent(token)) return;
+        if (shouldClearLoginForSessionResult_({success:false, code:error?.code})) {
+          window.handleTerminatedStudentSession_(error);
           return;
         }
+        if (!opened) message.textContent = '연결을 확인하고 자동 로그인을 다시 시도합니다.';
+        if (retries++ < 3) {
+          window.setTimeout(() => restore(token), 1000 * 2 ** retries);
+        } else if (!opened) {
+          message.textContent = '연결이 복구되면 자동 로그인을 다시 시도합니다. ';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = '다시 시도';
+          button.onclick = () => restore(token);
+          message.append(button);
+          window.addEventListener('online', () => restore(token), {once:true});
+        }
+      }
 
-        window.hsmRefreshStudentSession_().then(function(result){
-          applyRestoredStudentSession_(result.token,result.refreshToken,result.expiresAt,savedStudent,true);
-          verifyRestoredStudentSession_(result.token,savedStudent,false);
-        }).catch(function(error){
-          if(typeof window.handleTerminatedStudentSession_==='function')window.handleTerminatedStudentSession_(error);
-        });
-      }, shouldRefreshFirst ? 0 : (savedStudent ? 2500 : 0));
-    };
+      async function restore(token) {
+        if (!stillCurrent(token)) return;
+        if (!opened) message.textContent = '자동 로그인 중입니다.';
+        try {
+          if (currentRefreshToken && currentTokenExpiresAt * 1000 < Date.now() + 600000) {
+            token = await window.hsmEnsureStudentSession_();
+            if (!stillCurrent(token)) return;
+          }
+          google.script.run
+            .withSuccessHandler(function (result) {
+              if (!stillCurrent(token)) return;
+              if (!result?.success || !result.student) {
+                retry(token, result);
+                return;
+              }
+              message.textContent = '';
+              applyRestoredStudentSession_(token, currentRefreshToken, currentTokenExpiresAt, result.student, false);
+              if (!opened || result.student.mustChangePassword !== student?.mustChangePassword) {
+                opened = false;
+                openSavedStudent();
+              } else {
+                document.getElementById('studentName').value = result.student.studentName || '';
+                document.getElementById('loggedInStudent').textContent =
+                  [result.student.studentName, result.student.grade].filter(Boolean).join(' · ');
+              }
+            })
+            .withFailureHandler(error => retry(token, error))
+            .checkStudentSession(token);
+        } catch (error) {
+          retry(token, error);
+        }
+      }
+
+      if (currentTokenExpiresAt * 1000 > Date.now() + 600000) openSavedStudent();
+      restore(savedToken);
+    }
+
+    document.addEventListener('DOMContentLoaded', restoreStudentLogin_, {once:true});
 
 
     let sheetNamesLoading_ = false;
@@ -8241,7 +8239,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
             : '학습 기록을 불러오지 못했습니다.'
         );
 
-        clearLoginState();
+        if (shouldClearLoginForSessionResult_(data)) window.handleTerminatedStudentSession_(data);
         return;
       }
 
@@ -16395,7 +16393,7 @@ google.script.run
 })();
 </script>
 
-<script src="./ui-icons.js?v=20261215-238"></script>
+<script src="./ui-icons.js?v=20261215-239"></script>
 
 <div id="hsmInstallModal" class="hsm-install-modal hidden" aria-hidden="true">
   <div class="hsm-install-panel" role="dialog" aria-modal="true" aria-labelledby="hsmInstallTitle">
@@ -16512,10 +16510,10 @@ body.hsm-school-study-open #mainApp #hsmGlobalBackButton{display:inline-flex!imp
 #hsmRankingEmblemShowcase .hsm-ranking-showcase-stat-value{margin-top:6px;font-size:21px;font-weight:700;color:#505565;line-height:1.3}
 #hsmRankingEmblemShowcase #hsmRankingShowcasePoints{color:#25346b;font-size:25px}
 #hsmRankingEmblemShowcase [hidden]{display:none!important}
-</style><script src="./teacher-exam-live.js?v=20261215-238"></script>
-<script src="./teacher-exam-navigation.js?v=20261215-238"></script>
-<script src="./ios-page-scroll.js?v=20261215-238"></script>
-<script src="./login-polish.js?v=20261215-238"></script>
-<script src="./signup-polish.js?v=20261215-238"></script>
+</style><script src="./teacher-exam-live.js?v=20261215-239"></script>
+<script src="./teacher-exam-navigation.js?v=20261215-239"></script>
+<script src="./ios-page-scroll.js?v=20261215-239"></script>
+<script src="./login-polish.js?v=20261215-239"></script>
+<script src="./signup-polish.js?v=20261215-239"></script>
 </body>
 </html>
