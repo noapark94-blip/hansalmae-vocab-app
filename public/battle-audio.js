@@ -85,7 +85,7 @@ function castleSound(notes,step,volume,loop=false){
  const buffer=ctx.createBuffer(1,Math.ceil(rate*step*notes.length),rate);
  const samples=buffer.getChannelData(0);
  for(let i=0;i<samples.length;i++){
-  const time=i/rate,index=Math.floor(time/step),t=time-index*step;
+  const time=i/rate,index=Math.min(notes.length-1,Math.floor(time/step)),t=time-index*step;
   const pitch=notes[index];
   const phase=2*Math.PI*pitch*t;
   const envelope=Math.min(1,t*80)*Math.min(1,(step-t)*40)*Math.exp(-5*t);
@@ -94,11 +94,15 @@ function castleSound(notes,step,volume,loop=false){
  return source(buffer,volume,loop);
 }
 function castleFeedback(r,visible){
- const victory=r?.settings?.game==='castle'&&r.status==='finished'&&r.castle&&!r.castle.forfeit&&
-  r.castle.blue!==r.castle.red&&r.members.some(m=>m.id===r.me&&!m.left&&r.castle[m.side]===Math.max(r.castle.blue,r.castle.red));
- if(!victory||fanFareRoom===r.id)return;
+ if(r?.settings?.game!=='castle'||r.status!=='finished'||!r.castle||r.castle.forfeit||fanFareRoom===r.id)return;
+ const me=r.members.find(m=>m.id===r.me&&!m.left);
+ if(!me||!['blue','red'].includes(me.side))return;
  fanFareRoom=r.id;
- if(visible&&!document.hidden&&prefs.sfx&&ctx?.state==='running')effects.add(castleSound([392,523,659,784,659,784,1047,1047],.14,.13));
+ if(!visible||document.hidden||!prefs.sfx||ctx?.state!=='running')return;
+ const tie=r.castle.blue===r.castle.red;
+ const victory=!tie&&r.castle[me.side]===Math.max(r.castle.blue,r.castle.red);
+ const notes=tie?[392,494,587,494]:victory?[392,523,659,784,659,784,1047,1047,1319,1568]:[440,392,330,294,220];
+ effects.add(castleSound(notes,victory ? .14 : .22,victory ? .13 : .09));
 }
 async function music(){if(!active||document.hidden||!prefs.bgm||!ctx||ctx.state!=='running'||playing)return;if(castleMusic){
  playing=castleSound([196,294,392,466,440,294,392,294,175,262,349,440,392,262,349,262,156,233,311,392,466,392,311,233,147,220,294,370,440,370,294,220],.22,.074,true);

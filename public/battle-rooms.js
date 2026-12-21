@@ -74,9 +74,9 @@ function castleRoster(side,waitingRoom){
  }).join('')+'</div>';
 }
 // Draw in a shared 720 x 240 battlefield, mirrored for the blue fortress.
-let citadel;
+let citadel,lastCeremony;
 function drawSiege(){
- const fields=root.querySelectorAll('.cb-live .cb-field:has(.cb-shot)');
+ const fields=root.querySelectorAll('.cb-live .cb-field:has(.cb-shot),.cb-panorama .cb-field:has(.fallen)');
  if(!fields.length)return;
  if(!citadel){
   citadel=new Image();
@@ -95,10 +95,11 @@ function drawSiege(){
   g.scale(2,2);
   if(blue){g.translate(360,0);g.scale(-1,1);}
   g.translate(-360,0);
+  const finalScene=field.closest(".cb-panorama");
   const start=performance.now();
   function frame(now){
    if(!canvas.isConnected)return;
-   const t=reduced?2:(now-start)/1000;
+   const t=reduced||finalScene?2:(now-start)/1000;
    if(t<.45){requestAnimationFrame(frame);return;}
    if(!citadel.naturalWidth){
     if(!citadel.complete)requestAnimationFrame(frame);
@@ -225,20 +226,40 @@ function teamSheet(){
  $('cbChoices').teams=teams;
  draw();
 }
-function castleResults(){
- const state=room.castle||{};
- const winner=state.blue===state.red?'':state.blue>state.red?'blue':'red';
- const members=room.members.filter(m=>!m.left&&m.score>0);
- const awards=[['MVP',m=>state.stats?.[m.id]?.points||0],['번개 손',m=>-m.ms/m.score],['명사수',m=>m.score],['콤보왕',m=>state.stats?.[m.id]?.best||0]];
- const honors=awards.map(([label,value])=>{
-  const best=Math.max(...members.map(value));
-  return '<div><small>'+label+'</small><strong>'+members.filter(m=>value(m)===best).map(m=>esc(m.name)).join(' · ')+'</strong></div>';
- }).join('');
- return '<section class="cb-outcome cb-'+winner+'"><h2>'+(state.forfeit?'대전 중단':winner?teamLabel(winner)+' 팀 승리!':'무승부')+'</h2><p>블루 '+state.blue+' HP　·　레드 '+state.red+' HP</p>'+
- (winner&&!state.forfeit?'<div class="cb-burst" aria-hidden="true"></div>':'')+
- (members.length&&!state.forfeit?'<div class="cb-awards">'+honors+'</div>':'')+'</section>';
+function teamMark(m){
+ return m?.side==='blue'||m?.side==='red'?'<span class="cb-mark cb-'+m.side+'">'+teamLabel(m.side)+'</span>':'';
 }
-
+function castleResults(me,place,tied,total){
+ const state=room.castle||{},stats=state.stats||{};
+ const winner=state.blue===state.red?'':state.blue>state.red?'blue':'red';
+ const side=me&&!me.left&&['blue','red'].includes(me.side)?me.side:'';
+ const mode=state.forfeit?'stop':!winner?'draw':!side?'neutral':side===winner?'win':'loss';
+ const title={win:teamLabel(winner)+' 팀 승리!',loss:teamLabel(side)+' 팀 패배',draw:'무승부',stop:'대전 중단',neutral:teamLabel(winner)+' 팀 승리!'}[mode];
+ const score=me?.score||0;
+ const field=['blue','red'].map(t=>{
+  const hp=state[t]??1000;
+  return '<div class="cb-'+t+'"><div class="cb-field">'+fortress(hp)+(hp===0?'<div class="cb-ashes" aria-hidden="true"><div class="cb-smoke"><i></i><i></i><i></i></div></div>':'')+'</div><div class="cb-tally"><b>'+teamLabel(t)+(side===t?' · 나':'')+'</b><strong>'+hp+' HP</strong></div></div>';
+ }).join('');
+ const members=room.members.filter(m=>!m.left&&m.score>0);
+ function award(label,value,format){
+  const best=Math.max(...members.map(value));
+  if(!Number.isFinite(best))return '';
+  const leaders=members.filter(m=>value(m)===best);
+  const names=leaders.map(m=>esc(m.name)).join(' · ');
+  if(label==='MVP')return '<div class="cb-champion"><div class="cb-portraits">'+leaders.map(art).join('')+'</div><div><b>★ '+(leaders.length>1?'공동 ':'')+'MVP</b><strong>'+names+'</strong><small>공격 기여도 '+best+'점</small></div></div>';
+  return '<div><small>'+label+'</small><strong>'+names+'</strong><span>'+format(best)+'</span></div>';
+ }
+ const awards=members.length&&!state.forfeit?
+  award('MVP',m=>stats[m.id]?.points??-Infinity,String)+
+  '<div class="cb-awards">'+award('번개 손',m=>-m.ms/m.score,v=>'평균 '+(-v/1000).toFixed(2)+'초')+
+  award('명사수',m=>m.score,v=>v+'개 정답')+award('콤보왕',m=>stats[m.id]?.best??-Infinity,v=>v+'연속')+'</div>':'';
+ const fireworks=mode==='win'?'<div class="cb-fireworks" aria-hidden="true">'+Array.from({length:4},(_,i)=>
+  '<i style="--n:'+i+'">'+Array.from({length:16},(_,j)=>'<b style="--angle:'+j*22.5+'deg"></b>').join('')+'</i>').join('')+'</div>':'';
+ return '<section class="cb-outcome cb-'+mode+'">'+
+   '<div class="cb-banner">'+(mode==='win'?sticker('crown'):'')+'<span>'+({win:'VICTORY',loss:'DEFEAT',draw:'DRAW',stop:'GAME OVER',neutral:'RESULT'})[mode]+'</span><h2>'+title+'</h2></div>'+
+   '<div class="cb-panorama">'+field+fireworks+'</div>'+awards+'</section>'+
+   '<div class="cb-personal">'+art(me)+'<div><b>'+esc(me?.name)+' · 개인 '+(place?(tied?'공동 ':'')+place+'위':'순위 없음')+'</b><small>정답 '+score+'/'+total+' · '+Math.round(score/Math.max(total,1)*100)+'% · '+((me?.ms||0)/1000).toFixed(1)+'초</small></div></div>';
+}
 function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),ready=members.length>=2&&members.every(m=>m.ready&&m.online),hint=members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>대기실</h2></div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline')+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
 function farmScoreboard(members){return '<div class="br-farm-scoreboard" aria-label="'+(members.length===2?'대전 점수':'대전 현황')+'">'+(members.length===2?'<strong>'+members[0].score+' <small>:</small> '+members[1].score+'</strong>':'<strong>'+members.length+'명 대전</strong>')+'</div>';}
 function players(){
@@ -269,13 +290,13 @@ function results(){
  const members=room.members.slice().sort((a,b)=>Number(a.left)-Number(b.left)||b.score-a.score||(a.rankMs??a.ms)-(b.rankMs??b.ms));
  const time=p=>p.rankMs??p.ms??0,me=members.find(p=>p.id===room.me),score=me?.score||0,total=castleMode()?(room.review?.length||room.round+1):room.settings.count;
  let place=0,myPlace=null;
- const ranking=members.map((p,i)=>{if(!i||p.score!==members[i-1].score||time(p)!==time(members[i-1])||p.left!==members[i-1].left)place=i+1;if(p.id===room.me&&!p.left)myPlace=place;return '<div class="br-result-row '+(p.id===room.me?'is-me ':'')+(!p.left&&place===1?'is-winner':'')+'"><b class="br-rank">'+(p.left?'—':place)+'</b>'+art(p)+'<div><strong>'+esc(p.name)+(p.id===room.me?' <span class="br-me-label">나</span>':'')+'</strong><small>'+(p.left?(p.connectionLost?'연결 종료':'중도 퇴장'):'정답 풀이 '+((p.ms||0)/1000).toFixed(1)+'초')+'</small></div><b>'+p.score+'<small>/ '+total+'</small></b></div>';}).join('');
+ const ranking=members.map((p,i)=>{if(!i||p.score!==members[i-1].score||time(p)!==time(members[i-1])||p.left!==members[i-1].left)place=i+1;if(p.id===room.me&&!p.left)myPlace=place;return '<div class="br-result-row '+(p.id===room.me?'is-me ':'')+(!p.left&&place===1?'is-winner':'')+'"><b class="br-rank">'+(p.left?'—':place)+'</b>'+art(p)+'<div><strong>'+(castleMode()?teamMark(p):'')+esc(p.name)+(p.id===room.me?' <span class="br-me-label">나</span>':'')+'</strong><small>'+(p.left?(p.connectionLost?'연결 종료':'중도 퇴장'):'정답 풀이 '+((p.ms||0)/1000).toFixed(1)+'초'+(castleMode()&&room.castle?.stats?.[p.id]?' · 기여도 '+room.castle.stats[p.id].points+'점':''))+'</small></div><b>'+p.score+'<small>/ '+total+'</small></b></div>';}).join('');
  const tied=me&&!me.left&&members.filter(p=>!p.left&&p.score===score&&time(p)===time(me)).length>1;
  const wrong=(room.review||[]).filter(w=>!w.correct),reward=room.reward,hasReward=reward&&(reward.points>0||reward.xp>0);
  const rewardNote=room.soloMode?'혼자 마무리한 대전은 점수·경험치·완료 횟수에 반영되지 않아요.':!reward?'보상 내역을 확인하고 있어요.':me?.left?'중도 퇴장한 대전은 보상이 지급되지 않아요.':room.reason?'정상적으로 완료되지 않은 대전은 보상이 지급되지 않아요.':reward.eligibleCount===0?'오늘의 문제 수 또는 상대별 보상 횟수에 도달했어요.':'이번 대전에서 획득한 보상이 없어요.';
  const rewardHtml=hasReward?'<div class="br-result-reward"><span>획득 보상</span><div><strong>+'+reward.points+'<small>P</small></strong><strong>+'+reward.xp+'<small>EXP</small></strong></div></div>':'<div class="br-result-reward is-empty"><span>'+(reward?'보상 안내':'보상 확인 중')+'</span><p>'+esc(rewardNote)+'</p></div>';
  const rematch=room.nextRoom?btn('다음 대기실 입장','next','br-primary'):room.host===room.me?btn('다시하기','rematch','br-primary')+btn('조건 변경 후 다시하기','editRematch','br-adjust'):btn('재대전 대기','rematch','br-wait-rematch','disabled aria-label="방장이 재대전을 열면 참여할 수 있어요"');
- return '<div class="br-result-layout"><section class="br-result-card br-result-refined">'+(castleMode()?castleResults():'')+'<div class="br-result-hero"><div class="br-result-avatar">'+art(me)+(myPlace===1&&!room.soloMode?'<span class="br-result-crown">'+sticker('crown')+'</span>':'')+'</div><div><span class="br-eyebrow">'+(castleMode()?'개인 순위':'대전 결과')+'</span><h2>'+(room.soloMode?'연습 종료':myPlace?(tied?'<small>공동</small> ':'')+'<strong>'+myPlace+'</strong><span>위</span>':'대전 종료')+'</h2><p>'+esc(me?.name||'')+' · '+members.length+'명 참여</p></div></div><div class="br-result-metrics"><div><span>맞힌 문제</span><strong>'+score+'<small> / '+total+'</small></strong></div><div><span>정답률</span><strong>'+Math.round(score/Math.max(1,total)*100)+'<small>%</small></strong></div><div><span>정답 풀이</span><strong>'+((me?.ms||0)/1000).toFixed(1)+'<small>초</small></strong></div></div>'+(room.reason?'<p class="br-result-notice">'+esc(room.reason)+'</p>':'')+'<div class="br-ranking-heading"><h3>참가자 순위</h3><span>정답 수 · 풀이 시간 순</span></div><div class="br-rankings">'+ranking+'</div>'+rewardHtml+'<details class="br-result-rules"><summary>순위와 보상 기준</summary><p>'+ (room.syncEnabled?'정답 수가 많을수록 높은 순위예요. 정답 수가 같으면 보정된 누적 정답 풀이 시간을 0.5초 구간으로 비교하며, 같은 구간이면 공동 순위예요. (예: 41.5초 이상~42.0초 미만)':'정답 수가 같으면 정답 풀이 시간이 짧은 순서예요.')+'<br>하루 100문제 · 같은 상대와 하루 3판까지 보상이 적용돼요.</p></details><div class="br-result-actions">'+'<div class="br-header-actions">'+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>'+rematch+'</div>'+(!room.nextRoom&&room.host!==room.me?'<p class="br-rematch-note">방장이 재대전을 열면 참여할 수 있어요.</p>':'')+(wrong.length?'<details class="br-review"><summary>다시 익힐 단어 <b>'+wrong.length+'</b></summary>'+wrong.map(w=>'<article><strong>'+esc(w.word)+'</strong><span>'+esc(w.meaning)+'</span>'+(w.example?'<p>'+esc(w.example)+'</p><small>'+esc(w.translation)+'</small>':'')+'</article>').join('')+'</details>':'<p class="br-result-perfect">'+(score===total?'모든 단어를 맞혔어요.':'다시 익힐 단어가 없어요.')+'</p>')+'</section></div>';
+ return '<div class="br-result-layout"><section class="br-result-card br-result-refined">'+(castleMode()?castleResults(me,myPlace,tied,total)+rewardHtml:'<div class="br-result-hero"><div class="br-result-avatar">'+art(me)+(myPlace===1&&!room.soloMode?'<span class="br-result-crown">'+sticker('crown')+'</span>':'')+'</div><div><span class="br-eyebrow">'+(castleMode()?'개인 순위':'대전 결과')+'</span><h2>'+(room.soloMode?'연습 종료':myPlace?(tied?'<small>공동</small> ':'')+'<strong>'+myPlace+'</strong><span>위</span>':'대전 종료')+'</h2><p>'+esc(me?.name||'')+' · '+members.length+'명 참여</p></div></div><div class="br-result-metrics"><div><span>맞힌 문제</span><strong>'+score+'<small> / '+total+'</small></strong></div><div><span>정답률</span><strong>'+Math.round(score/Math.max(1,total)*100)+'<small>%</small></strong></div><div><span>정답 풀이</span><strong>'+((me?.ms||0)/1000).toFixed(1)+'<small>초</small></strong></div></div>')+(room.reason?'<p class="br-result-notice">'+esc(room.reason)+'</p>':'')+'<div class="br-ranking-heading"><h3>참가자 순위</h3><span>정답 수 · 풀이 시간 순</span></div><div class="br-rankings">'+ranking+'</div>'+(castleMode()?'':rewardHtml)+'<details class="br-result-rules"><summary>순위와 보상 기준</summary><p>'+ (room.syncEnabled?'정답 수가 많을수록 높은 순위예요. 정답 수가 같으면 보정된 누적 정답 풀이 시간을 0.5초 구간으로 비교하며, 같은 구간이면 공동 순위예요. (예: 41.5초 이상~42.0초 미만)':'정답 수가 같으면 정답 풀이 시간이 짧은 순서예요.')+'<br>하루 100문제 · 같은 상대와 하루 3판까지 보상이 적용돼요.</p></details><div class="br-result-actions">'+'<div class="br-header-actions">'+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>'+rematch+'</div>'+(!room.nextRoom&&room.host!==room.me?'<p class="br-rematch-note">방장이 재대전을 열면 참여할 수 있어요.</p>':'')+(wrong.length?'<details class="br-review"><summary>다시 익힐 단어 <b>'+wrong.length+'</b></summary>'+wrong.map(w=>'<article><strong>'+esc(w.word)+'</strong><span>'+esc(w.meaning)+'</span>'+(w.example?'<p>'+esc(w.example)+'</p><small>'+esc(w.translation)+'</small>':'')+'</article>').join('')+'</details>':'<p class="br-result-perfect">'+(score===total?'모든 단어를 맞혔어요.':'다시 익힐 단어가 없어요.')+'</p>')+'</section></div>';
 }
 function chatHtml(){if(room.status==='playing')return '<div class="br-reaction-dock">'+btn(sticker('smile'),'reactionsToggle','br-reaction-toggle','data-hsm-icon-ready="1" aria-label="이모티콘 '+(reactionsOpen?'닫기':'열기')+'" aria-expanded="'+reactionsOpen+'" aria-controls="brReactionPanel"')+'<div id="brReactionPanel" class="br-reactions '+(reactionsOpen?'is-open':'')+'" role="group" aria-label="대전 이모티콘" '+(reactionsOpen?'':'hidden')+'>'+emojis.map((emoji,i)=>btn(reactionArt(emoji),'emoji','br-reaction','data-hsm-icon-ready="1" data-emoji="'+emoji+'" aria-label="'+reactionLabels[i]+'"')).join('')+'</div></div>' ;const playing=room.status==='playing',count=(room.chat||[]).filter(m=>m.id>readMessage&&m.sender!==room.me).length;return '<section class="br-chat '+(chatOpen?'is-open':'')+'"><div class="br-chat-head">'+btn((room.status==='waiting'?'대화 내역':'채팅')+(count?' <b>'+count+'</b>':''),'chatToggle','br-chat-toggle','aria-expanded="'+chatOpen+'"')+btn(soundMuted?'채팅 알림 꺼짐':'채팅 알림 켜짐','sound','br-icon-btn','aria-pressed="'+!soundMuted+'"')+'</div><div class="br-chat-body"><div class="br-chat-log" role="log" aria-live="polite">'+(room.chat||[]).filter(m=>m.kind==='text'&&(!chatMuted||m.sender===room.me)).map(m=>'<div class="br-message '+(m.sender===room.me?'is-mine':'')+'"><small>'+esc(room.members.find(p=>p.id===m.sender)?.name||'친구')+'</small><p>'+esc(m.body)+'</p></div>').join('')+'</div>'+(playing?'<p class="br-chat-notice">대전이 끝나면 다시 대화할 수 있어요.</p>':'<form id="brChatForm"><input id="brChatInput" enterkeyhint="send" maxlength="160" autocomplete="off" placeholder="채팅을 입력하세요" aria-label="채팅 메시지">'+btn('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>','send','br-primary','aria-label="메시지 보내기" title="보내기"')+'</form>')+'</div></section>';}
 function playSound(){if(soundMuted)return;try{const ctx=playSound.ctx||=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=700;g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.stop(ctx.currentTime+.13);}catch(_){}}
@@ -353,7 +374,14 @@ function render(){if(!visible())return;if(room?.status!=='waiting')endChatKeyboa
  root.innerHTML=header()+(room?(room.status==='waiting'?waiting():room.status==='playing'?playing():room.status==='finished'?results():closedRoom()):lobbyHtml())+(room&&room.status!=='closed'?'<div class="br-connection" id="brConnection">실시간 연결</div>':'');
  const waitingLayout=root.querySelector('.br-wait-layout');if(waitingLayout)waitingLayout.dataset.roomId=room.id;
  root.querySelectorAll('.br-podium').forEach(el=>{el._brVisual=el.innerHTML;if(el.classList.contains('is-occupied'))el.classList.add('br-arrive');});
- }if(castleMode())drawSiege();}if(room)renderChat(chat);showRoundFeedback();tick();ensureAnimation();}
+ }if(castleMode()){
+   const end=root.querySelector('.cb-outcome');
+   if(end){
+    if(lastCeremony===room.id)end.classList.add('cb-settled');
+    lastCeremony=room.id;
+   }else if(room.status==='playing')lastCeremony=null;
+   drawSiege();
+  }}if(room)renderChat(chat);showRoundFeedback();tick();ensureAnimation();}
 
 function tickBubbles(){if(!room)return;root.querySelectorAll('[data-bubble]').forEach(el=>{const item=bubbleEvents.get(el.dataset.bubble),msg=!chatMuted&&item&&item.until+300>Date.now()?item:null;const text=msg?.body||'';if(el.dataset.body!==text){el.dataset.body=text;el.replaceChildren();const copy=document.createElement('span');if(msg?.kind==='emoji'&&emojis.includes(text)){copy.innerHTML=reactionArt(text);el.setAttribute('aria-label',reactionLabels[emojis.indexOf(text)]);}else{copy.textContent=text;el.removeAttribute('aria-label');}el.appendChild(copy);}el.classList.toggle('is-text',msg?.kind==='text');el.classList.toggle('is-showing',!!msg&&msg.until>Date.now());});}
 function tick(){window.HSMBattleAudio?.update(room,!!visible(),siegeType);tickBubbles();tickClock();}
