@@ -5,6 +5,7 @@ const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8
 const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const dom=new JSDOM('<body class="hsm-launcher-open"><section id="hsmLauncherHome"></section><section id="testScreen" class="hidden"></section><section id="teacherExamTakingScreen" class="hidden"></section>'+['feedback','questionNumber','scoreText','progressBar','questionType','questionText','choices'].map(id=>`<div id="${id}"></div>`).join(''),{url:'https://example.test',runScripts:'outside-only'});
 const w=dom.window;
+w.eval(fs.readFileSync('public/quiz-choices.js','utf8'));
 w.scrollTo=()=>{};
 w.eval(`var currentStudent={studentId:'student'}, currentLoginToken='token', freeTestStopped=true, allWords=[],questions=[],currentIndex=0,score=0,wrongAnswers=[],currentTestContext={},answered=true;
 var TEST_PROGRESS_STORAGE_PREFIX='progress:';

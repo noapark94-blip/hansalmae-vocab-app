@@ -180,6 +180,7 @@ async function verifySchoolVocabExit() {
     return { ok: true, json: async () => ({ success: true, result }) };
   };
   window.eval(fs.readFileSync(new URL('public/school-runtime.js',root),'utf8'));
+  window.eval(fs.readFileSync(new URL('public/quiz-choices.js',root),'utf8'));
   window.eval(schoolVocabScript);
   window.eval(schoolVocabNavScript);
   await wait(20);

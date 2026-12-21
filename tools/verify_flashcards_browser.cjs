@@ -8,7 +8,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  await page.goto('https://app.test/');await page.evaluate(()=>{document.querySelector('#appSplash')?.remove();document.querySelector('#loginScreen').classList.add('hidden');document.querySelector('#mainApp').classList.remove('hidden');document.querySelectorAll('#mainApp>.card').forEach(e=>e.classList.add('hidden'));window.setInterval=()=>0;window.currentStudent={studentId:'me'};window.hsmEnsureStudentSession_=async()=>'test';window.hideAllStudentMainScreens_=()=>{};window.setActiveMenu=()=>{};window.HANSALMAE_CONFIG={apiUrl:'https://app.test/api'};});
 
  await page.evaluate(()=>{window.currentLoginToken='test';window.getCheckedWords=()=>[{word:'remember',meaning:'기억하다; 잊지 않고 마음에 간직하다'},{word:'discover',meaning:'발견하다'}];window.getSelectedPersonalRows_=()=>[];window.getSelectedWrongRows_=()=>[];window.personalVocabularyWords=[];window.wrongNotebookWords=[];});
- await page.addScriptTag({content:fs.readFileSync('public/flashcards.js','utf8')});await page.addScriptTag({content:fs.readFileSync('public/ui-icons.js','utf8')});
+ await page.addScriptTag({content:fs.readFileSync('public/quiz-choices.js','utf8')});await page.addScriptTag({content:fs.readFileSync('public/flashcards.js','utf8')});await page.addScriptTag({content:fs.readFileSync('public/ui-icons.js','utf8')});
  for(const width of [320,393,768,1280]){
  await page.setViewportSize({width,height:width===320?568:852});
  await page.evaluate(()=>HSMFlashcards.open(getCheckedWords(),'중등 단어 · Day 1'));

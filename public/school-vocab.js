@@ -375,8 +375,7 @@
     var questions = selected.map(function (w, index) {
       var actualMode = mode === 'mixed' ? (index % 2 ? 'korToEng' : 'engToKor') : mode;
       var correct = actualMode === 'korToEng' ? w.word : w.meaning;
-      var pool = book.words.map(function (x) { return actualMode === 'korToEng' ? x.word : x.meaning; }).filter(function (x) { return x && x !== correct; });
-      return { word: w.word, meaning: w.meaning, mode: actualMode, prompt: actualMode === 'korToEng' ? w.meaning : w.word, correct: correct, options: shuffle([correct].concat(shuffle(Array.from(new Set(pool))).slice(0,3))) };
+      return { word: w.word, meaning: w.meaning, mode: actualMode, prompt: actualMode === 'korToEng' ? w.meaning : w.word, correct: correct, options: shuffle([correct].concat(HSMQuiz.wrong(w,book.words,actualMode,shuffle))) };
     });
     state.student.test = { mode: mode, questions: questions, index: 0, correct: 0, wrong: [] };
     renderStudentQuestion();
@@ -387,7 +386,7 @@
     if (!body || !test) return;
     if (test.index >= test.questions.length) { finishStudentSelfTest(); return; }
     var q = test.questions[test.index];
-    body.innerHTML = '<div class="hsm-sv-test-card"><div class="hsm-sv-progress">' + (test.index + 1) + ' / ' + test.questions.length + ' · ' + (q.mode === 'korToEng' ? '뜻 → 영어' : '영어 → 뜻') + '</div><div class="hsm-sv-prompt">' + esc(q.prompt) + '</div><div class="hsm-sv-options">' + q.options.map(function (o) { return '<button type="button" class="hsm-sv-option" data-hsm-sv-answer="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+    body.innerHTML = '<div class="hsm-sv-test-card"><div class="hsm-sv-progress">' + (test.index + 1) + ' / ' + test.questions.length + ' · ' + (q.mode === 'korToEng' ? '뜻 → 영어' : '영어 → 뜻') + '</div><div class="hsm-sv-prompt">' + esc(HSMQuiz.label(q.prompt)) + '</div><div class="hsm-sv-options">' + q.options.map(function (o) { return '<button type="button" class="hsm-sv-option" data-hsm-sv-answer="' + esc(o) + '">' + esc(HSMQuiz.label(o)) + '</button>'; }).join('') + '</div></div>';
     body.onclick = function (e) {
       var btn = e.target.closest('[data-hsm-sv-answer]'); if (!btn) return;
       var answer = btn.getAttribute('data-hsm-sv-answer');

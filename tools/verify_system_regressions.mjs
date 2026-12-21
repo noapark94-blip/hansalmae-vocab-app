@@ -34,7 +34,7 @@ const anchor='<button class="learning-shortcut" id="personal"><span class="short
  const f=fixture('<button id="hsmSchoolVocabShortcut">학교 수행평가</button>');const {w}=f;const calls=[];let fail=true;
  const words=['one','two','three','four'].map((word,i)=>({word,meaning:String(i+1)}));
  w.fetch=async(_,opts)=>{const req=JSON.parse(opts.body);calls.push(req);if(req.action==='studentSaveSelfTestResult'&&fail)throw Error('offline');return{ok:true,json:async()=>({success:true,result:req.action==='studentListBooks'?[{bookId:'b',title:'단어장',wordCount:4}]:req.action==='studentGetBook'?{bookId:'b',title:'단어장',words}:{success:true}})};};
- for(const file of ['school-runtime.js','school-vocab-student-page.js','school-vocab-free-test-ui.js','school-vocab-nav-close-fix.js'])f.load(file);
+ for(const file of ['quiz-choices.js','school-runtime.js','school-vocab-student-page.js','school-vocab-free-test-ui.js','school-vocab-nav-close-fix.js'])f.load(file);
  await wait(20);f.click('#hsmSchoolVocabShortcut');await wait(20);f.click('[data-book]');await wait(50);f.click('#hsmSchoolTestButton');
  w.document.querySelector('#hsmSchoolTestCount').value='1';
  const timer=w.setTimeout.bind(w);w.setTimeout=(fn,ms,...args)=>timer(fn,ms===1900?5:ms,...args);

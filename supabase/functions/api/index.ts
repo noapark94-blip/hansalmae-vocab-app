@@ -1,3 +1,4 @@
+import { wrong } from "../_shared/quiz.mjs";
 import { allRecordRows, examRecords } from "./exam-records.mts";
 import { emblemImage } from "./emblem-forms.mts";
 import { gradeEvidence } from "./grading.mts";
@@ -903,15 +904,8 @@ function teacherQuestions(words: any[], questionType: string) {
     const correct = mode === "meaningToEnglish" || mode === "exampleBlank"
       ? w.word
       : w.meaning;
-    const pool = enabled.map((x: any) =>
-      mode === "meaningToEnglish" || mode === "exampleBlank"
-        ? x.word
-        : x.meaning
-    ).filter((x: string) => x && x !== correct);
-    const options = shuffle([
-      correct,
-      ...shuffle([...new Set(pool)]).slice(0, 3),
-    ]);
+    const direction = mode === "englishToMeaning" ? "engToKor" : "korToEng";
+    const options = shuffle([correct, ...wrong(w, enabled, direction, shuffle)]);
     const prompt = mode === "meaningToEnglish"
       ? w.meaning
       : mode === "exampleBlank"
