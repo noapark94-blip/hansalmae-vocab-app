@@ -15694,6 +15694,49 @@ window.hsmEmblemUrl_=function(path){
     if(!list.length)grid.innerHTML='<p class="collection-empty">해당하는 엠블럼이 아직 없어요.</p>';
   }
   function filter(value){api.filter=value;renderGrid();}
+  let stopPreview = null;
+  function clearPreview(){
+    if(stopPreview) stopPreview();
+    stopPreview = null;
+  }
+  async function playPreview(dialog, artwork, emblem){
+    if(!emblem.owned) return;
+    const match = /(?:^|\/)images\/emblems\/(title-chick|title-collector)\.webp(?:[?#]|$)/.exec(artwork.getAttribute('src') || '');
+    if(!match || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const video = document.createElement('video');
+    if(!video.canPlayType('video/mp4; codecs="avc1.64001E"')) return;
+    const controller = new AbortController();
+    const {signal} = controller;
+    let url;
+    function dispose(){
+      if(signal.aborted) return;
+      controller.abort();
+      video.pause();
+      if(video.parentNode) video.replaceWith(artwork);
+      video.removeAttribute('src');
+      video.load();
+      if(url) URL.revokeObjectURL(url);
+    }
+    stopPreview = dispose;
+    video.className = artwork.className;
+    video.setAttribute('aria-hidden','true');
+    video.muted = video.defaultMuted = video.loop = video.playsInline = true;
+    video.poster = artwork.src;
+    video.addEventListener('error', dispose, {once:true});
+    try {
+      // Fetch the complete small clip so the PWA cache never receives partial media ranges.
+      const response = await fetch('./images/emblems/'+match[1]+'.mp4', {signal});
+      if(!response.ok) throw new Error('Preview unavailable');
+      const clip = await response.blob();
+      if(signal.aborted || !dialog.open || !dialog.contains(artwork)) return;
+      url = URL.createObjectURL(clip);
+      video.src = url;
+      artwork.replaceWith(video);
+      await video.play();
+    } catch {
+      dispose();
+    }
+  }
   function showDetail(id){
     if(api.equipping)return;
     const e=(api.data&&api.data.emblems||[]).find(e=>e.emblemId===id);if(!e)return;
@@ -15701,8 +15744,9 @@ window.hsmEmblemUrl_=function(path){
     let dialog=document.getElementById('hsmCollectionDetail');
     if(!dialog){
       dialog=document.createElement('dialog');dialog.id='hsmCollectionDetail';dialog.setAttribute('aria-labelledby','hsmCollectionDetailTitle');document.body.appendChild(dialog);
-      dialog.addEventListener('close',()=>{if(detailReturn&&detailReturn.isConnected)detailReturn.focus();else document.querySelector('.hsm-emblem-close').focus();});
+      dialog.addEventListener('close',()=>{if(dialog.open)return;clearPreview();if(detailReturn&&detailReturn.isConnected)detailReturn.focus();else document.querySelector('.hsm-emblem-close').focus();});
     }
+    clearPreview();
     detailReturn=document.activeElement;
     dialog.classList.toggle('is-unowned', !e.owned);
     dialog.innerHTML='<button type="button" class="collection-detail-close" data-hsm-icon-ready="1" aria-label="상세 닫기">×</button><img class="collection-detail-image" src="'+esc(window.hsmEmblemUrl_(e.imagePath))+'" alt=""><h3 id="hsmCollectionDetailTitle">'+esc(e.emblemName)+'</h3>'+(e.description?'<p>'+esc(e.description)+'</p>':'')+'<p>'+esc(e.conditionText||'조건 달성 시 획득')+'</p>'+(!e.owned?progressMarkup(e):'')+'<p class="collection-detail-message" role="status"></p><button type="button" class="collection-detail-action" data-hsm-icon-ready="1">'+(e.equipped?'현재 장착 중':e.owned?'장착하기':'아직 획득하지 못했어요')+'</button>';
@@ -15729,6 +15773,7 @@ window.hsmEmblemUrl_=function(path){
       selectForm(previewForm);
     }
     if(!dialog.open)dialog.showModal();
+    playPreview(dialog,artwork,e);
   }
   async function load(force){
     const account=owner();
