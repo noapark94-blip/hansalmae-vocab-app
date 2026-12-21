@@ -1322,3 +1322,102 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .cb-tiebreak{padding:10px 6px;background:#15234a;color:#ffdd85;font-size:13px}
 .cb-tiebreak span{display:block;margin-top:4px;font:700 14px system-ui;color:#fff}
 .cb-stopped{text-align:center;padding:14px 4px;font-size:13px;color:#535c76}
+/* Chick Festival – the lobby and game share the same village. */
+.br-root .br-wait-layout .br-stage-card:has(.br-stage){
+ position:relative;isolation:isolate;overflow:hidden;border:2px solid #704229;border-radius:21px;
+ background:#94c74c url('./images/battle/festival.webp') center top/100% 100% no-repeat;
+ padding:0 7px 8px;box-shadow:0 4px #603925,0 12px 22px #775a3024;align-self:start}
+.br-stage-card:has(.br-stage) .br-section-head{position:absolute;top:9px;left:10px;right:10px;z-index:3;justify-content:space-between;margin:0}
+.br-root .br-stage-card:has(.br-stage) .br-section-head h2,.br-root .br-stage-card:has(.br-stage) .br-count{background:#352217cf;border:1px solid #ffdc89;padding:5px 8px;border-radius:15px;color:#fff5d2!important;font-size:11px!important;font-weight:700}
+.br-root .br-wait-layout .br-stage{padding:clamp(80px,23vw,125px) 0 6px;row-gap:20px;column-gap:5px;position:relative}
+.br-root .br-wait-layout .br-stage:before{content:"병아리 대축제";position:absolute;top:11px;left:50%;transform:translateX(-50%) rotate(-2deg);color:#fff8d9;text-shadow:0 2px #6f2f17,0 4px 5px #52261188;font:clamp(17px,5.4vw,27px) BattleJua,sans-serif;white-space:nowrap;background:linear-gradient(#be5421,#912817);border:2px solid #ffdf87;padding:4px 13px;border-radius:9px;box-shadow:0 3px 0 #65230e}
+.br-stage .br-podium .br-platform{height:18px;border-radius:50%;width:min(94%,118px);margin:0 auto 5px;border:2px solid #49621b;background:radial-gradient(ellipse at 45% 0,#9fce39,#569321 74%);box-shadow:0 3px #68431a,0 6px 5px #44391466;opacity:1;transition:box-shadow .45s}
+.br-stage .br-podium .br-platform:before{inset:-4px -2px 3px;height:auto;border-radius:50%;background:radial-gradient(ellipse,#62972888 10%,transparent 57%),radial-gradient(#efff9977 1px,transparent 1.6px) 0 0/9px 5px,linear-gradient(#86c132,#c4ea51);border:2px solid #e1f58a;box-shadow:0 2px #679825}
+.br-stage .br-podium.is-ready .br-platform{box-shadow:0 0 0 2px #aeff86,0 0 13px 5px #83ff88ad,0 4px #438a30}
+.br-stage .br-podium.is-ready .br-platform:before{border-color:#fffcc3}
+.br-stage .br-podium.is-ready .br-front-blooms i:before{content:"";position:absolute;top:2px;left:13px;width:4px;height:4px;border-radius:50%;background:#ffed64;box-shadow:0 -3px #ff96ae,0 3px #ff96ae,3px 0 #ff96ae,-3px 0 #ff96ae}
+.br-stage .br-podium.is-ready .br-front-blooms i:last-child:before{left:-13px}
+@media(prefers-reduced-motion:no-preference){
+ .br-stage:not(:has(.br-podium:not(.is-ready))) .br-front-blooms:after{content:"✦";position:absolute;color:#fff9a4;text-shadow:0 0 4px gold,17px 10px #fff5a3,-22px -17px #ffea66;left:45%;animation:festRise 2s ease-out infinite}
+ .br-stage .br-podium:nth-child(even) .br-front-blooms:after{animation-delay:-.9s}
+ @keyframes festRise{0%{opacity:0;transform:translateY(0) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-65px)}}
+}
+.br-stage .br-podium .br-character:before{background:linear-gradient(90deg,transparent 5%,#ffec7466 17%,#fffacdcb 28%,#ffe5796b 36%,transparent 47%,#ffed7788 55%,#ffffcfde 66%,#ffde5870 70%,transparent 91%);top:-30px;height:calc(100% + 38px);transition-duration:.7s}
+.br-stage .br-podium .br-character:after{background:radial-gradient(ellipse,#fff79be0,#ffcd4870 46%,transparent 70%)}
+.br-stage .br-podium>strong{position:relative;z-index:3;display:block;margin:4px auto 0;padding:2px 3px;width:100%;max-width:140px;background:linear-gradient(#673919,#462815);border:1px solid #f3c277;color:#fff9e5;line-height:16px;border-radius:7px;font-size:11px;box-shadow:0 2px #502510}
+.br-stage .br-podium>strong small{color:#ffdc70}
+.br-stage .br-podium.is-empty>strong{opacity:.7}
+.br-stage .br-vacant-label{color:#ffefc1}
+.br-stage .br-podium .br-front-blooms{bottom:40px;scale:1.2;transform-origin:0 50%;filter:drop-shadow(0 1px 1px #643021)}
+.br-stage .br-podium.is-empty .br-sprout{display:none}
+.br-stage .br-podium.is-empty .br-character:after{content:"?";opacity:1;bottom:2px;background:#fff9e9aa;width:40px;height:40px;border:2px dashed #fff9d1;filter:drop-shadow(0 2px 3px #44251455);color:#895333;font:34px/40px BattleJua,sans-serif}
+.br-stage .br-podium .br-avatar-button{z-index:2}
+.br-root .br-game-layout .br-players.br-farm-arena{background:#a5cb5c url('./images/battle/festival.webp') center/100% 100% no-repeat;border:2px solid #724021;box-shadow:0 3px #57331e,0 9px 18px #793f2017}
+.br-root .br-game-layout .br-farm-arena .br-farm-scoreboard{background:linear-gradient(180deg,#432941,#25192a);border:3px solid #ffdb72;border-radius:12px;box-shadow:0 3px #683716,inset 0 0 0 2px #98603e;min-width:0;width:max-content;height:36px;padding:3px 15px;color:#fff8cb}
+.br-root .br-game-layout .br-farm-arena .br-farm-scoreboard:before,.br-root .br-game-layout .br-farm-arena .br-farm-scoreboard:after{content:"★";position:static;background:none;color:#ffc74e;font-size:13px;margin:0 7px;width:auto;height:auto;box-shadow:none;border:0}
+.br-farm-arena .br-player:has(.br-leader:not([hidden])) .br-mini-character{background:radial-gradient(ellipse,#fff8bb 10%,#ffda4088 46%,transparent 72%)}
+.br-root .br-farm-arena .fest-fire .br-mini-character>img{filter:drop-shadow(0 -3px 3px #ff7522) drop-shadow(0 0 4px #e75200)}
+.br-root .br-farm-arena .fest-gold .br-mini-character>img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 -3px 5px #ffce00) drop-shadow(0 0 6px #ffb319)}
+.br-farm-arena .br-score-pop:not(.is-miss):not(:empty):before{content:"★";color:#ffc62d;text-shadow:0 1px #ad600e}
+.br-farm-arena .fest-fast .br-score-pop:not(:empty):before{content:"⚡ SPEED ";color:#ffed90;font:900 9px system-ui;text-shadow:none}
+.br-farm-arena .fest-pass .br-score-pop:not(:empty):before{content:"★ 역전 ";color:#ffed90;font-size:10px}
+.br-farm-arena .br-player .br-score-pop{white-space:nowrap;z-index:6}
+.fest-banner,.fest-paper{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
+.fest-banner{display:grid;place-items:center}
+.fest-banner>b{font:clamp(32px,10vw,64px) BattleJua,sans-serif;color:#fff5a4;text-shadow:0 4px #b4420b,0 6px #542417,0 9px 14px #41221e88;-webkit-text-stroke:5px #6f3218;paint-order:stroke fill;animation:festStart 1s both}
+.fest-paper i{position:absolute;top:-10px;background:#ffde67;width:6px;height:11px;opacity:0}
+.fest-paper i:nth-child(3n){background:#ff6d7a}.fest-paper i:nth-child(3n+1){background:#78e6ff}
+.br-root .br-result-refined:has(.fest-prize){padding:9px}
+.fest-prize{position:relative;border-radius:17px;border:2px solid #44204c;isolation:isolate;overflow:hidden;text-align:center;background:#35224d url('./images/battle/awards.webp') center/100% 100% no-repeat;color:#fff7d3;box-shadow:0 3px #432443;margin-bottom:17px}
+.fest-title{position:relative;z-index:3;padding:12px 0 6px;color:#fff4b6;font:29px/1.1 BattleJua,sans-serif;text-shadow:0 3px #672722,0 4px 10px #3a1033}
+.fest-title small{display:block;font:900 10px/1.6 system-ui;letter-spacing:3px;color:#ffe4aa}
+.fest-stand{position:relative;display:flex;align-items:end;justify-content:center;gap:3px;margin:36px 9px 0}
+.fest-step{width:31%;max-width:178px;min-width:0;--delay:.35s;--metal:#c1dbef;--edge:#557090;--rise:73px}
+.fest-step.place-1{width:36%;--delay:.78s;--metal:#ffdc60;--edge:#ac521b;--rise:97px}
+.fest-step.place-3{--delay:0s;--metal:#e6a16e;--edge:#813627;--rise:56px}
+.fest-plinth{position:relative;border:2px solid var(--edge);border-radius:10px 10px 4px 4px;background:linear-gradient(110deg,#fff9,var(--metal) 45%,#fff2 75%,var(--metal)),var(--metal);min-height:var(--rise);box-shadow:inset 0 4px #fff9,inset 0 -6px #4f1c232c,0 5px #3f201d;color:#45271f;padding:7px 2px 10px;overflow-wrap:anywhere}
+.fest-plinth b,.fest-plinth strong{display:block;font-size:12px}
+.fest-plinth b{font:20px BattleJua,sans-serif}
+.fest-winners{position:relative;display:flex;justify-content:center;align-items:end;flex-wrap:wrap;margin-bottom:-3px;z-index:1}
+.fest-winners img,.fest-crowd img{width:min(74px,85%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 4px #52213566)}
+.place-1 .fest-winners img{width:min(95px,98%);filter:drop-shadow(0 0 9px #ffe58b)}
+.fest-winners img:not(:only-child){width:46%}
+.fest-stand .fest-step:only-child{width:90%;max-width:500px}
+.fest-step:only-child .fest-winners img:not(:only-child){width:23%;max-width:78px}
+.place-1 .fest-winners:before{content:"🏆";position:absolute;bottom:94%;font-size:28px;filter:drop-shadow(0 2px 4px #793411)}
+.fest-crowd{position:relative;z-index:2;display:flex;align-items:end;justify-content:center;gap:5px;min-height:25px;padding:5px 0 9px;background:linear-gradient(transparent,#15152da6)}
+.fest-crowd img{width:12%;max-width:58px}
+@media(prefers-reduced-motion:no-preference){
+ .br-stage .br-avatar-button>img{animation:festBreathe 2.6s ease-in-out infinite alternate}
+ .br-stage .br-podium:nth-child(even) .br-avatar-button>img{animation-delay:-1.5s}
+ .br-stage .br-arrive .br-character:after{animation:festPuff .65s ease-out!important}
+ .fest-prize:not(.fest-settled) .fest-step{animation:festStep .63s var(--delay) backwards}
+ .fest-crowd img{animation:festClap .8s ease-in-out 4 alternate}
+ .fest-crowd img:nth-child(even){animation-delay:.3s}
+ .fest-prize:not(.fest-settled) .fest-paper i,.fest-banner .fest-paper i{animation:festFall 2.1s var(--lag) both}
+ .fest-banner .fest-paper i{animation-duration:1.2s;animation-delay:0s}
+ .fest-prize:not(.fest-settled) .cb-fireworks b{animation:cb-firework 1.45s calc(.9s + var(--n)*.33s) 2}
+ .br-farm-arena .br-score-pop.is-miss:not(:empty):after{content:"";position:absolute;inset:-9px;z-index:-1;background:radial-gradient(ellipse,#7f7a82aa,transparent 70%);border-radius:50%}
+}
+@keyframes festStart{0%{transform:scale(1.7) rotate(-6deg);opacity:0}30%,68%{transform:scale(1) rotate(-5deg);opacity:1}100%{opacity:0;transform:scale(.72) translateY(-14px)}}
+@keyframes festClap{to{translate:0 -6px}}
+@keyframes festBreathe{to{translate:0 -3px}}
+@keyframes festPuff{0%{opacity:1;scale:.4}45%{opacity:1;background:#ffffe0aa;scale:1.3}100%{opacity:0;scale:1.6}}
+@keyframes festStep{0%{opacity:0;translate:0 80px}65%{translate:0 -8px}100%{opacity:1;translate:0}}
+@keyframes festFall{0%{opacity:0;transform:translateY(0)}10%,75%{opacity:.9}100%{opacity:0;transform:translate(var(--turn),410px) rotate(480deg)}}
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-score-pop{top:-3px}
+@media(max-width:1100px){
+ .br-game-layout:has(.br-farm-arena) .br-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .br-game-layout:has(.br-farm-arena) .br-options .br-btn{min-height:46px;padding:7px;gap:6px;overflow-wrap:anywhere}
+ .br-game-layout:has(.br-farm-arena) .br-prompt{min-height:48px;padding:8px 0}
+ .br-game-layout:has(.br-farm-arena) .br-question-card{padding:10px}
+ .br-game-layout:has(.br-farm-arena) .br-time-track{margin:5px 0}
+ .br-game-layout:has(.br-farm-arena) .br-answer-note{min-height:18px;margin:6px 0 0}
+}
+@media(max-width:700px) and (max-height:820px){
+ .br-root .br-game-layout .br-players.br-farm-arena{padding-block:53px 39px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]{--arena-avatar:46px;row-gap:4px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count]>.br-player{padding-top:25px}
+}
+.br-stage .br-podium.is-ready .br-character:before{opacity:1}
+.fest-winners img{filter:drop-shadow(0 0 5px #fff5b3)}

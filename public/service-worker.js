@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-253';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-254';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -18,6 +18,8 @@ const REQUIRED_ASSETS = [
   './images/battle/wood-scoreboard-v1.svg',
   './images/battle/farm-arena-v1.svg',
   './images/battle/citadel-v1.webp',
+  './images/battle/festival.webp',
+  './images/battle/awards.webp',
   './images/reactions/hansalmae-reactions-v1.webp',
   versioned('./battle-rooms.js'),
   versioned('./battle-rooms.css'),

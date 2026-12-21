@@ -105,7 +105,28 @@ function castleFeedback(r,visible){
  const notes=tie?[392,494,587,494]:victory?[392,523,659,784,659,784,1047,1047,1319,1568]:[440,392,330,294,220];
  effects.add(castleSound(notes,victory ? .14 : .22,victory ? .13 : .09));
 }
-async function music(){if(!active||document.hidden||!prefs.bgm||!ctx||ctx.state!=='running'||playing)return;if(castleMusic){
+let festivalPhase='';
+function festivalMusic(){
+ const calm=festivalPhase==='lobby'||festivalPhase==='awards';
+ const step=calm ? .29:festivalPhase==='final' ? .183:.225;
+ const tune=calm?[659,0,784,880,784,659,523,0,587,0,659,784,659,587,494,0,440,523,659,880,784,0,659,523,587,659,587,494,523,0,392,0]:
+ [523,659,784,0,1047,784,659,784,880,0,784,659,587,494,392,494,440,523,659,880,1047,880,784,659,587,784,988,784,659,587,523,392];
+ const rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.round(rate*step*tune.length),rate),a=b.getChannelData(0);
+ for(let n=0;n<tune.length;n++){
+  const bass=[131,131,98,98,110,87,98,131][n>>2]*(n%4===2?1.5:1);
+  for(let i=Math.round(rate*step*n);i<Math.round(rate*step*(n+1));i++){
+   const t=i/rate-n*step,u=t*2*Math.PI,f=tune[n]*u;
+   const note=(Math.sin(f)+.18*Math.sin(f*2))*Math.exp(-10*t);
+   const beat=n%2?0:.74*Math.sin(u*bass)*Math.exp(-7*t);
+   const tap=calm?0:(n%2 ? .16*Math.sin(u*5300):.55*Math.sin(u*(105-170*t)))*Math.exp(-38*t);
+   a[i]=Math.max(0,Math.min(1,t*200,(step-t)*150))*(note+beat+tap);
+  }
+ }
+ return source(b,calm ? .056:.068,true);
+}
+async function music(){if(!active||document.hidden||!prefs.bgm||!ctx||ctx.state!=='running'||playing)return;
+ if(festivalPhase){playing=festivalMusic();return;}
+ if(castleMusic){
  playing=castleSound([196,294,392,466,440,294,392,294,175,262,349,440,392,262,349,262,156,233,311,392,466,392,311,233,147,220,294,370,440,370,294,220],.22,.074,true);
  return;
  }
@@ -120,15 +141,28 @@ function unlock(){try{
  const resumed=ctx.resume(); // Called synchronously from a user gesture, before API awaits.
  Promise.resolve(resumed).then(()=>{if(prefs.sfx){load('correct');load('wrong');}if(prefs.bgm)load('bgm');music();}).catch(()=>{});
 }catch(_){}}
-function update(r,visible,siegeType){
+function update(r,visible,siegeType,streak=0,fast=false){
  const castle=r?.settings?.game==='castle';
  if(castle!==castleMusic){stop();castleMusic=castle;}
- const next=!!(visible&&!document.hidden&&r?.status==='playing'&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();castleFeedback(r,visible);
+ const phase=!castle&&r?.settings&&ctx?.createBuffer?
+  (r.status==='waiting'?'lobby':r.status==='finished'?'awards':r.status==='playing'?(r.round>=r.settings.count-3?'final':'play'):''):'';
+ const transition=phase!==festivalPhase;
+ if(transition){stop();festivalPhase=phase;}
+ const next=!!(visible&&!document.hidden&&(phase||r?.status==='playing')&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();castleFeedback(r,visible);
+ if(transition&&active&&prefs.sfx&&ctx?.state==='running'){
+  if(phase==='awards'&&!r.reason)effects.add(castleSound([392,523,659,784,0,784,880,988,1047,1319,1568],.15,.13));
+  if(phase==='play'||phase==='final')effects.add(castleSound(phase==='play'?[392,523,659,784]:[523,784,1047],.13,.11));
+ }
  const same=roomId===r?.id&&round===r?.round;roomId=r?.id||'';round=r?.round??-1;
  if(!r?.revealUntil||r.question?.correctId==null)return;
  const event=r.id+':'+r.round;if(seen===event)return;seen=event;
  // Do not replay old feedback when joining/resuming or when muted/hidden.
  if(!same||!active||!prefs.sfx||!ctx||ctx.state!=='running')return;
+ if(phase){
+  const hit=r.choice===r.question.correctId;
+  const notes=!hit?[330,247,196]:streak===5?[523,659,784,1047,1319,1568]:streak===3?[523,659,784,1047]:fast?[784,1047,1568]:[659,988];
+  effects.add(castleSound(notes,hit ? .105:.13,hit ? .13:.095));return;
+ }
  if(castle && (r.castle?.damage?.blue || r.castle?.damage?.red)){
   playSiege(r.castle,siegeType);
  }
