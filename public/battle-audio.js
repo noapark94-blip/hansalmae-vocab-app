@@ -13,6 +13,41 @@ async function load(name){if(Date.now()<(failed[name]||0))return null;if(buffers
 function stop(){generation++;if(playing){try{playing.stop();}catch(_){}playing=null;}for(const s of effects){try{s.stop();}catch(_){}}effects.clear();}
 function source(buffer,volume,loop){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;s.loop=loop;g.gain.value=volume;s.connect(g);g.connect(ctx.destination);s.onended=()=>{s.disconnect();g.disconnect();effects.delete(s);};s.start();return s;}
 let castleMusic=false,fanFareRoom='';
+// One mixed volley per reveal, even if both teams strike together.
+const siegeBuffers=new Map();
+function playSiege(state){
+ const collapse=state.blue===0||state.red===0;
+ const bolt=Object.values(state.effects||{}).some(v=>String(v).includes('번개'));
+ const key=Number(collapse)*2+Number(bolt);
+ if(!siegeBuffers.has(key)){
+  const rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,Math.ceil(rate*(collapse?1.85:1.02)),rate);
+  const data=buffer.getChannelData(0);
+  function burst(start,duration,hz,level,texture,cutoff){
+   let noise=0,phase=0;
+   const offset=Math.round(start*rate);
+   for(let j=0;j<duration*rate&&offset+j<data.length;j++){
+    const t=j/rate,q=t/duration;
+    noise+=cutoff*(Math.random()*2-1-noise);
+    phase+=2*Math.PI*hz*(.4+Math.exp(-7*q))/rate;
+    data[offset+j]+=level*Math.min(1,t*500)*(1-q)**3*(Math.sin(phase)+texture*noise);
+   }
+  }
+  burst(0,.34,bolt?960:155,.42,1.1,bolt?.75:.32);
+  burst(.45,.56,128,.56,1.45,.38);
+  if(bolt)for(let i=0;i<5;i++)burst(.45+i*.031,.08,730,.14,2,.9);
+  if(collapse){
+   burst(.51,1.33,92,.31,4,.08);
+   for(let i=0;i<45;i++){
+    const q=Math.random();
+    burst(.54+q*1.08,.05+.17*Math.random(),180+Math.random()*510,.17*(1-q*.7),1.6,.65);
+   }
+  }
+  for(let i=0;i<data.length;i++)data[i]=Math.tanh(data[i]);
+  siegeBuffers.set(key,buffer);
+ }
+ effects.add(source(siegeBuffers.get(key),.46,false));
+}
 function castleSound(notes,step,volume,loop=false){
  const rate=ctx.sampleRate;
  const buffer=ctx.createBuffer(1,Math.ceil(rate*step*notes.length),rate);
@@ -53,12 +88,12 @@ function update(r,visible){
  if(castle!==castleMusic){stop();castleMusic=castle;}
  const next=!!(visible&&!document.hidden&&r?.status==='playing'&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();castleFeedback(r,visible);
  const same=roomId===r?.id&&round===r?.round;roomId=r?.id||'';round=r?.round??-1;
- if(!r?.revealUntil||!r.question?.correctId)return;
+ if(!r?.revealUntil||r.question?.correctId==null)return;
  const event=r.id+':'+r.round;if(seen===event)return;seen=event;
  // Do not replay old feedback when joining/resuming or when muted/hidden.
  if(!same||!active||!prefs.sfx||!ctx||ctx.state!=='running')return;
  if(castle && (r.castle?.damage?.blue || r.castle?.damage?.red)){
-  effects.add(castleSound([142,98,65,43],.08,.19));
+  playSiege(r.castle);
  }
  const buffer=buffers[r.choice===r.question.correctId?'correct':'wrong'];if(buffer)effects.add(source(buffer,r.choice===r.question.correctId ? .55 : .35,false));
 }

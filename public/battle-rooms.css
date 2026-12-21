@@ -1211,3 +1211,7 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
  .br-game-layout:has(.cb-live) .br-options .br-btn>span{flex:0 0 18px;margin:0}
  .br-game-layout:has(.cb-live) .br-options .br-btn.is-correct:after{content:'✓'}
 }
+
+.cb-field>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cb-field:has(.cb-shot) .cb-embers.fallen{display:none}
+.cb-field:has(.cb-shot) .cb-keep.fallen:after{opacity:0}
