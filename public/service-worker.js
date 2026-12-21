@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-254';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-255';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -93,21 +93,21 @@ const OPTIONAL_ASSETS = [
   versioned('./school-content-teacher.js'),
   versioned('./teacher-settings.js'),
   versioned('./teacher-settings.css'),
-  './images/emblems/title-chick.png',
-  './images/emblems/title-collector.png',
-  './images/emblems/title-predator.png',
-  './images/emblems/title-holic.png',
-  './images/emblems/title-slayer.png',
-  './images/emblems/title-madman.png',
-  './images/emblems/title-dictionary.png',
-  './images/emblems/achievement-king.png',
-  './images/emblems/achievement-success.png',
-  './images/emblems/achievement-madness-max.png',
-  './images/emblems/achievement-conqueror.png',
-  './images/emblems/achievement-teacher-blessing.png',
-  './images/emblems/achievement-reborn.png',
-  './images/emblems/achievement-vocab-trainer.png',
-  './images/emblems/achievement-wrong-hunter.png'
+  './images/emblems/title-chick.webp',
+  './images/emblems/title-collector.webp',
+  './images/emblems/title-predator.webp',
+  './images/emblems/title-holic.webp',
+  './images/emblems/title-slayer.webp',
+  './images/emblems/title-madman.webp',
+  './images/emblems/title-dictionary.webp',
+  './images/emblems/achievement-king.webp',
+  './images/emblems/achievement-success.webp',
+  './images/emblems/achievement-madness-max.webp',
+  './images/emblems/achievement-conqueror.webp',
+  './images/emblems/achievement-teacher-blessing.webp',
+  './images/emblems/achievement-reborn.webp',
+  './images/emblems/achievement-vocab-trainer.webp',
+  './images/emblems/achievement-wrong-hunter.webp'
 ];
 
 self.addEventListener('install', function (event) {
@@ -166,6 +166,12 @@ self.addEventListener('fetch', function (event) {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Already open tabs may request a PNG after this worker takes control.
+  if (url.origin === self.location.origin && /\/images\/emblems\/[\w-]+\.png$/.test(url.pathname)) {
+    url.pathname = url.pathname.replace(/\.png$/, '.webp');
+    event.respondWith(caches.match(url.href).then(hit => hit || fetch(url.href)));
+    return;
+  }
   if (url.hostname.endsWith('.supabase.co')) return;
   const acceptsHtml = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
   if (acceptsHtml) {

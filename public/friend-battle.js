@@ -9,7 +9,7 @@
  const modes={engToKor:'영어 → 한글',korToEng:'한글 → 영어',mixed:'영한·한영 혼합'};
  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 3 6 6-3 3-6-6V3Zm16 0-6 6 3 3 6-6V3ZM8 14l-5 5m13-5 5 5M3 15l6 6m6 0 6-6M9 9l10 10M15 9 5 19"/></svg>';
  const button=(label,action,id='',cls='')=>'<button type="button" class="fb-btn '+cls+'" data-action="'+action+'" data-id="'+esc(id)+'">'+label+'</button>';
- function image(p){let src=String(p?.image||'');if(!/^\.\/images\/|^https:\/\//.test(src))src='./images/emblems/title-chick.png';return '<img class="fb-avatar" src="'+esc(src)+'" alt="" loading="lazy">';}
+ function image(p){let src=String(p?.image||'');if(!/^\.\/images\/|^https:\/\//.test(src))src='./images/emblems/title-chick.webp';return '<img class="fb-avatar" src="'+(esc((window.hsmEmblemUrl_||String)(src)))+'" alt="" loading="lazy">';}
  function person(p){return '<div class="fb-person">'+image(p)+'<div><strong>'+esc(p?.name||'친구')+'</strong><small>Lv.'+esc(p?.level||1)+' · '+esc(p?.title||'단어병아리')+'</small></div></div>';}
  function questionCount(s){return [10,20,30].includes(Number(s?.count))?Number(s.count):10;}
  function timeLimit(s){return [10,15,20].includes(Number(s?.seconds))?Number(s.seconds):10;}
