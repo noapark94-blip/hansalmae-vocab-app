@@ -13,7 +13,12 @@ const clockSamples=[],responseClocks=new WeakMap(),pendingSync=new Set();
 function clockSample(serverNow,sent,received){const rtt=Math.max(0,received-sent),sample={rtt,offset:new Date(serverNow).getTime()-(sent+received)/2};if(!Number.isFinite(sample.offset)||rtt>10000)return null;clockSamples.push(sample);if(clockSamples.length>8)clockSamples.shift();return clockSamples.reduce((a,b)=>a.rtt<=b.rtt?a:b).offset;}
 function syncPayload(payload){return {...payload,protocol:2,...(room&&room.id===payload.id&&room.preparedQuestion&&!document.hidden?{readyRound:room.round,syncToken:room.syncToken}: {})};}
 async function acknowledgePrepared(){const id=room?.id,token=room?.syncToken,version=epoch;if(!token||room.status!=='playing'||room.roundAt||room.members.some(m=>m.id===room.me&&m.loaded)||!room.preparedQuestion||document.hidden||!visible()||pendingSync.has(token))return;pendingSync.add(token);try{const data=await api('Poll',{id});if(version===epoch&&room?.id===id)accept(data);}catch(_){/* Normal polling retries a lost acknowledgement. */}finally{pendingSync.delete(token);}}
-function preparationLabel(){return room.soloWaitUntil?'친구의 재접속을 기다려요':room.preparing?'다음 문제를 준비하고 있어요':room.round===0?'곧 시작해요':'다음 문제';}
+function preparationLabel(){
+ if(castleMode()&&room.preparing&&!room.soloMode&&!room.canChooseSolo){
+  const left=Math.ceil((Date.parse(room.prepareDeadline)-Date.now()-offset)/1000);
+  return left>0?'문제 로딩 대기 · 최대 '+left+'초 남음':'참가자 준비 확인 중';
+ }
+ return room.soloWaitUntil?'친구의 재접속을 기다려요':room.preparing?'다음 문제를 준비하고 있어요':room.round===0?'곧 시작해요':'다음 문제';}
 
 const podiumFootGaps={"achievement-madness-max.png":8.398,"achievement-wrong-hunter.png":2.148,"title-dictionary.png":11.133,"title-predator.png":3.125,"title-slayer.png":7.617,"title-collector.png":7.031,"achievement-vocab-trainer.png":6.055,"achievement-king.png":4.297,"title-madman.png":11.133,"achievement-reborn.png":3.711,"title-chick.png":9.375,"title-holic.png":3.711,"achievement-conqueror.png":1.172,"achievement-success.png":8.008,"achievement-teacher-blessing.png":1.758};
 const emojis=['👏','😄','😭','🔥','😛'];
@@ -68,9 +73,11 @@ const teamLabel=side=>side==='blue'?'블루':'레드';
 function castleRoster(side,waitingRoom){
  const members=room.members.filter(m=>m.side===side&&!m.left);
  return '<div class="cb-roster">'+members.map(m=>{
-  const status=m.online===false?'연결 중':waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
+  const loading=!waitingRoom&&room.preparing&&!room.soloMode;
+  const pending=loading&&m.online!==false&&!m.loaded;
+  const status=m.online===false?'재접속 중':loading?(pending?'로딩 중':'완료'):waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
   const ready=waitingRoom&&m.online!==false&&m.ready;
-  return '<div class="cb-knight '+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
+  return '<div class="cb-knight '+(pending?'cb-loading ':'')+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
  }).join('')+'</div>';
 }
 // Draw in a shared 720 x 240 battlefield, mirrored for the blue fortress.
@@ -280,6 +287,13 @@ function updateRecovery(){
  else if(connectionLost){title='연결을 다시 이어가고 있어요';detail='자동으로 다시 연결해요. 진행 중인 문제 시간은 계속 흐릅니다.';}
  else if(room?.finalizing){title='결과를 정리하고 있어요';detail='마지막 문제를 마쳤어요. 친구의 재접속 확인 후 결과를 확정해요.';}
  else if(room?.soloMode){title='혼자 마무리 · 연습';detail='남은 문제를 풀어보세요. 대전 점수와 보상은 추가되지 않아요.';}
+ else if(waiting&&castleMode()&&!room.canChooseSolo){
+  const players=room.members.filter(m=>!m.left);
+  const pending=peers.filter(m=>!m.loaded);
+  const names=list=>list.map(m=>m.name+(m.id===room.me?'(나)':'')).join(', ');
+  title=peers.filter(m=>m.loaded).length+'/'+players.length+'명 로딩 완료';
+  detail=[pending.length?'로딩 중 · '+names(pending):'',missing.length?'재접속 중 · '+names(missing):''].filter(Boolean).join('  /  ')||'곧 시작해요.';
+ }
  else if(solo){title=remaining?'친구의 재접속을 기다려요':'혼자 남았어요';detail=remaining?remaining+'초 안에 돌아오면 함께 이어가요.':'연습으로 마무리하거나 대전을 종료할 수 있어요. 이번 대전은 보상 없이 종료돼요.';}
  else if(missing.length){title=missing.length===1?(missing[0].name||'친구')+'님 재접속 중':missing.length+'명 재접속 중';detail='대전은 계속돼요. 돌아온 친구는 현재 문제부터 참여해요.';}
  for(const [id,text] of [['brRecoveryTitle',title],['brRecoveryDetail',detail]]){const el=$(id);if(el&&el.textContent!==text)el.textContent=text;}
@@ -339,7 +353,7 @@ function updateArena(){
  const arena=current.querySelector('.br-players');
  const replacement=next.querySelector('.br-players');
  if(castleMode()){
-  const frame=JSON.stringify([room.round,room.revealUntil,room.castle,room.members.map(m=>[m.id,m.score,m.online,m.left])]);
+  const frame=JSON.stringify([room.round,room.revealUntil,room.castle,room.preparing,room.members.map(m=>[m.id,m.score,m.online,m.left,room.preparing&&m.loaded])]);
   if(arena.dataset.frame!==frame){
    replacement.dataset.frame=frame;
    if(room.revealUntil && arena.querySelector('.cb-board')?.dataset.volley===replacement.querySelector('.cb-board')?.dataset.volley){
@@ -386,10 +400,10 @@ function render(){if(!visible())return;if(room?.status!=='waiting')endChatKeyboa
 function tickBubbles(){if(!room)return;root.querySelectorAll('[data-bubble]').forEach(el=>{const item=bubbleEvents.get(el.dataset.bubble),msg=!chatMuted&&item&&item.until+300>Date.now()?item:null;const text=msg?.body||'';if(el.dataset.body!==text){el.dataset.body=text;el.replaceChildren();const copy=document.createElement('span');if(msg?.kind==='emoji'&&emojis.includes(text)){copy.innerHTML=reactionArt(text);el.setAttribute('aria-label',reactionLabels[emojis.indexOf(text)]);}else{copy.textContent=text;el.removeAttribute('aria-label');}el.appendChild(copy);}el.classList.toggle('is-text',msg?.kind==='text');el.classList.toggle('is-showing',!!msg&&msg.until>Date.now());});}
 function tick(){window.HSMBattleAudio?.update(room,!!visible(),siegeType);tickBubbles();tickClock();}
 function tickClock(){updateRecovery();if(!visible()||room?.status!=='playing')return;
- if(room.preparing){const c=$('brCountdown'),t=$('brTimer');if(c)c.textContent='· · ·';if(t)t.textContent='준비 중';const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label)label.textContent=preparationLabel();const fill=$('brTimeFill');if(fill)fill.style.transform='scaleX(1)';return;}
+ if(room.preparing){const c=$('brCountdown'),t=$('brTimer');if(c)c.textContent='· · ·';if(t)t.textContent='준비 중';const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label&&label.textContent!==preparationLabel())label.textContent=preparationLabel();const fill=$('brTimeFill');if(fill)fill.style.transform='scaleX(1)';return;}
  const now=Date.now()+offset,start=new Date(room.roundAt).getTime(),remaining=Math.max(0,(new Date(room.deadline)-now)/1000),count=$('brCountdown'),timer=$('brTimer');
  if(room.syncEnabled&&!room.question&&room.preparedQuestion&&room.roundAt&&now>=start){room.question=room.preparedQuestion;signature='';render();return;}
- const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label)label.textContent=preparationLabel();
+ const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label&&label.textContent!==preparationLabel())label.textContent=preparationLabel();
  const setText=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text;};
  setText(count,now<start?String(Math.max(1,Math.ceil((start-now)/1000))):'곧 시작');
  setText(timer,room.finalizing?'결과 정리':room.revealUntil?'정답 확인':now<start?'준비':Math.ceil(remaining)+'초');

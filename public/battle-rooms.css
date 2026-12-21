@@ -1316,3 +1316,6 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 @keyframes cb-coals{to{opacity:.55;transform:scaleY(1.45)}}
 @keyframes cb-dusk{from{filter:saturate(1) brightness(1.1)}}
 @media(prefers-reduced-motion:reduce){.cb-outcome *{animation:none!important}}
+.cb-live .cb-knight.cb-loading{background:#493021;box-shadow:inset 0 0 0 1px #ffc962}
+.cb-live .cb-knight.cb-loading small{color:#ffe08b;font-weight:700}
+.br-root:has(.cb-live) #brRecoveryDetail{overflow-wrap:anywhere;word-break:keep-all}
