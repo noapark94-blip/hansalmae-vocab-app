@@ -44,11 +44,39 @@ const previousAnswers = new Map(Object.entries({
   "중등|69|electronic": "Electronic",
   "중등|70|section": "Section",
 }));
+const versionTwoAnswers = new Map(Object.entries({
+  "고등|14|otherwise": "otherwise",
+  "고등|14|nonetheless": "nonetheless",
+  "고등|33|society": "Society",
+  "고등|34|communism": "Communism",
+  "고등|35|vast": "vast",
+  "수능|19|maintain": "maintains",
+  "중등|3|space": "Space",
+  "중등|22|social": "Social",
+  "중등|27|attendance": "Attendance",
+  "중등|28|finally": "Finally",
+  "중등|34|northern": "Northern",
+  "중등|36|southern": "Southern",
+  "중등|37|reality": "reality",
+  "중등|39|construction": "construction",
+  "중등|43|eastern": "Eastern",
+  "중등|48|otherwise": "otherwise",
+  "중등|57|pure": "pure",
+  "중등|62|inner": "Inner",
+  "중등|63|marine": "Marine",
+  "중등|65|digestion": "digestion",
+  "중등|66|teamwork": "Teamwork",
+  "중등|66|physics": "Physics",
+  "중등|68|carbon": "Carbon",
+  "중등|70|malnutrition": "Malnutrition",
+  "중등|70|meantime": "Meantime"
+}));
 export function exampleGradingKey(row,version) {
-  if(version!==1 && version!==2) return row.example_answer || row.word;
-  if(version===1){
+  if (![1,2,3].includes(version)) return row.example_answer || row.word;
+  if (version < 3 && row.source !== 'manual') {
     const book=String(row.word_sets?.name||'').replace(/단어(?:DB)?$/,'');
-    const previous=previousAnswers.get(book+'|'+key(row.day,row.word));
+    const id=book+'|'+key(row.day,row.word);
+    const previous=(version===1 && previousAnswers.get(id)) || versionTwoAnswers.get(id);
     if(previous) return previous;
   }
   return exampleFields(row).exampleAnswer;
@@ -64,7 +92,7 @@ export function exampleFields(row,book=row.word_sets?.name) {
   const translation=record?.[7] || row.translation || '';
   const exampleAnswer=record?.[2] || row.example_answer || row.word;
   if(record && blank(example,exampleAnswer)) {
-    return {...(word!==row.word ? {word} : {}),example,translation,exampleAnswer,exampleHighlight:record[3],examplePos:record[4],exampleOptions:record[5],exampleVersion:2};
+    return {...(word!==row.word ? {word} : {}),example,translation,exampleAnswer,exampleHighlight:record[3],examplePos:record[4],exampleOptions:record[5],exampleVersion:3};
   }
   return {example:row.example||'',translation:row.translation||'',exampleAnswer:row.example_answer||row.word};
 }

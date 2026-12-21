@@ -56,9 +56,15 @@ for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],[
 }
 const changed={day:10,word:'satisfy',word_sets:{name:'고등단어DB'}};
 const attempt={word:changed.word,day:changed.day,sheetName:'고등단어DB',type:'example'};
-for (const [exampleVersion,answer] of [[1,'satisfied'],[2,'satisfy']]){
+for (const [exampleVersion,answer] of [[1,'satisfied'],[2,'satisfy'],[3,'satisfy']]){
   assert.equal(gradeEvidence([{...attempt,exampleVersion,answer}],[changed]).score,100);
   assert.equal(gradeEvidence([{...attempt,exampleVersion,answer:'invented'}],[changed]).score,0);
+}
+const maintain={day:19,word:'maintain',word_sets:{name:'수능단어DB'}};
+for (const [exampleVersion,answer] of [[1,'maintains'],[2,'maintains'],[3,'maintain']]){
+ const item={...attempt,day:19,word:'maintain',sheetName:'수능단어DB',exampleVersion,answer};
+ assert.equal(gradeEvidence([item],[maintain]).score,100);
+ assert.equal(gradeEvidence([{...item,answer:answer==='maintain'?'maintains':'maintain'}],[maintain]).score,0);
 }
 const old={word:'Artic',day:67,word_sets:{name:'중등단어DB'},meaning:'북극의'};
 assert.equal(exampleFields(old).word,'Arctic');
