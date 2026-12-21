@@ -15,10 +15,15 @@ function source(buffer,volume,loop){const s=ctx.createBufferSource(),g=ctx.creat
 let castleMusic=false,fanFareRoom='';
 // One mixed volley per reveal, even if both teams strike together.
 const siegeBuffers=new Map();
-function playSiege(state){
+function playSiege(state,siegeType){
  const collapse=state.blue===0||state.red===0;
- const bolt=Object.values(state.effects||{}).some(v=>String(v).includes('번개'));
- const key=Number(collapse)*2+Number(bolt);
+ const types=new Set();
+ for(const side of ['blue','red']){
+  if(!state.damage?.[side])continue;
+  const effect=state.effects?.[side]||'';
+  for(const part of effect.split('·'))types.add(siegeType(part));
+ }
+ const key=[collapse,...Array.from(types).sort()].join('/');
  if(!siegeBuffers.has(key)){
   const rate=ctx.sampleRate;
   const buffer=ctx.createBuffer(1,Math.ceil(rate*(collapse?1.85:1.02)),rate);
@@ -33,9 +38,35 @@ function playSiege(state){
     data[offset+j]+=level*Math.min(1,t*500)*(1-q)**3*(Math.sin(phase)+texture*noise);
    }
   }
-  burst(0,.34,bolt?960:155,.42,1.1,bolt?.75:.32);
-  burst(.45,.56,128,.56,1.45,.38);
-  if(bolt)for(let i=0;i<5;i++)burst(.45+i*.031,.08,730,.14,2,.9);
+  for(const type of types){
+   switch(type){
+    case 'arrow':
+    case 'fire':
+     burst(0,.15,630,.36,.44,.85);
+     burst(.06,.38,1470,.085,1.4,.45);
+     burst(.45,.18,274,.48,1.8,.56);
+     if(type==='fire'){
+      burst(.04,.51,222,.21,3,.34);
+      for(let i=0;i<7;i++)burst(.45+i*.045,.11,920,.12,2,.89);
+     }
+     break;
+    case 'cannon':
+     burst(0,.34,155,.42,1.1,.32);
+     burst(.45,.56,128,.56,1.45,.38);
+     break;
+    case 'bolt':
+     burst(.15,.29,1290,.26,1.5,.9);
+     for(let i=0;i<5;i++)burst(.43+i*.031,.08,730,.26,2,.9);
+     burst(.46,.55,164,.46,2,.32);
+     break;
+    case 'meteor':
+     burst(0,.51,780,.29,1.6,.48);
+     burst(.22,.44,290,.35,2,.22);
+     burst(.45,.56,100,.69,2.1,.21);
+     burst(.54,.45,164,.37,1.9,.32);
+     break;
+   }
+  }
   if(collapse){
    burst(.51,1.33,92,.31,4,.08);
    for(let i=0;i<45;i++){
@@ -44,6 +75,7 @@ function playSiege(state){
    }
   }
   for(let i=0;i<data.length;i++)data[i]=Math.tanh(data[i]);
+  if(siegeBuffers.size>=8)siegeBuffers.delete(siegeBuffers.keys().next().value);
   siegeBuffers.set(key,buffer);
  }
  effects.add(source(siegeBuffers.get(key),.46,false));
@@ -83,7 +115,7 @@ function unlock(){try{
  const resumed=ctx.resume(); // Called synchronously from a user gesture, before API awaits.
  Promise.resolve(resumed).then(()=>{if(prefs.sfx){load('correct');load('wrong');}if(prefs.bgm)load('bgm');music();}).catch(()=>{});
 }catch(_){}}
-function update(r,visible){
+function update(r,visible,siegeType){
  const castle=r?.settings?.game==='castle';
  if(castle!==castleMusic){stop();castleMusic=castle;}
  const next=!!(visible&&!document.hidden&&r?.status==='playing'&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();castleFeedback(r,visible);
@@ -93,7 +125,7 @@ function update(r,visible){
  // Do not replay old feedback when joining/resuming or when muted/hidden.
  if(!same||!active||!prefs.sfx||!ctx||ctx.state!=='running')return;
  if(castle && (r.castle?.damage?.blue || r.castle?.damage?.red)){
-  playSiege(r.castle);
+  playSiege(r.castle,siegeType);
  }
  const buffer=buffers[r.choice===r.question.correctId?'correct':'wrong'];if(buffer)effects.add(source(buffer,r.choice===r.question.correctId ? .55 : .35,false));
 }

@@ -1142,16 +1142,43 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .cb-embers i:nth-child(2){left:59%;height:26%;animation-delay:-.25s}
 .cb-embers i:last-child{left:48%;bottom:36%;height:17%;animation-delay:-.38s}
 .cb-red .cb-embers{transform:scaleX(-1)}
-.cb-embers.cracked i:not(:first-child){display:none}
-.cb-embers.cracked i{height:12%}
-.cb-shot{position:absolute;z-index:4;left:43%;top:48%;width:16px;height:16px;border-radius:50%;background:#fffde6;box-shadow:0 0 0 3px #ff9632,0 0 16px 8px #ffc54b;--launch:120%;animation:cb-flight .48s ease-in both}
-.cb-red .cb-shot{--launch:-120%;left:53%;top:61%}
-.cb-shot.bolt{box-shadow:0 0 0 3px #84eeff,0 0 20px 12px #428bff}
+.cb-scars,.cb-shot,.cb-sky,.cb-scars svg,.cb-shot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cb-blue .cb-scars,.cb-blue .cb-shot{transform:scaleX(-1)}
+.cb-scars{overflow:hidden}
+.cb-sky{background:url('./images/battle/citadel-v1.webp') center/500% 100% no-repeat;clip-path:polygon(47% 0,91% 0,91% 17%,74% 16%,70% 20%,67% 17%,64% 23%,60% 20%,57% 24%,47% 19%);mask-image:linear-gradient(90deg,transparent 47%,black 56% 81%,transparent 91%)}
+.cb-blue .cb-sky{transform:translateX(16%) scaleX(-1)}
+.cb-shot.meteor .cb-fly.cannon{animation-name:cb-low-shot}
+@keyframes cb-low-shot{0%{transform:translate(-190px,128px)}65%{transform:translate(14px,130px)}94%{opacity:1}100%{transform:translate(170px,147px);opacity:0}}
+.cb-scars.burning:before{content:"";position:absolute;inset:0;background:url('./images/battle/citadel-v1.webp') 46% center/500% 100% no-repeat;clip-path:polygon(24% 14%,51% 14%,51% 28%,43% 30%,43% 40%,46% 43%,42% 47%,44% 52%,40% 56%,42% 65%,37% 63%,34% 69%,31% 66%,26% 69%,23% 61%)}
+.cb-scars.burning svg path:nth-child(-n+2){clip-path:inset(0 0 0 46%)}
+.cb-smoke{position:absolute;left:64%;top:20%;width:17%;aspect-ratio:1}
+.burning .cb-smoke{left:34%;top:60%;width:22%}
+.cb-smoke i{position:absolute;inset:0;background:radial-gradient(circle,#382934 10%,#644652bf 42%,transparent 71%);animation:cb-plume 1.8s ease-out infinite;transform:translate(-50%,-70%)}
+.cb-smoke i:nth-child(2){animation-delay:-.6s}
+.cb-smoke i:last-child{animation-delay:-1.2s}
+@keyframes cb-plume{from{transform:translate(-50%,-40%) scale(.6)}to{transform:translate(15%,-170%) scale(1.6);opacity:0}}
+.cb-shot{z-index:4;clip-path:inset(0 -100%)}
+.cb-shot svg{overflow:visible}
+.cb-fly{animation:cb-arc .45s linear both;filter:drop-shadow(0 2px 3px #4e1727)}
+.cb-fly.fire,.cb-fly.cannon,.cb-fly.meteor{filter:drop-shadow(0 0 9px #ff8b13)}
+.cb-fly.meteor{animation-name:cb-meteor}
+.cb-strike{animation:cb-zap .56s both;filter:drop-shadow(0 0 12px #255dff)}
+@keyframes cb-arc{
+ 0%{transform:translate(-190px,125px) rotate(-26deg)}
+ 50%{transform:translate(-14px,56px)}
+ 94%{opacity:1}
+ 100%{transform:translate(177px,130px) rotate(28deg);opacity:0}
+}
+@keyframes cb-meteor{
+ 0%{transform:translate(51px,-49px) rotate(55deg)}
+ 94%{opacity:1}
+ 100%{transform:translate(177px,130px) rotate(55deg);opacity:0}
+}
+@keyframes cb-zap{0%,40%{opacity:0;transform:scaleY(.05)}65%,84%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
 .cb-hit{position:absolute;z-index:6;top:35%;left:48%;color:#fff599;background:#351530eb;box-shadow:0 2px 0 #25162f,0 0 10px #ff863a;border:1px solid #ffce68;padding:5px 8px;white-space:nowrap;border-radius:10px;font:15px BattleJua,sans-serif;transform:translateX(-50%);animation:cb-pop 1.45s both}
 .cb-field:has(.cb-shot) .cb-keep{animation:cb-impact .32s .45s}
 @keyframes cb-burn{to{transform:scaleY(1.3) skew(-12deg)}}
 @keyframes cb-impact{20%{filter:brightness(2.3)}50%{filter:brightness(.65)}}
-@keyframes cb-flight{from{left:calc(48% + var(--launch))}50%{transform:translateY(-22px)}90%{opacity:1}to{opacity:0}}
 @keyframes cb-pop{0%,30%,100%{opacity:0}36%,90%{opacity:1;transform:translate(-50%,-6px)}}
 @media(max-width:360px){
  .cb-health{padding:5px}.cb-health>div:first-child{font-size:12px}

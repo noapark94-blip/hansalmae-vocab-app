@@ -153,9 +153,39 @@ if(fall)particles.slice(0,68).forEach(([u,v,w,m],i)=>{
 if(fall&&d>.97)for(let i=0;i<14;i++){let x=477+13*i,r=10+6*Math.sin(8*t+i);glow(x,172,r+6,'#ff5500fe');glow(x,172,r*.66,'#fff537ff')}
 }
 function fortress(hp){
- const stage=hp===0?'fallen':hp<=200?'burning':hp<=500?'cracked':'';
+ const stage=hp===0?'fallen':hp<=250?'burning':hp<=500?'broken':hp<=750?'cracked':'';
+ const ruin=stage==='burning',roof=ruin||stage==='broken';
+ const cracks='M107 110l11 12 -7 8 13 9 -7 18 14 9 -4 12 M117 155l-17 -7 -6 5 M263 106l-8 10 9 14 -10 8 8 11 -8 22 M262 149l16 -11 10 5 M186 62l8 9 -5 8 8 11';
+ const rubble=ruin?'M94 160l14 -7 20 7 8 -12 14 11 9 21H82Z':'M210 44l12 -5 12 7 11 -8 7 13 -5 8 -36 -3Z';
  return '<div aria-hidden="true" class="cb-keep '+stage+'"></div>'+
-   (hp<=500?'<div aria-hidden="true" class="cb-embers '+stage+'"><i></i><i></i><i></i></div>':'');
+  (stage&&hp>0?'<div aria-hidden="true" class="cb-scars '+stage+'">'+
+   (roof?'<div class="cb-sky"></div>':'')+
+   '<svg viewBox="0 0 360 240" fill="none" stroke-linejoin="round">'+
+   '<path d="'+cracks+'" stroke="#ffe9bd" stroke-width="7" transform="translate(2 1)"/><path d="'+cracks+'" stroke="#48233a" stroke-width="5"/>'+
+   (roof?'<path d="'+rubble+'" fill="#93503f" stroke="#542e3a" stroke-width="4"/>'+
+    (ruin?'<path d="M85 165l19 -9 14 7 -7 12z M126 159l12 -11 14 16 -18 7z M109 176l13 -12 17 13z" fill="#ebb375" stroke="#653742" stroke-width="3"/>':''):'')+
+   '</svg>'+(roof?'<div class="cb-smoke"><i></i><i></i><i></i></div>':'')+'</div>':'')+
+  (ruin?'<div aria-hidden="true" class="cb-embers burning"><i></i><i></i><i></i></div>':'');
+}
+function siegeType(effect=''){
+ if(effect.includes('합동'))return 'meteor';
+ if(effect.includes('번개'))return 'bolt';
+ if(effect.includes('대포'))return 'cannon';
+ return effect.includes('속공')?'fire':'arrow';
+}
+const lightning='<path d="M178 -9L138 66 170 60 143 98 164 93 153 140 206 71 183 75 226 35 186 44 212 -9Z" fill="#fff" stroke="#57dfff" stroke-width="5"/><path d="M160 64l-29 14 -12 25 M195 51l26 22 21 -1" stroke="#d5ffff" stroke-width="4" fill="none"/>';
+function projectile(effect){
+ const type=siegeType(effect);
+ const fire=type==='fire',meteor=type==='meteor',cannon=type==='cannon';
+ const arrow='<path d="M-83 -3H-18V3H-83L-104 13 -98 0 -104 -13Z" fill="#ffda6b" stroke="#552432" stroke-width="3"/><path d="M3 0L-30 -13 -24 0 -30 13Z" fill="white" stroke="#402440" stroke-width="4"/>';
+ const flame='<path d="M-135 0L-51 -10 -79 -21 -29 -16Q12 -30 12 0Q10 26 -43 18L-75 23 -53 11Z" fill="#ff4e0a"/><path d="M-93 0L-16 -12Q16 0 -16 12Z" fill="#ffec47"/>';
+ const rock='<circle r="23" fill="#322337" stroke="#ffcb58" stroke-width="5"/><path d="M-18 -3Q-11 -21 6 -16" fill="none" stroke="#fff4bd" stroke-width="5"/>';
+ const sprite=meteor?'<g transform="scale(1.65)">'+flame+rock+'<path d="M-12 -16L-5 -3 -11 12 M-5 -3L14 7" fill="none" stroke="#ff8532" stroke-width="4"/></g>':
+  cannon?flame+rock:type==='bolt'?'':(fire?flame:'')+arrow;
+ const bolt=effect.includes('번개')?'<g class="cb-strike">'+lightning+'</g>':'';
+ const extra=meteor&&effect.includes('대포')?'<g class="cb-fly cannon">'+rock+'</g>':'';
+ return '<div aria-hidden="true" class="cb-shot '+type+'"><svg viewBox="0 0 360 240">'+extra+
+  (sprite?'<g class="cb-fly '+type+'">'+sprite+'</g>':'')+bolt+'</svg></div>';
 }
 function castleBoard(waitingRoom=false){
  const state=room.castle||{};
@@ -166,7 +196,7 @@ function castleBoard(waitingRoom=false){
   const attacker=side==='red'?'blue':'red';
   const damage=Number(state.damage?.[attacker])||0;
   const effect=state.effects?.[attacker]||'';
-  const shot=damage&&room.revealUntil&&room.status==='playing'?'<div class="cb-shot '+(effect.includes('번개')?'bolt':'')+'"></div><div class="cb-hit">'+esc(effect)+' −'+damage+'</div>':'';
+  const shot=damage&&room.revealUntil&&room.status==='playing'?projectile(effect)+'<div class="cb-hit">'+esc(effect)+' −'+damage+'</div>':'';
   return '<section class="cb-side cb-'+side+'"><div class="cb-health"><div><b>'+teamLabel(side)+(me?.side===side?' · 내 팀':'')+'</b><strong>'+hp+' HP</strong></div><div class="cb-meter"><i style="width:'+hp/10+'%"></i></div></div><div class="cb-field">'+fortress(hp)+shot+'</div>'+castleRoster(side,waitingRoom)+'</section>';
  }).join('');
  return '<div data-volley="'+esc(JSON.stringify([room.id,room.round,room.revealUntil,state.blue,state.red]))+'" class="cb-board'+(waitingRoom?' cb-camp':'')+'">'+sides+'<span class="cb-versus">VS</span></div>'+
@@ -326,7 +356,7 @@ function render(){if(!visible())return;if(room?.status!=='waiting')endChatKeyboa
  }if(castleMode())drawSiege();}if(room)renderChat(chat);showRoundFeedback();tick();ensureAnimation();}
 
 function tickBubbles(){if(!room)return;root.querySelectorAll('[data-bubble]').forEach(el=>{const item=bubbleEvents.get(el.dataset.bubble),msg=!chatMuted&&item&&item.until+300>Date.now()?item:null;const text=msg?.body||'';if(el.dataset.body!==text){el.dataset.body=text;el.replaceChildren();const copy=document.createElement('span');if(msg?.kind==='emoji'&&emojis.includes(text)){copy.innerHTML=reactionArt(text);el.setAttribute('aria-label',reactionLabels[emojis.indexOf(text)]);}else{copy.textContent=text;el.removeAttribute('aria-label');}el.appendChild(copy);}el.classList.toggle('is-text',msg?.kind==='text');el.classList.toggle('is-showing',!!msg&&msg.until>Date.now());});}
-function tick(){window.HSMBattleAudio?.update(room,!!visible());tickBubbles();tickClock();}
+function tick(){window.HSMBattleAudio?.update(room,!!visible(),siegeType);tickBubbles();tickClock();}
 function tickClock(){updateRecovery();if(!visible()||room?.status!=='playing')return;
  if(room.preparing){const c=$('brCountdown'),t=$('brTimer');if(c)c.textContent='· · ·';if(t)t.textContent='준비 중';const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label)label.textContent=preparationLabel();const fill=$('brTimeFill');if(fill)fill.style.transform='scaleX(1)';return;}
  const now=Date.now()+offset,start=new Date(room.roundAt).getTime(),remaining=Math.max(0,(new Date(room.deadline)-now)/1000),count=$('brCountdown'),timer=$('brTimer');
