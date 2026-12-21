@@ -1,11 +1,22 @@
 // Use plain Korean labels for quizzes. The stored value is always the answer key.
 function label(value) {
   const raw = String(value ?? '');
-  if (!/[가-힣]/.test(raw)) return raw;
+  // English headwords may themselves include an alternative spelling or synonym.
+  // Keep grammatical variants such as "lie (lay-lain-lying)" distinct.
+  if (!/[가-힣]/.test(raw)) {
+    return raw.replace(/\s*[(\[]?\s*(?:=|↔|⇔|≠)\s*[A-Za-z].*$/s,'').trim() || raw;
+  }
+  // Some school lists put the actual definition inside a base-form note.
+  const inflection = raw.match(/^\s*([a-zA-Z'-]+)의\s*(과거형|과거분사형?|복수형)\s*\(\s*\1\s*[:：]\s*([^()]+)\)\s*$/i);
+  if (inflection) return label(inflection[3])+' ('+inflection[2]+')';
+  if (/^[a-zA-Z]/.test(raw) && /\((?:명사|동사|형용사|부사)\)/.test(raw)) {
+    return raw.replace(/\((?:명사|동사|형용사|부사)\)/g,'').trim();
+  }
   const clean = raw
     .replace(/[（(](?:[^()（）]|[(（][^()（）]*[)）])*[)）]|\[[^\]]*\]/g,
-      note => /[a-zA-Z↔⇔≠=]|반의어|유의어|동의어|반대말/.test(note) ? '' : note)
+      note => /[a-zA-Z↔⇔≠=]|(?:반의어|유의어|동의어|반대말)\s*[:：]/.test(note) ? '' : note)
     .replace(/(?:↔|⇔|≠|=|(?:반의어|유의어|동의어|반대말)\s*[:：])\s*[a-zA-Z][a-zA-Z' -]*/g,' ')
+    .replace(/[\[(]\s*$/,'')
     .replace(/\b[A-Za-z]+(?=\(\d+월\))/g,'')
     .replace(/[ \t]+([,;./\n])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
   return /[가-힣]/.test(clean) ? clean : raw;
@@ -18,17 +29,20 @@ for (const pair of `increase decrease|rise fall|high low|large small|big small|h
   pairs.add(a+'|'+b); pairs.add(b+'|'+a);
 }
 function entry(row) {
-  const word = key(row.word);
+  const word = key(label(row.word));
   const links = new Set();
-  for (const m of String(row.meaning).matchAll(/(?:↔|⇔|≠|=|반의어[:：]?|유의어[:：]?|동의어[:：]?)\s*([a-zA-Z][a-zA-Z ,'-]*)/g)) {
+  for (const m of (row.word + " " + row.meaning).matchAll(/(?:↔|⇔|≠|=|반의어[:：]?|유의어[:：]?|동의어[:：]?)\s*([a-zA-Z][a-zA-Z ,'-]*)/g)) {
     for (const item of m[1].split(',')) links.add(key(item));
   }
   return {word, links, meaning:key(label(row.meaning))};
 }
+function prefixed(a,b) {
+  return b.length>=3 && a.length>b.length && a.endsWith(b)
+    && /^(?:un|in|im|ir|il|dis|non|mis)-?$/.test(a.slice(0,-b.length));
+}
 function linked(a,b) {
   return a.links.has(b.word) || b.links.has(a.word) || pairs.has(a.word+'|'+b.word)
-    || /^(?:un|in|im|ir|il|dis|non|mis)-?$/.test(a.word.slice(0,a.word.length-b.word.length)) && a.word.endsWith(b.word) && b.word.length>=3
-    || /^(?:un|in|im|ir|il|dis|non|mis)-?$/.test(b.word.slice(0,b.word.length-a.word.length)) && b.word.endsWith(a.word) && a.word.length>=3;
+    || prefixed(a.word,b.word) || prefixed(b.word,a.word);
 }
 function answer(row,mode) {
   return mode==='engToKor' ? row.meaning : mode==='example' ? row.exampleAnswer || row.word : row.word;

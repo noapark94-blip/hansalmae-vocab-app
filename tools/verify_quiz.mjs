@@ -26,6 +26,14 @@ for (const mode of ['engToKor','korToEng','mixed']) {
    assert.doesNotMatch([q.prompt,...q.options.map(o=>o.text)].join(' '),/[↔=]/);
  }
 }
+assert.equal(label('a lot of = lots of'),'a lot of');
+assert.equal(label('sought'),'sought');
+assert.equal(label('seek의 과거형 (seek: 추구하다, 찾다)'),'추구하다, 찾다 (과거형)');
+assert.equal(label('1. 동의어[유의어]의 2. 아주 밀접한'),'1. 동의어[유의어]의 2. 아주 밀접한');
+assert.equal(label('devote yourself to N(명사)'),'devote yourself to N');
+assert.equal(label('페달/ 페달을 밟다['),'페달/ 페달을 밟다');
+assert.equal(label('lie (lay-lain-lying)'),'lie (lay-lain-lying)');
+assert.equal(label('A에게 B를 떠올리게 하다'),'A에게 B를 떠올리게 하다');
 const same=a=>a;
 assert.deepEqual(wrong(rows[0],rows,'korToEng',same),['book','client','odd']);
 assert.deepEqual(wrong(rows[2],rows,'korToEng',same),['impossible','client','odd']);
