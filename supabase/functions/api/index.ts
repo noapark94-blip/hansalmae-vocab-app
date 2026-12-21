@@ -565,6 +565,7 @@ async function saveResult(token: unknown, result: any) {
   if (!Array.isArray(evidence) || !evidence.length || evidence.length > 2000) throw new Error("답안 정보가 없습니다. 앱을 업데이트한 뒤 시험을 다시 시작해주세요.");
   const candidates: any[] = [];
   const words = [...new Set(evidence.map((x: any) => str(x.word)))];
+  if (words.includes("Arctic") && !words.includes("Artic")) words.push("Artic");
   for (let offset=0; offset<words.length; offset+=50) {
     const batch=words.slice(offset,offset+50);
     for (const table of [result.source === "personal" ? "vocabulary_items" : ["wrong","smart"].includes(result.source) ? "wrong_words" : "words"]) {

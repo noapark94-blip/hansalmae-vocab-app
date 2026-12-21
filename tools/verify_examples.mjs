@@ -2,7 +2,7 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import {blank,exampleChoices,wrong} from '../supabase/functions/_shared/quiz.mjs';
-import {exampleFields} from '../supabase/functions/api/example-bank.mjs';
+import {catalogSpelling,exampleFields} from '../supabase/functions/api/example-bank.mjs';
 import {gradeEvidence} from '../supabase/functions/api/grading.mts';
 import {JSDOM} from 'jsdom';
 const api=readFileSync('supabase/functions/api/index.ts','utf8');
@@ -15,11 +15,22 @@ for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],[
  assert.equal(list.length,length);
  const raw=fixtures?.filter(r=>r.b===book);
  const sheetName=book+'단어DB';
+ const seen=new Set();
  const words=list.map(([day,word,answer,hint,pos,pool,e,t],index)=>{
   const data=raw?.[index];
-  if(data){assert.equal(day,data.d);assert.equal(word,data.w);}
-  const row={word,day,meaning:data?.m||'뜻',example:data?.e||e||'Here: '+answer+'.',translation:data?.t||t||hint,word_sets:{name:sheetName},enabled:true,position:index+1,example_answer:data?.a};
+  if(data){assert.equal(day,data.d);assert.equal(word,catalogSpelling(data.w,day,book));}
+  const row={word:data?.w||word,day,meaning:data?.m||'뜻',example:data?.e||e||'Here: '+answer+'.',translation:data?.t||t||hint,word_sets:{name:sheetName},enabled:true,position:index+1,example_answer:data?.a};
   const fields=exampleFields(row);
+  assert.equal(fields.word||row.word,word);
+  if(data || e){
+    assert(!seen.has(fields.example),fields.example);
+    seen.add(fields.example);
+    assert.equal(fields.translation.split(hint).length,2,word);
+    for(const alternative of pool) {
+      assert.equal(alternative[0]===alternative[0].toUpperCase(),answer[0]===answer[0].toUpperCase(),word);
+      assert(!blank(fields.example,alternative),word+' contains '+alternative);
+    }
+  }
   assert.equal(fields.exampleAnswer,answer,word);
   assert(fields.exampleVersion && fields.examplePos===pos,word);
   assert(hint && fields.translation.includes(hint),word);
@@ -29,7 +40,7 @@ for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],[
   assert.equal(masked.replace('________',answer),fields.example,word);
   const options=exampleChoices(fields,[],a=>a.slice().reverse());
   assert.equal(options.length,4);assert(options.includes(answer));
-  const evidence={word,day,sheetName,answer,type:'example',exampleVersion:1};
+  const evidence={word,day,sheetName,answer,type:'example',exampleVersion:fields.exampleVersion};
   assert.equal(gradeEvidence([evidence],[row]).score,100);
   assert.equal(gradeEvidence([{...evidence,answer:pool[0]}],[row]).score,0);
   count++;
@@ -42,6 +53,21 @@ for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],[
   assert.equal(new Set(q.options).size,4);
   assert.equal(q.prompt.replace('________',q.correctAnswer),q.example);
  });
+}
+const changed={day:10,word:'satisfy',word_sets:{name:'고등단어DB'}};
+const attempt={word:changed.word,day:changed.day,sheetName:'고등단어DB',type:'example'};
+for (const [exampleVersion,answer] of [[1,'satisfied'],[2,'satisfy']]){
+  assert.equal(gradeEvidence([{...attempt,exampleVersion,answer}],[changed]).score,100);
+  assert.equal(gradeEvidence([{...attempt,exampleVersion,answer:'invented'}],[changed]).score,0);
+}
+const old={word:'Artic',day:67,word_sets:{name:'중등단어DB'},meaning:'북극의'};
+assert.equal(exampleFields(old).word,'Arctic');
+assert.equal(exampleFields({...old,source:'manual'}).word,undefined);
+assert.equal(catalogSpelling('Artic',66,'중등단어DB'),'Artic');
+for(const spelling of ['Artic','Arctic']){
+  const response={word:spelling,day:67,sheetName:'중등단어DB',answer:spelling,type:'korToEng'};
+  assert.equal(gradeEvidence([response],[old]).score,100);
+  assert.equal(gradeEvidence([{...response,answer:'Antarctic'}],[old]).score,0);
 }
 assert.equal(blank('She rests.','rest'),'');
 assert.equal(blank('Go, go!','go'),'');
