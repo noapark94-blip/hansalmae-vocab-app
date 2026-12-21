@@ -69,7 +69,8 @@ function castleRoster(side,waitingRoom){
  const members=room.members.filter(m=>m.side===side&&!m.left);
  return '<div class="cb-roster">'+members.map(m=>{
   const status=m.online===false?'연결 중':waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
-  return '<div class="cb-knight '+(m.id===room.me?'cb-me':'')+'"><div>'+art(m)+'<i></i><span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+status+'</small></div>';
+  const ready=waitingRoom&&m.online!==false&&m.ready;
+  return '<div class="cb-knight '+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'"><div>'+art(m)+'<i></i><span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
  }).join('')+'</div>';
 }
 function fortress(side,hp){
@@ -87,7 +88,7 @@ function castleBoard(waitingRoom=false){
   const shot=damage&&room.revealUntil&&room.status==='playing'?'<div class="cb-shot '+(effect.includes('번개')?'bolt':'')+'"></div><div class="cb-hit">'+esc(effect)+' · '+damage+'</div>':'';
   return '<section class="cb-side cb-'+side+'"><div class="cb-health"><div><b>'+teamLabel(side)+(me?.side===side?' · 내 팀':'')+'</b><strong>'+hp+' HP</strong></div><div class="cb-meter"><i style="width:'+hp/10+'%"></i></div></div><div class="cb-field">'+fortress(side,hp)+shot+'</div>'+castleRoster(side,waitingRoom)+'</section>';
  }).join('');
- return '<div class="cb-board"><div class="cb-sky"><i></i><i></i><i></i></div>'+sides+'<span class="cb-versus">VS</span></div>'+
+ return '<div class="cb-board'+(waitingRoom?' cb-camp':'')+'"><div class="cb-sky"><i></i><i></i><i></i></div>'+sides+'<span class="cb-versus">VS</span></div>'+
  (waitingRoom?'<div class="cb-tools">'+(host?btn('팀 편성','teams','br-quiet'):'')+'<details><summary>캐슬 배틀 규칙</summary><p>상대 성을 먼저 무너뜨리거나 마지막 문제 뒤 체력이 더 높으면 승리해요. 같으면 무승부예요.</p><p>정답은 공격, 오답은 0점이에요. 3연속은 대포, 5연속은 번개, 가장 빠른 정답은 속공, 팀원 전원이 맞히면 합동 공격이에요. 1대2에서는 혼자 맞혀도 같은 추가 피해를 줘요.</p><p>팀 공격력은 인원수로 나누고 문제 수에 맞춰 보정해요. 팀 변경 시 모두 다시 준비해주세요.</p></details></div>':'');
 }
 function teamSheet(){
