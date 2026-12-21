@@ -40,16 +40,24 @@ Deno.serve(async req=>{
   const raw=await req.text();if(raw.length>12000)throw new Error('요청이 너무 큽니다.');
   const body=JSON.parse(raw);const actor=await student(str(body.token));const action=str(body.action),p=body.payload||{};let result;
   if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
-  else if(action==='roomCreate'){
+  else if(action==='roomCreate'||action==='roomEdit'||action==='roomEditRematch'){
    if(str(p.title).length>40||str(p.password).length>32)throw new Error('방 이름은 40자, 비밀번호는 32자까지 입력해주세요.');
    const built=await source(actor,'',p,true);
-   result=await rpc('battle_room_play',{p_actor:actor,p_action:'create',p_payload:{title:str(p.title),capacity:Number(p.capacity),password:str(p.password),settings:built.settings}});
+   const payload={title:str(p.title),capacity:Number(p.capacity),password:str(p.password),settings:built.settings};
+   if(action==='roomCreate'){
+    result=await rpc('battle_room_play',{p_actor:actor,p_action:'create',p_payload:payload});
+   }else{
+    result=await rpc('battle_room_edit',{
+     p_actor:actor,p_id:str(p.id),p_rematch:action==='roomEditRematch',
+     p_payload:{...payload,clearPassword:p.clearPassword===true}
+    });
+   }
   }else if(action==='roomStart'){
    const settings=await rpc('battle_room_play',{p_actor:actor,p_action:'settings',p_id:str(p.id)});
    const built=await source(actor,'',settings,true);
-   result=await rpc('battle_room_play',{p_actor:actor,p_action:'start',p_id:str(p.id),p_payload:{questions:built.questions}});
+   result=await rpc('battle_room_play',{p_actor:actor,p_action:'start',p_id:str(p.id),p_payload:{questions:built.questions,expectedSettings:settings}});
   }else if(['roomLobby','roomJoin','roomPoll','roomReady','roomAnswer','roomLeave','roomChat','roomRematch','roomContinueSolo','roomEndSolo'].includes(action)){
-   result=await rpc('battle_room_play',{p_actor:actor,p_action:action.slice(4).toLowerCase(),p_id:str(p.id)||null,p_payload:{protocol:p.protocol,readyRound:p.readyRound,syncToken:str(p.syncToken),password:str(p.password),ready:p.ready,round:p.round,choice:str(p.choice),kind:str(p.kind),body:str(p.body)}});
+   result=await rpc('battle_room_play',{p_actor:actor,p_action:action.slice(4).toLowerCase(),p_id:str(p.id)||null,p_payload:{protocol:p.protocol,readyRound:p.readyRound,syncToken:str(p.syncToken),password:str(p.password),ready:p.ready,expectedSettings:p.expectedSettings,round:p.round,choice:str(p.choice),kind:str(p.kind),body:str(p.body)}});
    if(result?.error)throw new Error(result.error);
   }else if(['home','search','request','acceptFriend','remove','declineFriend','block','unblock'].includes(action)){
    const mapped=action==='acceptFriend'?'accept':action==='declineFriend'?'decline':action;
