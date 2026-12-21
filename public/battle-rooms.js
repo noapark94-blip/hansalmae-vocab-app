@@ -70,7 +70,7 @@ function castleRoster(side,waitingRoom){
  return '<div class="cb-roster">'+members.map(m=>{
   const status=m.online===false?'연결 중':waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
   const ready=waitingRoom&&m.online!==false&&m.ready;
-  return '<div class="cb-knight '+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'"><div>'+art(m)+'<i></i><span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
+  return '<div class="cb-knight '+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
  }).join('')+'</div>';
 }
 function fortress(side,hp){

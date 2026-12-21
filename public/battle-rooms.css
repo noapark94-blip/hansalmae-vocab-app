@@ -1122,7 +1122,6 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .cb-knight{min-width:0;flex:1;text-align:center;position:relative}
 .cb-knight>div{position:relative;margin:0 auto;width:35px;height:35px}
 .cb-knight img{width:100%;height:100%;object-fit:contain}
-.cb-knight i{position:absolute;top:-2%;left:17%;width:66%;height:26%;border-radius:20px 20px 3px 3px;background:linear-gradient(100deg,var(--team),var(--light),var(--team));border-bottom:3px solid var(--ink)}
 .cb-knight b,.cb-knight small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cb-knight small{font-size:10px}.cb-me b{color:white;background:var(--team);border-radius:5px}
 .cb-shot{position:absolute;z-index:5;left:48%;top:50%;width:14px;height:14px;border-radius:50%;background:#fff7b2;box-shadow:0 0 0 3px #ff9442,0 0 15px 6px #ffce39;animation:cb-flight .65s ease-in both;--reach:125%}
@@ -1212,8 +1211,20 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .cb-camp .cb-roster .cb-knight:only-child{grid-column:1/-1}
 .cb-camp .cb-roster .cb-knight.cb-me{outline:2px solid #ffe27c;outline-offset:-2px}
 .cb-camp .cb-knight>div,.cb-camp .cb-roster:has(.cb-knight:nth-child(4)) .cb-knight>div{width:clamp(34px,10vw,50px);height:clamp(34px,10vw,50px)}
+/* Keep team colors outside the emblem, including wide and tall silhouettes. */
+.cb-camp .cb-pennant{
+ position:absolute;left:4px;top:2px;width:12px;height:17px;
+ background:#fff0bb;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+.cb-camp .cb-pennant:before{
+ content:"";position:absolute;inset:0 1px 2px;background:linear-gradient(var(--ink),var(--team));
+ clip-path:inherit;
+}
+.cb-camp .cb-pennant:after{
+ content:"";position:absolute;top:4px;left:4px;width:4px;height:4px;background:#ffe38b;transform:rotate(45deg);
+}
+.cb-camp .cb-knight>div:first-of-type{max-width:calc(100% - 30px)}
 .cb-camp .cb-knight img{filter:drop-shadow(0 2px 1px #11203a99)}
-.cb-camp .cb-knight i{border:1px solid var(--ink);border-bottom:3px solid #ffca64}
 .cb-camp .cb-knight b,.cb-camp .cb-knight small{max-width:100%;line-height:1.25}
 .cb-camp .cb-knight b{font-size:12px;background:none}
 .cb-camp .cb-me b{color:#ffe592}
@@ -1228,8 +1239,8 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
  .cb-camp .cb-knight>div,.cb-camp .cb-roster:has(.cb-knight:nth-child(4)) .cb-knight>div{width:31px;height:31px}
 }
 @media(prefers-reduced-motion:no-preference){
- .cb-camp .cb-ready img,.cb-camp .cb-ready i{animation:cb-idle 2.5s ease-in-out infinite}
- .cb-camp .cb-ready:nth-child(even) img,.cb-camp .cb-ready:nth-child(even) i{animation-delay:-1.2s}
+ .cb-camp .cb-ready img{animation:cb-idle 2.5s ease-in-out infinite}
+ .cb-camp .cb-ready:nth-child(even) img{animation-delay:-1.2s}
  @keyframes cb-idle{50%{transform:translateY(-2px)}}
 }
 .cb-camp .cb-sky{height:calc(var(--field) + var(--bar) + 10px)}
