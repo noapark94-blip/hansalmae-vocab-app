@@ -9,6 +9,10 @@ const api=readFileSync('supabase/functions/api/index.ts','utf8');
 const source=api.slice(api.indexOf('function teacherQuestions('),api.indexOf('function legacyExamView('));
 const teacher=Function('shuffle','exampleFields','blank','exampleChoices','wrong',stripTypeScriptTypes(source)+';return teacherQuestions;')(a=>a.slice().reverse(),exampleFields,blank,exampleChoices,wrong);
 const fixtures=process.env.EXAMPLE_FIXTURES ? JSON.parse(readFileSync(process.env.EXAMPLE_FIXTURES,'utf8')):null;
+// Pronunciations used in the current catalog. Keep the article from giving away the answer.
+function takesAn(word) {
+  return /^(?:honest|honor|heir|hour|[aei]|o(?!ne\b)|u(?!nique|nanimous|seful|sual|niform|niverse|sage|biquitous|nification))/i.test(word);
+}
 let count=0;
 for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],['중등','middle',2627]]){
  const list=(await import('../supabase/functions/api/examples-'+name+'.mjs')).default;
@@ -37,6 +41,10 @@ for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],[
   assert.equal(pool.length,8,word);
   assert.equal(new Set([answer,...pool].map(o=>o.trim().toLowerCase())).size,9,word);
   const masked=blank(fields.example,answer);
+  const article=masked.match(/\b(an?)\s+________/i);
+  if(article) for(const option of [answer,...pool]){
+    assert.equal(takesAn(option),article[1].toLowerCase()==='an',masked+' '+option);
+  }
   assert.equal(masked.replace('________',answer),fields.example,word);
   const options=exampleChoices(fields,[],a=>a.slice().reverse());
   assert.equal(options.length,4);assert(options.includes(answer));
@@ -66,6 +74,14 @@ for (const [exampleVersion,answer] of [[1,'maintains'],[2,'maintains'],[3,'maint
  assert.equal(gradeEvidence([item],[maintain]).score,100);
  assert.equal(gradeEvidence([{...item,answer:answer==='maintain'?'maintains':'maintain'}],[maintain]).score,0);
 }
+const evil={day:54,word:'evil',word_sets:{name:'중등단어DB'},meaning:'악한/ 악'};
+for (const [day,answer,score] of [[54,'악한/ 악',100],[54,'약한/ 악',100],[54,'약한',0],[58,'약한/ 악',0]]) {
+ const item={type:'engToKor',sheetName:'중등단어DB',word:'evil',day,answer};
+ assert.equal(gradeEvidence([item],[{...evil,day}]).score,score);
+}
+const generosity=exampleFields({day:11,word:'generosity',word_sets:{name:'수능단어DB'}});
+assert.match(generosity.example,/scholarships/);
+assert.match(generosity.translation,/장학금/);
 const old={word:'Artic',day:67,word_sets:{name:'중등단어DB'},meaning:'북극의'};
 assert.equal(exampleFields(old).word,'Arctic');
 assert.equal(exampleFields({...old,source:'manual'}).word,undefined);

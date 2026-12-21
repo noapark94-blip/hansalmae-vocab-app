@@ -14,7 +14,11 @@ export function gradeEvidence(evidence: any[], candidates: any[]) {
       return answer.word === w.word ? w.word : catalogSpelling(w.word,w.day,w.word_sets?.name);
     }));
     if (keys.size !== 1) throw new Error('같은 단어의 자료가 서로 다릅니다. 단어장을 확인해주세요.');
-    if (answer.answer === [...keys][0]) correct++;
+    // A saved Day 54 test can still contain the original printed typo.
+    const legacyEvil = answer.type === 'engToKor' && answer.word === 'evil'
+      && Number(answer.day) === 54 && /^중등(?:단어(?:DB)?)?$/.test(answer.sheetName)
+      && [...keys][0] === '악한/ 악' && answer.answer === '약한/ 악';
+    if (answer.answer === [...keys][0] || legacyEvil) correct++;
     else wrongs.push(matches[0]);
   }
   const count = evidence.length, score = Math.round(correct / count * 100);
