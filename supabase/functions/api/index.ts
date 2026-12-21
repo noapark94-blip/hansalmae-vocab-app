@@ -1,4 +1,5 @@
-import { wrong } from "../_shared/quiz.mjs";
+import {exampleFields} from "./example-bank.mjs";
+import { wrong, blank, exampleChoices } from "../_shared/quiz.mjs";
 import { allRecordRows, examRecords } from "./exam-records.mts";
 import { emblemImage } from "./emblem-forms.mts";
 import { gradeEvidence } from "./grading.mts";
@@ -548,9 +549,7 @@ async function getWords(args: unknown[], vocabulary = false) {
     day: w.day,
     word: w.word,
     meaning: w.meaning,
-    example: w.example,
-    translation: w.translation,
-    exampleAnswer: w.example_answer,
+    ...exampleFields(w,set.name),
   }));
 }
 
@@ -822,8 +821,7 @@ function wrongWordView(x: any) {
     day: x.day,
     word: x.word,
     meaning: x.meaning,
-    example: x.example,
-    translation: x.translation,
+    ...exampleFields(x),
     wrongCount: x.wrong_count,
     firstWrongDate: x.first_wrong_at,
     lastWrongDate: x.last_wrong_at,
@@ -840,8 +838,7 @@ function vocabularyItemView(x: any) {
     day: x.day,
     word: x.word,
     meaning: x.meaning,
-    example: x.example,
-    translation: x.translation,
+    ...exampleFields(x),
     mastered: x.mastered,
     registeredAt: x.created_at,
     registeredDate: formatKoreaDate(x.created_at, {
@@ -882,16 +879,17 @@ function spreadWordsAcrossDays(words: any[]) {
   return result;
 }
 
-function teacherQuestions(words: any[], questionType: string) {
+function teacherQuestions(words: any[], questionType: string, book: string) {
   const enabled = words.filter((x: any) => x.enabled).sort((a: any, b: any) =>
     a.position - b.position
   );
-  return enabled.map((w: any, index: number) => {
+  const prepared = enabled.map((w:any)=>({...w,...exampleFields(w,book)}));
+  return prepared.map((w: any, index: number) => {
     const mixed = questionType === "mixed";
     const random = questionType === "random";
     const randomModes = ["englishToMeaning", "meaningToEnglish", "exampleBlank"];
     const randomMode = randomModes[index % randomModes.length];
-    const mode = random
+    let mode = random
       ? (randomMode === "exampleBlank" && !w.example
         ? "englishToMeaning"
         : randomMode)
@@ -901,23 +899,20 @@ function teacherQuestions(words: any[], questionType: string) {
       : questionType === "example" || questionType.includes("예문")
       ? "exampleBlank"
       : "englishToMeaning";
-    const correct = mode === "meaningToEnglish" || mode === "exampleBlank"
-      ? w.word
-      : w.meaning;
+    const masked = mode==="exampleBlank" ? blank(w.example,w.exampleAnswer) : "";
+    // A manual entry may lack a usable example. Keep the assignment length and
+    // make the actual mode explicit instead of exposing the original sentence.
+    if(mode==="exampleBlank" && !masked) mode="englishToMeaning";
+    const correct = mode==="exampleBlank" ? w.exampleAnswer : mode==="meaningToEnglish" ? w.word : w.meaning;
     const direction = mode === "englishToMeaning" ? "engToKor" : "korToEng";
-    const options = shuffle([correct, ...wrong(w, enabled, direction, shuffle)]);
-    const prompt = mode === "meaningToEnglish"
-      ? w.meaning
-      : mode === "exampleBlank"
-      ? (w.example
-        ? w.example.replace(new RegExp(w.word, "ig"), "____")
-        : w.meaning)
-      : w.word;
+    const options = mode==="exampleBlank" ? exampleChoices(w,prepared,shuffle)
+      : shuffle([correct, ...wrong(w, prepared, direction, shuffle)]);
+    const prompt = mode==="meaningToEnglish" ? w.meaning : mode==="exampleBlank" ? masked : w.word;
     return {
       questionId: String(w.position ?? index + 1),
       mode,
       prompt,
-      example: "",
+      example: mode==="exampleBlank" ? w.example : "",
       options,
       correctAnswer: correct,
       english: w.word,
@@ -2249,7 +2244,7 @@ async function dispatch(
       }
       const questions = teacherQuestions(
         exam.teacher_exam_words ?? [],
-        str(exam.question_type),
+        str(exam.question_type), str(exam.word_sets?.name),
       ).slice(0, num(exam.question_count, 100));
       await admin.from("exam_assignments").update({ status: "in_progress" }).eq(
         "exam_id",
@@ -2282,7 +2277,7 @@ async function dispatch(
       }
       const questions = teacherQuestions(
         exam.teacher_exam_words ?? [],
-        str(exam.question_type),
+        str(exam.question_type), str(exam.word_sets?.name),
       ).slice(0, num(exam.question_count, 100));
       const answers = new Map(
         (Array.isArray(payload.answers) ? payload.answers : []).map((x: any) => [

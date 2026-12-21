@@ -34,7 +34,7 @@ d.querySelector('.hsm-wrong-counts [data-value="30"]').click();
 assert.equal(el('wrongTestQuestionCount').value,'30');
 // Exercise the actual start handler, including bypassing the input event.
 w.eval('var currentTestContext=null;');
-w.getSelectedWrongTestWords=()=>Array.from({length:6},(_,i)=>({word:'word'+i,meaning:'meaning'+i,day:1,example:i<2?'example':''}));
+w.getSelectedWrongTestWords=()=>Array.from({length:6},(_,i)=>({word:'word'+i,meaning:'meaning'+i,day:1,example:i<2?'This is word'+i+'.':''}));
 w.eval(html.slice(html.indexOf('    function getWrongTestQuestionLimit()'),html.indexOf('    function setWrongNotebookFilter(')));
 let started=null,alerts=[];w.createQuestions=(words,options)=>{started=options;};w.HSMDialog={alert:(...a)=>w.alert(...a),confirm:async(...a)=>w.confirm(...a),prompt:async(...a)=>w.prompt(...a)};w.alert=message=>alerts.push(message);
 el('wrongTestQuestionMode').value='engToKor';el('wrongTestQuestionCount').value='30';
@@ -44,6 +44,7 @@ el('wrongTestQuestionMode').value='example';w.updateWrongTestAvailableCount();
 assert.equal(el('wrongTestQuestionCount').max,'2');assert.equal(el('wrongTestQuestionCount').value,'2');
 w.startWrongAnswerTest();assert.equal(started.requestedCount,2);
 // Run the question builder through question generation, before screen effects.
+w.eval(readFileSync('public/quiz-choices.js','utf8'));
 const builder=html.slice(html.indexOf('    function createQuestions(words, options) {'),html.indexOf('      currentIndex = 0;',html.indexOf('    function createQuestions(words, options) {')))+'return questions; }';
 w.eval('var allWords=[],questions=[];');w.shuffleArray=items=>Array.from(items).reverse();w.eval(builder);
 for(const mode of ['engToKor','korToEng','mixed','random','example']){

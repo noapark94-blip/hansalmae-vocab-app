@@ -10,7 +10,7 @@
     const seen=new Set();
     return scopeWords().filter(w=>category==='all'||source(w)===category).filter(w=>{
       const key=source(w)+'|'+w.day+'|'+w.word;if(seen.has(key))return false;seen.add(key);return true;
-    }).map(w=>({...w,sheetName:source(w),exampleAnswer:w.word}));
+    }).map(w=>({...w,sheetName:source(w),exampleAnswer:w.exampleAnswer||w.word}));
   };
   window.getWrongTestQuestionLimit=function(){const words=getSelectedWrongTestWords();return $('wrongTestQuestionMode').value==='example'?words.filter(w=>w.example).length:words.length;};
   window.updateWrongTestAvailableCount=function(){

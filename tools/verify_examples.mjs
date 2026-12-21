@@ -1,0 +1,61 @@
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import {blank,exampleChoices,wrong} from '../supabase/functions/_shared/quiz.mjs';
+import {exampleFields} from '../supabase/functions/api/example-bank.mjs';
+import {gradeEvidence} from '../supabase/functions/api/grading.mts';
+import {JSDOM} from 'jsdom';
+const api=readFileSync('supabase/functions/api/index.ts','utf8');
+const source=api.slice(api.indexOf('function teacherQuestions('),api.indexOf('function legacyExamView('));
+const teacher=Function('shuffle','exampleFields','blank','exampleChoices','wrong',stripTypeScriptTypes(source)+';return teacherQuestions;')(a=>a.slice().reverse(),exampleFields,blank,exampleChoices,wrong);
+const fixtures=process.env.EXAMPLE_FIXTURES ? JSON.parse(readFileSync(process.env.EXAMPLE_FIXTURES,'utf8')):null;
+let count=0;
+for(const [book,name,length] of [['고등','high',1259],['수능','csat',1854],['중등','middle',2627]]){
+ const list=(await import('../supabase/functions/api/examples-'+name+'.mjs')).default;
+ assert.equal(list.length,length);
+ const raw=fixtures?.filter(r=>r.b===book);
+ const sheetName=book+'단어DB';
+ const words=list.map(([day,word,answer,hint,pos,pool,e,t],index)=>{
+  const data=raw?.[index];
+  if(data){assert.equal(day,data.d);assert.equal(word,data.w);}
+  const row={word,day,meaning:data?.m||'뜻',example:data?.e||e||'Here: '+answer+'.',translation:data?.t||t||hint,word_sets:{name:sheetName},enabled:true,position:index+1,example_answer:data?.a};
+  const fields=exampleFields(row);
+  assert.equal(fields.exampleAnswer,answer,word);
+  assert(fields.exampleVersion && fields.examplePos===pos,word);
+  assert(hint && fields.translation.includes(hint),word);
+  assert.equal(pool.length,8,word);
+  assert.equal(new Set([answer,...pool].map(o=>o.trim().toLowerCase())).size,9,word);
+  const masked=blank(fields.example,answer);
+  assert.equal(masked.replace('________',answer),fields.example,word);
+  const options=exampleChoices(fields,[],a=>a.slice().reverse());
+  assert.equal(options.length,4);assert(options.includes(answer));
+  const evidence={word,day,sheetName,answer,type:'example',exampleVersion:1};
+  assert.equal(gradeEvidence([evidence],[row]).score,100);
+  assert.equal(gradeEvidence([{...evidence,answer:pool[0]}],[row]).score,0);
+  count++;
+  return row;
+ });
+ const items=teacher(words,'example',sheetName);
+ items.forEach((q,index)=>{
+  assert.equal(q.mode,'exampleBlank');
+  assert.equal(q.correctAnswer,list[index][2]);
+  assert.equal(new Set(q.options).size,4);
+  assert.equal(q.prompt.replace('________',q.correctAnswer),q.example);
+ });
+}
+assert.equal(blank('She rests.','rest'),'');
+assert.equal(blank('Go, go!','go'),'');
+assert.equal(blank('Is it C++?','C++'),'Is it ________?');
+const dom=new JSDOM('<div id="card"><div class="word-example">A chick hatched.</div><div class="word-translation">병아리가 부화했다.</div></div>',{runScripts:'outside-only'});
+const w=dom.window;
+for(const js of ['quiz-choices','word-audio'])w.eval(readFileSync('public/'+js+'.js','utf8'));
+const card=w.document.querySelector('#card');
+w.hsmExampleCard(card,{word:'hatch',exampleAnswer:'hatched',exampleHighlight:'부화했다'});
+assert.equal(card.querySelector('.word-example mark').textContent,'hatched');
+assert.equal(card.querySelector('.word-translation mark').textContent,'부화했다');
+assert.equal(card.querySelector('.hsm-example-form').textContent,'hatch → hatched');
+const toggle=card.querySelector('button');
+toggle.click();assert(card.querySelector('.word-translation').hidden);
+toggle.click();assert(!card.querySelector('.word-translation').hidden);
+dom.window.close();
+console.log('PASS',count,'example sets, distinct choices, teacher blanks, grading and study highlights');

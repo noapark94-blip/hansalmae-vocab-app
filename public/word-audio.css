@@ -4,3 +4,11 @@ body button.hsm-word-audio:hover,body button.hsm-word-audio.is-speaking{backgrou
 @media print{body button.hsm-word-audio{display:none!important}}
 
 .hsm-cover-target:not(.hsm-cover-revealed)>.hsm-word-audio{visibility:hidden!important;pointer-events:none!important}
+#mainApp .hsm-unified-word .hsm-example-tools{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:-6px 0 3px}
+#mainApp .hsm-example-form{margin-right:auto;color:#3459a5;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+#mainApp .hsm-unified-word button.hsm-example-toggle{flex:none;width:auto;min-height:34px;padding:5px 8px;color:#435a79;background:white;border:1px solid #d8e2ed;border-radius:9px;font-size:12px;line-height:1.2;box-shadow:none}
+#mainApp .hsm-unified-word mark{color:#173f94;background:#dae8ff;border-radius:4px;font-weight:750;padding:1px 2px}
+#mainApp .hsm-unified-word :is(.word-translation,.wrong-note-translation) mark{color:#095b50;background:#d6f3e9}
+#mainApp .hsm-unified-word :is(.word-translation,.wrong-note-translation)[hidden]{display:none!important}
+#mainApp .hsm-unified-word:has(.word-example.hsm-cover-companion:not(.hsm-cover-companion-revealed),.wrong-note-example.hsm-cover-companion:not(.hsm-cover-companion-revealed)) .hsm-example-form{visibility:hidden}
+#mainApp .hsm-unified-word .hsm-word-audio[data-sentence]{width:34px!important;height:34px!important;min-height:34px!important;padding:6px!important;vertical-align:middle;margin:-4px 0 -4px 3px!important}

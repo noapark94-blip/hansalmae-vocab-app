@@ -71,4 +71,26 @@ function wrong(row,rows,mode,shuffle) {
   }
   return result;
 }
-export {label, wrong};
+// Match one complete form only. A partial or repeated hit would reveal the answer.
+function blank(sentence,answer) {
+  if (!sentence || !answer || !String(answer).trim()) return '';
+  const original=String(sentence), text=original.toLowerCase(), target=String(answer).trim().toLowerCase();
+  const letter=/[\p{L}\p{N}]/u;
+  let index=-1;
+  for(let k=text.indexOf(target); k!==-1; k=text.indexOf(target,k+1)){
+    if(letter.test(text[k-1]||'') || letter.test(text[k+target.length]||'')) continue;
+    if(index!==-1) return '';
+    index=k;
+  }
+  return index<0 ? '' : original.slice(0,index)+'________'+original.slice(index+target.length);
+}
+
+function exampleChoices(row, rows, shuffle) {
+  const right=row.exampleAnswer || row.word;
+  const candidates=row.exampleOptions;
+  if (Array.isArray(candidates) && candidates.length>=3) {
+    return shuffle([right,...shuffle(candidates).slice(0,3)]);
+  }
+  return shuffle([right,...wrong(row,rows,'example',shuffle)]);
+}
+export {label, wrong, blank, exampleChoices};
