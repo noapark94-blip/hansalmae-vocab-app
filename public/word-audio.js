@@ -26,7 +26,7 @@ window.hsmExampleCard = function(card, row) {
     const hint=document.createElement('span');
     hint.className='hsm-example-form';
     hint.textContent=row.word+' → '+form;
-    tools.append(hint);
+    example.before(hint);
   }
   if(translation) {
     const toggle=document.createElement('button');
@@ -40,7 +40,7 @@ window.hsmExampleCard = function(card, row) {
     toggle.onclick=e=>{e.stopPropagation();translation.hidden=!translation.hidden;update();};
     update();tools.append(toggle);
   }
-  if(tools.childNodes.length) example.before(tools);
+  example.before(tools);
 };
 if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
 const selector='.hsm-unified-word .word-example,.hsm-unified-word .wrong-note-example,#vocabScreen .word-English,#personalVocabularyScreen .personal-word,#wrongNotebookScreen .wrong-note-word,#hsmSchoolPageBody .hsm-school-word-eng';
@@ -50,7 +50,23 @@ function reset(){if(active){active.classList.remove('is-speaking');active.setAtt
 function stop(){reset();speechSynthesis.cancel();}
 function text(el){const copy=el.cloneNode(true);copy.querySelectorAll('button,.smart-review-number,.hsm-ui-icon').forEach(n=>n.remove());return copy.textContent.trim();}
 function play(button,el){const word=text(el);if(!word)return;if(active===button){stop();return;}stop();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.85;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US'&&v.localService)||voices.find(v=>v.lang==='en-US');if(voice)u.voice=voice;active=button;utterance=u;button.classList.add('is-speaking');button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','발음 멈추기');u.onend=()=>{if(utterance===u)reset();};u.onerror=e=>{if(utterance!==u)return;reset();if(!['canceled','interrupted'].includes(e.error))window.HSMDialog?.alert('발음을 재생하지 못했어요. 기기의 영어 음성 설정을 확인한 뒤 다시 눌러주세요.');};speechSynthesis.speak(u);}
-function scan(){document.querySelectorAll(selector).forEach(el=>{if(el.querySelector('.hsm-word-audio')||!text(el))return;const b=document.createElement('button');b.type='button';b.className='hsm-word-audio';b.dataset.hsmIconReady='1';b.setAttribute('aria-label','발음 듣기');b.setAttribute('aria-pressed','false');if(el.dataset.studyExample){b.dataset.sentence='1';b.setAttribute('aria-label','예문 전체 듣기');}b.title=b.getAttribute('aria-label');b.innerHTML=icon;b.addEventListener('keydown',e=>e.stopPropagation());b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('pointerup',e=>e.stopPropagation());b.onclick=e=>{e.preventDefault();e.stopPropagation();play(b,el);};el.append(b);});if(active&&(!active.isConnected||active.closest('[hidden],.hidden')))stop();}
+function scan(){document.querySelectorAll(selector).forEach(el=>{
+  const sentence=el.matches('.word-example,.wrong-note-example');
+  let host=el;
+  if(sentence){
+    host=el.previousElementSibling;
+    if(!host?.matches('.hsm-example-tools')){
+      host=document.createElement('div');
+      host.className='hsm-example-tools';
+      el.before(host);
+    }
+  }
+  if(host.querySelector('.hsm-word-audio')||!text(el))return;
+  const b=document.createElement('button');b.type='button';b.className='hsm-word-audio';b.dataset.hsmIconReady='1';b.setAttribute('aria-label','발음 듣기');b.setAttribute('aria-pressed','false');if(sentence){b.dataset.sentence='1';b.setAttribute('aria-label','예문 전체 듣기');}b.title=b.getAttribute('aria-label');b.innerHTML=icon;b.addEventListener('keydown',e=>e.stopPropagation());b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('pointerup',e=>e.stopPropagation());b.onclick=e=>{e.preventDefault();e.stopPropagation();play(b,el);};if(sentence){
+    b.append('예문 듣기');
+    host.prepend(b);
+  }else el.append(b);
+  });if(active&&(!active.isConnected||active.closest('[hidden],.hidden')))stop();}
 function boot(){scan();let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan();});};new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.hsm-word-audio')&&(r.type==='attributes'||r.type==='characterData'||[...r.addedNodes,...r.removedNodes].some(n=>!n.matches?.('.hsm-word-audio')))))schedule();}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',stop);document.addEventListener('click',e=>{if(active&&!e.target.closest('.hsm-word-audio')&&e.target.closest('button,a'))stop();},true);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
