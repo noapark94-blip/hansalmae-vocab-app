@@ -31,7 +31,7 @@ async function source(actor:string,target:string,p:any,room=false){
   if(selected.kind!=='school')q=q.gte('day',start).lte('day',end);
   const {data,error}=await q;if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;
  }
- return {questions:buildQuestions(rows,str(p.mode),count),settings:{source:selected.id,kind:selected.kind,title:selected.title,start,end,mode:str(p.mode),count,seconds}};
+ return {questions:buildQuestions(rows,str(p.mode),count),settings:{...(room&&p.game==='castle'?{game:'castle'}:{}),source:selected.id,kind:selected.kind,title:selected.title,start,end,mode:str(p.mode),count,seconds}};
 }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
@@ -52,6 +52,8 @@ Deno.serve(async req=>{
      p_payload:{...payload,clearPassword:p.clearPassword===true}
     });
    }
+  }else if(action==='roomTeams'){
+   result=await rpc('castle_teams',{p_actor:actor,p_id:str(p.id),p_teams:p.teams});
   }else if(action==='roomStart'){
    const settings=await rpc('battle_room_play',{p_actor:actor,p_action:'settings',p_id:str(p.id)});
    const built=await source(actor,'',settings,true);

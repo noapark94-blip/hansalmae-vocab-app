@@ -12,7 +12,32 @@ async function load(name){if(Date.now()<(failed[name]||0))return null;if(buffers
 })().catch(()=>{failed[name]=Date.now()+30000;return null;}).finally(()=>delete pending[name]);return pending[name];}
 function stop(){generation++;if(playing){try{playing.stop();}catch(_){}playing=null;}for(const s of effects){try{s.stop();}catch(_){}}effects.clear();}
 function source(buffer,volume,loop){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;s.loop=loop;g.gain.value=volume;s.connect(g);g.connect(ctx.destination);s.onended=()=>{s.disconnect();g.disconnect();effects.delete(s);};s.start();return s;}
-async function music(){if(!active||document.hidden||!prefs.bgm||!ctx||ctx.state!=='running'||playing)return;const token=generation,buffer=await load('bgm');if(buffer&&token===generation&&active&&!document.hidden&&prefs.bgm&&!playing)playing=source(buffer,.16,true);}
+let castleMusic=false,fanFareRoom='';
+function castleSound(notes,step,volume,loop=false){
+ const rate=ctx.sampleRate;
+ const buffer=ctx.createBuffer(1,Math.ceil(rate*step*notes.length),rate);
+ const samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++){
+  const time=i/rate,index=Math.floor(time/step),t=time-index*step;
+  const pitch=notes[index];
+  const phase=2*Math.PI*pitch*t;
+  const envelope=Math.min(1,t*80)*Math.min(1,(step-t)*40)*Math.exp(-5*t);
+  samples[i]=envelope*(Math.sin(phase)+.3*Math.sin(phase*2)+.32*Math.sin(phase/2));
+ }
+ return source(buffer,volume,loop);
+}
+function castleFeedback(r,visible){
+ const victory=r?.settings?.game==='castle'&&r.status==='finished'&&r.castle&&!r.castle.forfeit&&
+  r.castle.blue!==r.castle.red&&r.members.some(m=>m.id===r.me&&!m.left&&r.castle[m.side]===Math.max(r.castle.blue,r.castle.red));
+ if(!victory||fanFareRoom===r.id)return;
+ fanFareRoom=r.id;
+ if(visible&&!document.hidden&&prefs.sfx&&ctx?.state==='running')effects.add(castleSound([392,523,659,784,659,784,1047,1047],.14,.13));
+}
+async function music(){if(!active||document.hidden||!prefs.bgm||!ctx||ctx.state!=='running'||playing)return;if(castleMusic){
+ playing=castleSound([196,294,392,466,440,294,392,294,175,262,349,440,392,262,349,262,156,233,311,392,466,392,311,233,147,220,294,370,440,370,294,220],.22,.074,true);
+ return;
+ }
+ const token=generation,buffer=await load('bgm');if(buffer&&token===generation&&active&&!document.hidden&&prefs.bgm&&!playing)playing=source(buffer,.16,true);}
 function unlock(){try{
  // iOS Web Audio otherwise follows the ringer/silent switch, unlike media playback.
  try{if(window.navigator?.audioSession&&(prefs.bgm||prefs.sfx))window.navigator.audioSession.type='playback';}catch(_){}
@@ -23,12 +48,18 @@ function unlock(){try{
  const resumed=ctx.resume(); // Called synchronously from a user gesture, before API awaits.
  Promise.resolve(resumed).then(()=>{if(prefs.sfx){load('correct');load('wrong');}if(prefs.bgm)load('bgm');music();}).catch(()=>{});
 }catch(_){}}
-function update(r,visible){const next=!!(visible&&!document.hidden&&r?.status==='playing'&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();
+function update(r,visible){
+ const castle=r?.settings?.game==='castle';
+ if(castle!==castleMusic){stop();castleMusic=castle;}
+ const next=!!(visible&&!document.hidden&&r?.status==='playing'&&r.members?.some(m=>m.id===r.me&&!m.left));if(active!==next){active=next;if(!active)stop();}music();castleFeedback(r,visible);
  const same=roomId===r?.id&&round===r?.round;roomId=r?.id||'';round=r?.round??-1;
  if(!r?.revealUntil||!r.question?.correctId)return;
  const event=r.id+':'+r.round;if(seen===event)return;seen=event;
  // Do not replay old feedback when joining/resuming or when muted/hidden.
  if(!same||!active||!prefs.sfx||!ctx||ctx.state!=='running')return;
+ if(castle && (r.castle?.damage?.blue || r.castle?.damage?.red)){
+  effects.add(castleSound([142,98,65,43],.08,.19));
+ }
  const buffer=buffers[r.choice===r.question.correctId?'correct':'wrong'];if(buffer)effects.add(source(buffer,r.choice===r.question.correctId ? .55 : .35,false));
 }
 function toggle(name){if(!['bgm','sfx'].includes(name))return;prefs[name]=!prefs[name];try{localStorage.setItem(key,JSON.stringify(prefs));}catch(_){}if(name==='bgm'&&!prefs.bgm){generation++;if(playing){try{playing.stop();}catch(_){}playing=null;}}if(name==='sfx'&&!prefs.sfx){for(const s of effects){try{s.stop();}catch(_){}}effects.clear();}unlock();}
