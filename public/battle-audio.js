@@ -99,8 +99,9 @@ function castleFeedback(r,visible){
  if(!me||!['blue','red'].includes(me.side))return;
  fanFareRoom=r.id;
  if(!visible||document.hidden||!prefs.sfx||ctx?.state!=='running')return;
- const tie=r.castle.blue===r.castle.red;
- const victory=!tie&&r.castle[me.side]===Math.max(r.castle.blue,r.castle.red);
+ const tiebreak=r.castle.blue===0&&r.castle.red===0&&r.castle.tiebreakWinner;
+ const tie=r.castle.blue===r.castle.red&&!tiebreak;
+ const victory=tiebreak?me.side===tiebreak:!tie&&r.castle[me.side]===Math.max(r.castle.blue,r.castle.red);
  const notes=tie?[392,494,587,494]:victory?[392,523,659,784,659,784,1047,1047,1319,1568]:[440,392,330,294,220];
  effects.add(castleSound(notes,victory ? .14 : .22,victory ? .13 : .09));
 }
