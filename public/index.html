@@ -15720,12 +15720,22 @@ window.hsmEmblemUrl_=function(path){
     stopPreview = dispose;
     video.className = artwork.className;
     video.setAttribute('aria-hidden','true');
-    video.muted = video.defaultMuted = video.loop = video.playsInline = true;
+    const isReborn = match[1] === 'achievement-reborn';
+    video.muted = video.defaultMuted = video.playsInline = true;
+    video.loop = !isReborn;
+    if(isReborn){
+      // Hatch once per opening. The idle animation begins at frame 120 (30 fps).
+      video.addEventListener('ended', () => {
+        if(signal.aborted || !dialog.open || !video.isConnected || video.duration <= 4) return;
+        video.currentTime = 4;
+        video.play().catch(dispose);
+      }, {signal});
+    }
     video.poster = artwork.src;
     video.addEventListener('error', dispose, {once:true});
     try {
       // Fetch the complete small clip so the PWA cache never receives partial media ranges.
-      const revision = ['achievement-vocab-trainer','achievement-reborn'].includes(match[1]) ? '?v=3' :
+      const revision = isReborn ? '?v=6' : match[1] === 'achievement-vocab-trainer' ? '?v=3' :
         match[1] === 'title-predator' ? '' : '?v=2';
       const response = await fetch('./images/emblems/'+match[1]+'.mp4'+revision, {signal});
       if(!response.ok) throw new Error('Preview unavailable');
