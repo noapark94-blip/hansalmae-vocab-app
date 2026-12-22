@@ -35,7 +35,7 @@ const summary=s=>(s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||
 function toast(t){let box=$('brToast');if(!box){box=document.createElement('div');box.id='brToast';box.className='br-toast';box.setAttribute('role','status');document.body.appendChild(box);}box.textContent=t;box.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,3500);}
 async function api(action,payload={}){const account=who();if(!account)throw Error('로그인 후 이용해주세요.');const token=await window.hsmEnsureStudentSession_(false);if(account!==who())throw Error('계정이 변경됐어요.');payload=syncPayload(payload);const sent=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'room'+action,payload}),signal:controller.signal});const data=await res.json();if(account!==who())throw Error('계정이 변경됐어요.');if(!res.ok||!data.success)throw Error(data.message||'연결을 다시 확인해주세요.');if(data.result?.serverNow){const estimate=clockSample(data.result.serverNow,sent,Date.now());if(estimate!==null)responseClocks.set(data.result,estimate);}return data.result;}finally{clearTimeout(timer);}}
 function reset(){resetEntrances();window.HSMBattleAudio?.stop();connectionLost=false;clockSamples.length=0;pendingSync.clear();endChatKeyboard();room=null;lobby=null;epoch++;signature='';lastPoll=0;lastMessage=0;readMessage=0;introId='';chatOpen=false;closeModal();root?.classList.add('hidden');}
-function accept(data){if(room?.id===data.id&&new Date(data.serverNow)<new Date(room.serverNow))return;connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;trackFestival(previous,changed);
+function accept(data){if(room?.id===data.id&&new Date(data.serverNow)<new Date(room.serverNow))return;connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
 if(!castleMode()&&previous?.status!==room.status&&['playing','finished'].includes(room.status))window.scrollTo?.(0,0);
  if(!changed && castleMode() && previous.status==='waiting' && data.status==='waiting' &&
     data.members.some(m=>previous.members.some(old=>old.id===m.id&&old.side!==m.side)))toast('팀 편성이 바뀌었어요. 내 팀을 확인해주세요.');
@@ -55,17 +55,48 @@ if(!castleMode()&&previous?.status!==room.status&&['playing','finished'].include
 if(changed){chatOpen=data.status!=='waiting'&&data.status!=='finished';reactionsOpen=false;lastMessage=0;readMessage=0;signature='';bubbleEvents.clear();}render();if(data.syncToken&&data.preparedQuestion)setTimeout(acknowledgePrepared,0);if(data.status==='finished'&&data.reward&&!accept.paid?.has(data.id)){(accept.paid||=new Set()).add(data.id);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2');}catch(_){}}}
 function pollInterval(){
  if(!room)return 5000;
+ if(room.spectator)return room.status==='finished'?Infinity:room.status==='waiting'?2000:750;
  if(room.status==='playing')return room.soloWaitUntil?1200:room.preparing||!room.question?300:1200;
  if(room.status==='waiting')return 2000;
  if(room.status==='finished')return room.reward&&room.nextRoom?Infinity:room.reward?5000:2000;
  return Infinity;
 }
-async function refresh(force=false){if(!visible()||!who()||document.hidden||busy||polling)return;const interval=pollInterval();if(!force&&Date.now()-lastPoll<interval)return;lastPoll=Date.now();polling=true;const version=epoch,id=room?.id;try{const data=await api(id?'Poll':'Lobby',id?{id}:{});if(version!==epoch||id!==room?.id)return;connectionLost=false;if(id)accept(data);else{lobby=data;render();}updateRecovery();const status=$('brConnection');if(status){status.textContent='실시간 연결';status.classList.remove('is-reconnecting');}}catch(e){if(version===epoch){connectionLost=true;updateRecovery();const status=$('brConnection');if(status){status.textContent='연결 재시도 중';status.classList.add('is-reconnecting');}if(force)toast(e.message);}}finally{polling=false;}}
+async function refresh(force=false){if(!visible()||!who()||document.hidden||busy||polling)return;const interval=pollInterval();if(!force&&Date.now()-lastPoll<interval)return;lastPoll=Date.now();polling=true;const version=epoch,id=room?.id;try{if(room?.spectator&&room.status==='finished')return;const data=await api(room?.spectator?'WatchPoll':id?'Poll':'Lobby',id?{id}:{});if(version!==epoch||id!==room?.id)return;connectionLost=false;if(room?.spectator&&data.error){room=null;lobby=null;epoch++;signature='';lastPoll=0;toast(data.error);render();return;}if(id)accept(data);else{lobby=data;render();}updateRecovery();const status=$('brConnection');if(status){status.textContent=room?.spectator?(room.status==='finished'?'대전이 끝났어요.':'관전 중에는 답안 제출과 채팅이 제한돼요.'):'실시간 연결';status.classList.remove('is-reconnecting');}}catch(e){if(version===epoch){connectionLost=true;updateRecovery();const status=$('brConnection');if(status){status.textContent='연결 재시도 중';status.classList.add('is-reconnecting');}if(force)toast(e.message);}}finally{polling=false;}}
 async function open(){if(!who())return;owner=who();window.hsmRememberCurrentScreen_?.();window.hsmUnmountSchoolStudy_?.();window.hideAllStudentMainScreens_();root.classList.remove('hidden');window.setActiveMenu?.('mypage');window.scrollTo(0,0);signature='';render();await refresh(true);}
 function header(){if(!room||['finished','closed'].includes(room.status))return '';const waiting=room.status==='waiting';return '<header class="br-header '+(waiting?'br-wait-header':'')+'"><div>'+(waiting?'<span class="br-room-eyebrow">대전 대기실</span>':'')+'<h1>'+esc(room.title)+'</h1>'+(waiting?'<div class="br-room-meta"><p>'+summary(room.settings).replace(/ · [0-9]+문제$/,'')+'</p><div class="br-room-badges"><span>'+esc(room.settings.count)+'문제</span><span>'+esc(room.settings.seconds)+'초</span></div></div>':'<p>'+summary(room.settings)+' · '+esc(room.settings.seconds)+'초</p>')+'</div>'+(room.status==='finished'?'':'<div class="br-header-actions">'+(waiting&&room.host===room.me?btn('방 설정','edit','br-quiet'):'')+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>')+'</header>';}
 function roomCard(r){const full=r.members.length>=r.capacity,playing=r.status==='playing',unavailable=!r.joined&&(full||playing),settings=r.settings;return '<button type="button" class="br-room-tile'+(playing?' is-playing':'')+'" data-br="join" data-id="'+esc(r.id)+'" '+(unavailable?'disabled':'')+' aria-label="'+esc(r.title)+' · '+(r.joined?'이어 들어가기':playing?'대전 중':full?'만석':'입장하기')+'"><span class="br-tile-top"><span class="br-tile-status">'+(r.joined?'참여 중':playing?'대전 중':full?'만석':'대기 중')+'</span><span class="br-tile-count">'+r.members.length+'<span>/'+r.capacity+'명</span></span></span><strong class="br-tile-title">'+(settings.game==='castle'?'🏰 캐슬 배틀 · ':'')+esc(r.title)+'</strong><span class="br-tile-source">'+esc(String(settings.title||'단어 대전').replace(/DB$/,''))+'<span class="br-tile-range">'+(settings.kind==='school'?'':' · D'+esc(settings.start)+(settings.start===settings.end?'':'–'+esc(settings.end)))+'</span></span><span class="br-tile-settings">'+esc(settings.count)+'문제 · '+esc(settings.seconds)+'초</span><span class="br-tile-bottom"><span class="br-tile-host">'+art(r.host)+'<span>'+esc(r.host?.name||'친구')+'</span></span>'+(r.locked?'<svg class="br-tile-lock" viewBox="0 0 20 20" role="img" aria-label="비밀방"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg>':'<span class="br-tile-arrow" aria-hidden="true">'+(unavailable?'':'↗')+'</span>')+'</span></button>';}
 
-function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div><div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(roomCard).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
+const teamModes={host:'방장 지정',free:'자유 팀 선택',random:'랜덤 배정'};
+function teamControls(){
+ const mode=room.settings.teamMode||'host',host=room.host===room.me;
+ const side=room.members.find(m=>m.id===room.me)?.side;
+ const actions=mode==='free'?['blue','red'].map(s=>btn(teamLabel(s)+(s===side?' ✓':''),'side','cb-pick cb-pick-'+s,'data-side="'+s+'" aria-pressed="'+(s===side)+'" '+(s===side?'disabled':''))).join(''):
+ host?(mode==='random'?btn('다시 섞기','reshuffle','br-quiet'):btn('팀 편성','teams','br-quiet')):'';
+ return '<div class="cb-mode"><div><b>'+esc(teamModes[mode])+'</b><small>관전 '+Number(room.watchCount||0)+'/3</small></div><div>'+actions+'</div></div>';
+}
+function listedRoom(r){
+ const card=roomCard(r);
+ if(r.settings.game!=='castle'||r.joined)return card;
+ const full=r.watchCount>=3&&!r.watching;
+ return '<div class="cb-listing">'+card+btn((r.watching?'관전 이어보기':full?'관전 만석':'관전하기')+' · '+Number(r.watchCount||0)+'/3','watch','cb-watch','data-id="'+esc(r.id)+'" '+(full?'disabled':''))+'</div>';
+}
+async function watch(id,password=''){
+ const data=await api('Watch',{id,password});
+ closeModal();epoch++;signature='';accept(data);window.scrollTo(0,0);
+}
+function renderSpectator(){
+ const sig=JSON.stringify({...room,serverNow:null});
+ if(signature===sig)return;
+ signature=sig;
+ const waiting=room.status==='waiting',finished=room.status==='finished',state=room.castle||{};
+ const winner=state.blue===state.red?state.tiebreakWinner:state.blue>state.red?'blue':'red';
+ const label=finished?(state.forfeit||state.blue==null||state.red==null?'대전 중단':winner?teamLabel(winner)+' 팀 승리!':'무승부'):waiting?'시작을 기다리고 있어요':'문제 '+(room.round+1)+' / '+room.settings.count;
+ const q=room.question;
+ const content=q?'<div class="cb-prompt"><h3>'+esc(q.prompt)+'</h3><ol>'+q.options.map(o=>'<li class="'+(o.correct?'correct':'')+'">'+(o.correct?'✓ ':'')+esc(o.text)+'</li>').join('')+'</ol></div>':(!waiting&&!finished?'<p>다음 문제를 준비하고 있어요.</p>':'');
+ root.innerHTML='<section class="cb-spectator"><header><div><small>캐슬 배틀 · '+(finished?'관전 종료':'관전 중 '+room.watchCount+'/3')+'</small><h2>'+esc(room.title)+'</h2></div>'+btn('나가기','leave','br-quiet')+'</header><h3>'+esc(label)+'</h3><div class="cb-live">'+castleBoard(false)+'</div>'+content+'<p id="brConnection">'+(finished?'대전이 끝났어요.':'관전 중에는 답안 제출과 채팅이 제한돼요.')+'</p></section>';
+ drawSiege();
+}
+function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div><div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
 // Solo festival visuals use only confirmed scores. Never affect grading or timing.
 const festivalRuns=new Map();
 let festivalFast=new Set(),festivalPass=null,festivalBanner='',festivalRound=-1;
@@ -145,7 +176,7 @@ function castleRoster(side,waitingRoom){
  return '<div class="cb-roster">'+members.map(m=>{
   const loading=!waitingRoom&&room.preparing&&!room.soloMode;
   const pending=loading&&m.online!==false&&!m.loaded;
-  const status=m.online===false?'재접속 중':loading?(pending?'로딩 중':'완료'):waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
+  const status=m.online===false?'재접속 중':room.spectator&&room.status==='waiting'?(m.ready?'준비 완료':'대기 중'):loading?(pending?'로딩 중':'완료'):waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
   const ready=waitingRoom&&m.online!==false&&m.ready;
   return '<div class="cb-knight '+(pending?'cb-loading ':'')+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
  }).join('')+'</div>';
@@ -268,7 +299,7 @@ function projectile(effect){
 function castleBoard(waitingRoom=false){
  const state=room.castle||{};
  const me=room.members.find(m=>m.id===room.me);
- const host=waitingRoom&&room.host===room.me;
+
  const sides=['blue','red'].map(side=>{
   const hp=state[side]??1000;
   const attacker=side==='red'?'blue':'red';
@@ -278,7 +309,7 @@ function castleBoard(waitingRoom=false){
   return '<section class="cb-side cb-'+side+'"><div class="cb-health"><div><b>'+teamLabel(side)+(me?.side===side?' · 내 팀':'')+'</b><strong>'+hp+' HP</strong></div><div class="cb-meter"><i style="width:'+hp/10+'%"></i></div></div><div class="cb-field">'+fortress(hp)+shot+'</div>'+castleRoster(side,waitingRoom)+'</section>';
  }).join('');
  return '<div data-volley="'+esc(JSON.stringify([room.id,room.round,room.revealUntil,state.blue,state.red]))+'" class="cb-board'+(waitingRoom?' cb-camp':'')+'">'+sides+'<span class="cb-versus">VS</span></div>'+
- (waitingRoom?'<div class="cb-tools">'+(host?btn('팀 편성','teams','br-quiet'):'')+'<details><summary>캐슬 배틀 규칙</summary><p>상대 성을 먼저 무너뜨리거나 마지막 문제 뒤 체력이 더 높으면 승리해요. 두 성이 동시에 무너지면 체력을 초과한 피해까지 합친 누적 공격량으로 승패를 정해요. 누적 공격량도 같으면 무승부예요.</p><p>정답은 공격, 오답은 0점이에요. 3연속은 대포, 5연속은 번개, 가장 빠른 정답은 속공, 팀원 전원이 맞히면 합동 공격이에요. 1대2에서는 혼자 맞혀도 같은 추가 피해를 줘요.</p><p>성 파괴로 일찍 끝나도 포인트와 하루 보상 한도는 설정한 문제 수 기준이에요. 경험치와 학습 기록은 실제 출제된 문제 기준이에요.</p><p>팀 공격력은 인원수로 나누고 문제 수에 맞춰 보정해요. 팀 변경 시 모두 다시 준비해주세요.</p></details></div>':'');
+ (waitingRoom?teamControls()+'<div class="cb-tools">'+'<details><summary>캐슬 배틀 규칙</summary><p>상대 성을 먼저 무너뜨리거나 마지막 문제 뒤 체력이 더 높으면 승리해요. 두 성이 동시에 무너지면 체력을 초과한 피해까지 합친 누적 공격량으로 승패를 정해요. 누적 공격량도 같으면 무승부예요.</p><p>정답은 공격, 오답은 0점이에요. 3연속은 대포, 5연속은 번개, 가장 빠른 정답은 속공, 팀원 전원이 맞히면 합동 공격이에요. 1대2에서는 혼자 맞혀도 같은 추가 피해를 줘요.</p><p>성 파괴로 일찍 끝나도 포인트와 하루 보상 한도는 설정한 문제 수 기준이에요. 경험치와 학습 기록은 실제 출제된 문제 기준이에요.</p><p>팀 공격력은 인원수로 나누고 문제 수에 맞춰 보정해요. 팀 변경 시 모두 다시 준비해주세요.</p></details></div>':'');
 }
 function teamSheet(){
  const members=room.members.filter(m=>!m.left);
@@ -340,7 +371,7 @@ function castleResults(me,place,tied,total){
    '<div class="cb-panorama">'+field+fireworks+'</div>'+comparison+awards+'</section>'+
    (state.forfeit?'<div class="cb-stopped">출제된 문제 '+total+'개 · 대전 중단으로 보상 없음</div>':'<div class="cb-personal">'+art(me)+'<div><b>'+esc(me?.name)+' · 개인 '+(place?(tied?'공동 ':'')+place+'위':'순위 없음')+'</b><small>정답 '+score+'/'+total+' · '+Math.round(score/Math.max(total,1)*100)+'% · '+((me?.ms||0)/1000).toFixed(1)+'초</small></div></div>');
 }
-function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),ready=members.length>=2&&members.every(m=>m.ready&&m.online),hint=members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>대기실</h2></div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline')+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
+function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,ready=balanced&&members.length>=2&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>대기실</h2></div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline')+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
 function farmScoreboard(members){return '<div class="br-farm-scoreboard" aria-label="'+(members.length===2?'대전 점수':'대전 현황')+'">'+(room.round===room.settings.count-1?'<strong>FINAL ROUND</strong>':members.length===2?'<strong>'+members[0].score+' <small>:</small> '+members[1].score+'</strong>':'<strong>'+members.length+'명 대전</strong>')+'</div>';}
 function players(){
  if(castleMode())return '<aside class="br-players cb-live">'+castleBoard()+'</aside>';
@@ -477,11 +508,11 @@ function updateWaitingStage(){
   if(!castleMode() || !current.querySelector('.cb-board'))return false;
   const fresh=document.createElement('div');
   fresh.innerHTML=header()+waiting();
-  for(const selector of ['.br-header','.br-section-head','.cb-board','.br-ready-bar']){
+  for(const selector of ['.br-header','.br-section-head','.cb-board','.cb-mode','.br-ready-bar']){
    const old=root.querySelector(selector),next=fresh.querySelector(selector);
    if(old.innerHTML!==next.innerHTML)old.replaceWith(next);
   }
-  if(!!current.querySelector('[data-br="teams"]')!==(room.me===room.host))return false;
+
   return true;
  }
  const next=document.createElement('div');next.innerHTML=header()+waiting();
@@ -543,7 +574,7 @@ function showRoundFeedback(){
 }
 function animateTimer(){animationFrame=0;if(!visible()||room?.status!=='playing'||document.hidden)return;tickClock();animationFrame=requestAnimationFrame(animateTimer);}
 function ensureAnimation(){if(visible()&&room?.status==='playing'&&!document.hidden&&!animationFrame)animationFrame=requestAnimationFrame(animateTimer);}
-function render(){if(!visible())return;if(room?.status!=='waiting')endChatKeyboard();const chat=saveChat();const sig=JSON.stringify(room?{...room,serverNow:null,chat:null}: {lobby,filter});if(sig!==signature){signature=sig;if(!updateArena()&&!updateWaitingStage()){
+function render(){if(!visible())return;if(room?.spectator){renderSpectator();return;}if(room?.status!=='waiting')endChatKeyboard();const chat=saveChat();const sig=JSON.stringify(room?{...room,serverNow:null,chat:null}: {lobby,filter});if(sig!==signature){signature=sig;if(!updateArena()&&!updateWaitingStage()){
  root.innerHTML=header()+(room?(room.status==='waiting'?waiting():room.status==='playing'?playing():room.status==='finished'?results():closedRoom()):lobbyHtml())+(room&&room.status!=='closed'?'<div class="br-connection" id="brConnection">실시간 연결</div>':'');
  const waitingLayout=root.querySelector('.br-wait-layout');if(waitingLayout)waitingLayout.dataset.roomId=room.id;
  root.querySelectorAll('.br-podium').forEach(el=>{el._brVisual=el.innerHTML;});
@@ -557,7 +588,7 @@ function render(){if(!visible())return;if(room?.status!=='waiting')endChatKeyboa
   }else if(room)festivalScene();}if(room)renderChat(chat);showRoundFeedback();tick();ensureAnimation();}
 
 function tickBubbles(){if(!room)return;root.querySelectorAll('[data-bubble]').forEach(el=>{const item=bubbleEvents.get(el.dataset.bubble),msg=!chatMuted&&item&&item.until+300>Date.now()?item:null;const text=msg?.body||'';if(el.dataset.body!==text){el.dataset.body=text;el.replaceChildren();const copy=document.createElement('span');if(msg?.kind==='emoji'&&emojis.includes(text)){copy.innerHTML=reactionArt(text);el.setAttribute('aria-label',reactionLabels[emojis.indexOf(text)]);}else{copy.textContent=text;el.removeAttribute('aria-label');}el.appendChild(copy);}el.classList.toggle('is-text',msg?.kind==='text');el.classList.toggle('is-showing',!!msg&&msg.until>Date.now());});}
-function tick(){window.HSMBattleAudio?.update(room,!!visible(),siegeType,festivalRuns.get(room?.me)||0,festivalFast.has(room?.me));tickBubbles();tickClock();}
+function tick(){if(room?.spectator)return;window.HSMBattleAudio?.update(room,!!visible(),siegeType,festivalRuns.get(room?.me)||0,festivalFast.has(room?.me));tickBubbles();tickClock();}
 function tickClock(){updateRecovery();if(!visible()||room?.status!=='playing')return;
  if(room.preparing){const c=$('brCountdown'),t=$('brTimer');if(c)c.textContent='· · ·';if(t)t.textContent='준비 중';const label=root.querySelector('.br-next-overlay>span,.br-countdown>span');if(label&&label.textContent!==preparationLabel())label.textContent=preparationLabel();const fill=$('brTimeFill');if(fill)fill.style.transform='scaleX(1)';return;}
  const now=Date.now()+offset,start=new Date(room.roundAt).getTime(),remaining=Math.max(0,(new Date(room.deadline)-now)/1000),count=$('brCountdown'),timer=$('brTimer');
@@ -604,7 +635,9 @@ function polishCreateForm(){
   }
   select.addEventListener('change',draw);select._drawChoices=draw;draw();
  }
- for(const id of ['brGame','brCapacity','brCount','brMode','brSeconds'])enhance(id,false);
+ for(const id of ['brGame','brTeamMode','brCapacity','brCount','brMode','brSeconds'])enhance(id,false);
+ const toggleTeams=()=>{$('brTeamMode').parentElement.hidden=$('brGame').value!=='castle';};
+ $('brGame').addEventListener('change',toggleTeams);toggleTeams();
  for(const id of ['brSource','brStart','brEnd'])enhance(id,true);
  $('brSource').addEventListener('change',()=>{for(const id of ['brStart','brEnd'])$(id)._drawChoices();});
  for(const id of ['brStart','brEnd'])$(id).addEventListener('change',()=>{if(Number($('brStart').value)>Number($('brEnd').value)){const other=$(id==='brStart'?'brEnd':'brStart');other.value=$(id).value;other._drawChoices();}});
@@ -615,7 +648,7 @@ async function createForm(editing=null){
  const rematch=editing?.status==='finished';
  catalog=await api('Catalog');
  const heading=editing?(rematch?'조건 변경 후 다시하기':'방 설정'):'새 대전방 만들기';
- sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전 · 병아리 대축제</option><option value="castle">🏰 캐슬 배틀 · 팀전</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
+ sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전 · 병아리 대축제</option><option value="castle">🏰 캐슬 배틀 · 팀전</option></select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
  if(editing){
    const form=$('brCreateForm');
    form.dataset.roomId=editing.id;
@@ -625,7 +658,7 @@ async function createForm(editing=null){
    for(const option of $('brCapacity').options)option.disabled=Number(option.value)<minimum;
    $('brCapacity').value=editing.capacity;
    const settings=editing.settings;
-   $('brGame').value=settings.game||'solo';
+   $('brGame').value=settings.game||'solo';$('brTeamMode').value=settings.teamMode||'host';
    $('brSource').value=settings.source;
    sync();
    $('brStart').value=settings.start;
@@ -649,7 +682,11 @@ async function createForm(editing=null){
  }
  $('brCreateForm').onsubmit=e=>{e.preventDefault();if(!busy)$('brCreateForm').querySelector('[data-br="save"]').click();};}
 async function join(id,password){accept(await api('Join',{id,password}));epoch++;closeModal();window.scrollTo(0,0);}
-async function leave(){if(live()&&!await HSMDialog.confirm({title:'대전방을 나갈까요?',message:room.status==='playing'?'진행 중에 나가면 이번 대전의 보상을 받을 수 없어요.':'방장이 나가면 남은 친구에게 방장이 넘어가요.',action:'나가기',cancel:'계속하기'}))return false;if(room&&live()){try{await api('Leave',{id:room.id});}catch(e){if(!/참가한 방|이미 나간|없어졌/.test(e.message))throw e;}}room=null;resetEntrances();window.HSMBattleAudio?.update(null,false);epoch++;signature='';lobby=await api('Lobby');render();return true;}
+async function leave(){if(room?.spectator){
+ const id=room.id;room=null;epoch++;signature='';lastPoll=0;lobby=null;render();
+ try{await api('Unwatch',{id});}catch{toast('연결이 끊기면 20초 후 관전석이 비워져요.');}
+ lobby=await api('Lobby');render();return true;
+}if(live()&&!await HSMDialog.confirm({title:'대전방을 나갈까요?',message:room.status==='playing'?'진행 중에 나가면 이번 대전의 보상을 받을 수 없어요.':'방장이 나가면 남은 친구에게 방장이 넘어가요.',action:'나가기',cancel:'계속하기'}))return false;if(room&&live()){try{await api('Leave',{id:room.id});}catch(e){if(!/참가한 방|이미 나간|없어졌/.test(e.message))throw e;}}room=null;resetEntrances();window.HSMBattleAudio?.update(null,false);epoch++;signature='';lobby=await api('Lobby');render();return true;}
 async function sendChat(kind,body){if(chatBusy||!body.trim()||!room)return;const id=room.id,version=epoch;chatBusy=true;try{const data=await api('Chat',{id,kind,body});if(version!==epoch||room?.id!==id)return;if(kind==='text'&&$('brChatInput')?.value===body)$('brChatInput').value='';accept(data);}catch(e){toast(e.message);}finally{chatBusy=false;}}
 let sendPress=null,ignoreSendClickUntil=0;
 function sendFromComposer(){const input=$('brChatInput');if(!input)return;if(chatKeyboard)input.focus({preventScroll:true});return sendChat('text',input.value);}
@@ -657,7 +694,13 @@ function startSendPress(e){const button=e.target.closest('[data-br="send"]');if(
 function finishSendPress(e){const press=sendPress;if(!press||press.id!==e.pointerId)return;sendPress=null;if(e.target.closest('[data-br="send"]')!==press.button||Math.hypot(e.clientX-press.x,e.clientY-press.y)>14)return;e.preventDefault();ignoreSendClickUntil=Date.now()+800;sendFromComposer();}
 function audioSettings(){const p=window.HSMBattleAudio?.settings()||{};sheet('대전 소리','<div class="br-audio-settings">'+btn('배경음악 <strong>'+(p.bgm?'켜짐':'꺼짐')+'</strong>','bgm','', 'aria-pressed="'+!!p.bgm+'"')+btn('효과음 <strong>'+(p.sfx?'켜짐':'꺼짐')+'</strong>','sfx','', 'aria-pressed="'+!!p.sfx+'"')+'<p>이 기기에 설정이 저장돼요.</p><details><summary>음원 정보</summary><p>Fluffing a Duck — Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768" target="_blank" rel="noopener">incompetech.com</a>)<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · MP3 압축 변환<br>Correct answer tone · Click error — <a href="https://mixkit.co/license/#sfxFree" target="_blank" rel="noopener">Mixkit</a></p></details></div>');}
 async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.preventDefault();const act=el.dataset.br;window.HSMBattleAudio?.unlock();if(act==='audioSettings'){audioSettings();return;}if(act==='bgm'||act==='sfx'){window.HSMBattleAudio?.toggle(act);audioSettings();return;}if(act==='person'){const p=room?.members.find(m=>m.id===el.dataset.person);if(p)sheet(p.name,'<div class="br-person-detail">'+art(p)+'<strong>Lv.'+p.level+'</strong><p>'+esc(p.title)+'</p></div>');return;}if(act==='send'){if(e.detail>0&&Date.now()<ignoreSendClickUntil)return;await sendFromComposer();return;}if(act==='reactionsToggle'){reactionsOpen=!reactionsOpen;renderChat(saveChat());return;}if(act==='emoji'){if(Date.now()-lastReactionAt<3000)return;const selectedEmoji=el.dataset.emoji;reactionsOpen=false;renderChat(saveChat());root.querySelector('[data-br="reactionsToggle"]')?.focus({preventScroll:true});lastReactionAt=Date.now();bubbleEvents.set(room.me,{body:selectedEmoji,kind:'emoji',until:Date.now()+2200});tickBubbles();await sendChat('emoji',selectedEmoji);return;}if(act==='chatToggle'){chatOpen=!chatOpen;readMessage=lastMessage;renderChat(saveChat());return;}if(act==='mute'){chatMuted=!chatMuted;renderChat(saveChat());return;}if(act==='sound'){soundMuted=!soundMuted;playSound();renderChat(saveChat());return;}if(act==='filter'){filter=el.dataset.filter;signature='';render();return;}if(busy)return;if(act==='dismiss'){closeModal();return;}busy=true;el.disabled=true;epoch++;try{
- if(act==='teams')teamSheet();
+ if(act==='watch'){
+ const r=lobby.rooms.find(r=>r.id===el.dataset.id);
+ if(r.locked&&!r.watching)sheet('비밀방 관전','<p>'+esc(r.title)+'</p><label>방 비밀번호<input type="password" id="brWatchPassword" maxlength="32" autocomplete="off"></label>'+btn('관전하기','watchPassword','br-primary','data-id="'+esc(r.id)+'"'));
+ else await watch(r.id);
+ }else if(act==='watchPassword')await watch(el.dataset.id,$('brWatchPassword').value);
+ else if(act==='side'||act==='reshuffle')accept(await api(act==='side'?'Side':'Shuffle',{id:room.id,side:el.dataset.side}));
+ else if(act==='teams')teamSheet();
  else if(act==='saveTeams'){
   accept(await api('Teams',{id:room.id,teams:$('cbChoices').teams}));
   closeModal();
@@ -665,7 +708,7 @@ async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.
  else if(act==='edit'||act==='editRematch')await createForm(room);
  else if(act==='save'){const form=$('brCreateForm');if(!form.reportValidity())return;const action=form.dataset.action||'Create';
  if(form.dataset.roomId && (room?.id!==form.dataset.roomId || room.host!==room.me))throw Error('방장만 변경할 수 있어요.');
- accept(await api(action,{game:$('brGame').value,id:form.dataset.roomId,clearPassword:!!$('brClearPassword')?.checked,title:$('brTitle').value,capacity:Number($('brCapacity').value),source:$('brSource').value,start:Number($('brStart').value),end:Number($('brEnd').value),count:Number($('brCount').value),seconds:Number($('brSeconds').value),mode:$('brMode').value,password:$('brPassword').disabled?'':$('brPassword').value}));closeModal();if(action==='Edit')toast('방 설정을 저장했어요.');window.scrollTo(0,0);}
+ accept(await api(action,{game:$('brGame').value,teamMode:$('brTeamMode').value,id:form.dataset.roomId,clearPassword:!!$('brClearPassword')?.checked,title:$('brTitle').value,capacity:Number($('brCapacity').value),source:$('brSource').value,start:Number($('brStart').value),end:Number($('brEnd').value),count:Number($('brCount').value),seconds:Number($('brSeconds').value),mode:$('brMode').value,password:$('brPassword').disabled?'':$('brPassword').value}));closeModal();if(action==='Edit')toast('방 설정을 저장했어요.');window.scrollTo(0,0);}
  else if(act==='join'){const r=lobby.rooms.find(r=>r.id===el.dataset.id);if(r.locked&&!r.joined)sheet('비밀방 입장','<p>'+esc(r.title)+'</p><label>방 비밀번호<input id="brJoinPassword" type="password" maxlength="32" autocomplete="off"></label>'+btn('입장하기','passwordJoin','br-primary','data-id="'+esc(r.id)+'"'));else await join(r.id);}
  else if(act==='passwordJoin')await join(el.dataset.id,$('brJoinPassword').value);
  else if(act==='ready')accept(await api('Ready',{id:room.id,expectedSettings:room.settings,ready:!room.members.find(m=>m.id===room.me)?.ready}));
@@ -695,8 +738,8 @@ function init(){if(root||!$('mainApp'))return;root=document.createElement('secti
  const legacyOpen=window.hsmOpenFriendBattle_,legacyLive=window.hsmBattleInProgress_;window.hsmOpenFriendBattle_=async()=>{if(legacyLive?.())return legacyOpen();return open();};window.hsmBattleInProgress_=()=>!!(visible()&&live())||busy||!!legacyLive?.();
  // The existing shortcut has a private listener. Route the shortcut before it fires.
  document.addEventListener('click',e=>{if(e.target.closest('#fbShortcut')){e.preventDefault();e.stopImmediatePropagation();window.hsmOpenFriendBattle_();}},true);
- const hide=window.hideAllStudentMainScreens_;window.hideAllStudentMainScreens_=function(){endChatKeyboard();stopEntrances();root.classList.add('hidden');window.HSMBattleAudio?.update(null,false);closeModal();return hide.apply(this,arguments);};
- document.addEventListener('click',async e=>{if(replay||!visible())return;const target=e.target.closest('#hsmMobileNav button,#hsmGlobalBackButton,#testMenuButton,#vocabMenuButton,#myPageMenuButton,#rankingMenuButton,#accountMenuButton,#hsmMobileMore [onclick^="hsmMobileNavigate_"]');if(!target||target.dataset.mobileMenu==='more')return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;epoch++;try{if(live()&&!await leave())return;root.classList.add('hidden');closeModal();replay=true;if(target.id==='hsmGlobalBackButton')window.showMyPage();else target.click();}catch(err){toast(err.message);}finally{replay=false;busy=false;}},true);
+ const hide=window.hideAllStudentMainScreens_;window.hideAllStudentMainScreens_=function(){endChatKeyboard();if(room?.spectator){api('Unwatch',{id:room.id}).catch(()=>{});room=null;epoch++;signature='';}stopEntrances();root.classList.add('hidden');window.HSMBattleAudio?.update(null,false);closeModal();return hide.apply(this,arguments);};
+ document.addEventListener('click',async e=>{if(replay||!visible())return;const target=e.target.closest('#hsmMobileNav button,#hsmGlobalBackButton,#testMenuButton,#vocabMenuButton,#myPageMenuButton,#rankingMenuButton,#accountMenuButton,#hsmMobileMore [onclick^="hsmMobileNavigate_"]');if(!target||target.dataset.mobileMenu==='more')return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;epoch++;try{if((live()||room?.spectator)&&!await leave())return;root.classList.add('hidden');closeModal();replay=true;if(target.id==='hsmGlobalBackButton')window.showMyPage();else target.click();}catch(err){toast(err.message);}finally{replay=false;busy=false;}},true);
  setInterval(()=>{if(chatKeyboard&&(!visible()||!$('brChatInput')))endChatKeyboard();if(owner!==who()){owner=who();reset();}refresh();tick();},500);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopEntrances();if(!document.hidden){lastPoll=0;refresh(true);ensureAnimation();}});
 }
 window.addEventListener('online',()=>{lastPoll=0;refresh(true);});

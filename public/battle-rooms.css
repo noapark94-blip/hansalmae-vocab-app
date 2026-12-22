@@ -1431,3 +1431,27 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 @media(prefers-reduced-motion:reduce){
  .br-stage .br-avatar-button>img,.br-stage .br-avatar-button>canvas{transition:none}
 }
+
+.br-choice-field[hidden]{display:none!important}
+.br-create-sheet .br-choice-field:has(#brTeamMode){grid-column:1/-1}
+.br-create-sheet #brTeamMode+.br-choice-panel .br-choice-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cb-listing{min-width:0;display:flex;flex-direction:column;gap:5px}
+.br-root .cb-listing .br-room-tile{width:100%;flex:1}
+.br-root .cb-watch{background:#e6edf9;border:1px solid #bccfea;color:#274f89;border-radius:12px;font-size:13px;padding:9px 4px;width:100%;min-height:40px}
+.cb-mode,.cb-spectator header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.cb-mode{margin:12px 0 4px;padding:10px;border-radius:14px;background:#edf3fa;color:#233957;font-size:14px}
+.cb-mode small{display:block;color:#526582;margin-top:3px}
+.br-root .cb-pick{padding:10px;min-width:66px;border-radius:12px;background:white;font-size:13px}
+.br-root .cb-pick-blue{color:#174da5;border:1px solid #3976d8}
+.br-root .cb-pick-red{color:#ac2647;border:1px solid #d5415c;margin-left:5px}
+.br-root .cb-mode .cb-pick[aria-pressed=true]{background:#215bac;color:white;opacity:1}
+.br-root .cb-mode .cb-pick-red[aria-pressed=true]{background:#b62a4b}
+.cb-spectator{max-width:740px;margin:auto;color:#233957;overflow-wrap:anywhere;padding:12px 0}
+.cb-spectator header>div{flex:1;min-width:0}
+.cb-spectator h2{font-size:21px;margin:4px 0}
+.cb-spectator h3{text-align:center;margin:14px auto}
+.cb-spectator p{text-align:center;font-size:13px;color:#54637a}
+.cb-prompt{border-radius:18px;background:white;margin-top:14px;padding:6px 14px 14px}
+.cb-prompt ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;margin:0;list-style:none}
+.cb-prompt li{text-align:center;padding:12px 4px;border-radius:10px;background:#f1f4fa}
+.cb-prompt li.correct{color:#155d41;background:#d7f6e6;font-weight:bold}

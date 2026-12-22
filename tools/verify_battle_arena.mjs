@@ -55,4 +55,16 @@ waiting.members.pop();accept(waiting);
 w.matchMedia=()=>({matches:true});
 waiting.members.push({...members[2],left:false});accept(waiting);await settle();
 assert.equal(arrivals.length,2);
+const castle={...waiting,id:'castle',settings:{...state.settings,game:'castle',teamMode:'free'},watchCount:2,
+ members:members.slice(0,2).map((m,i)=>({...m,left:false,side:i?'red':'blue',ready:true}))};
+accept(castle);
+assert.equal(d.querySelectorAll('[data-br=side]').length,2);
+assert.match(d.querySelector('.cb-mode').textContent,/관전 2\/3/);
+castle.members[0].side='red';accept(castle);
+assert(d.querySelector('[data-br=start]').disabled);
+castle.settings.teamMode='random';accept(castle);assert(d.querySelector('[data-br=reshuffle]'));
+castle.settings.teamMode='host';accept(castle);assert(d.querySelector('[data-br=teams]'));
+accept({...castle,me:undefined,host:undefined,status:'playing',spectator:true,question:{prompt:'test',options:[{text:'option'}]}});
+assert(d.querySelector('.cb-spectator .cb-prompt'));
+assert(!d.querySelector('[data-br=ready],[data-br=answer],[data-br=start],#brChatMount'));
 w.arenaTest.reset();frame();await new Promise(r=>setTimeout(r,0));dom.window.close();console.log('PASS custom artwork, flame survives icon processing, zero/tie/solo/departed leader rules; arena: eight players, collapsible five reactions, continuous frame timer, stable DOM on polls/answers, authoritative +1/miss once, locked acknowledged answer, stable round transition, immediate reaction.');
