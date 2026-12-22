@@ -24,6 +24,8 @@ w.eval(between('function resumeSavedTest(savedData)','    let signupIdChecked'))
 const saved={studentId:'student',savedAt:'2026-09-26',currentIndex:2,score:2,questions:Array.from({length:30},(_,i)=>({type:'engToKor',data:{word:'word'+i,meaning:'뜻'+i}})),allWords:[{word:'word2',meaning:'뜻2'}]};
 let prompts=0,resolve;
 w.HSMDialog={confirm:()=>{prompts++;return new Promise(r=>resolve=r)}};
+await w.handleSavedTestProgress_({...saved,currentIndex:0});
+assert.equal(prompts,0,'old untouched 30-question test must not prompt on login');
 const pending=w.handleSavedTestProgress_(saved);
 await w.handleSavedTestProgress_(saved);assert.equal(prompts,1);
 resolve(true);await pending;
@@ -45,5 +47,31 @@ w.currentStudent={studentId:'other'};resolve(true);await change;
 assert.equal(w.currentIndex,2,'account change must not resume prior account work');
 assert.equal(w.resumeSavedTest({...saved,currentIndex:30}),false);
 assert.equal(w.resumeSavedTest(saved),false);
+w.currentStudent={studentId:'student'};
+w.eval(between('function saveTestProgress(', '    function hideAllTestScreens_'));
+const calls=[];
+let finishSave;
+w.google={script:{get run(){
+  let ok;
+  return {withSuccessHandler(f){ok=f;return this},withFailureHandler(){return this},
+    saveStudentTestProgress(token,data){calls.push(['save',data.currentIndex]);finishSave=ok},
+    deleteStudentTestProgress(){calls.push(['delete']);ok({success:true})}};
+}}};
+w.currentIndex=0;
+w.saveTestProgress();
+await Promise.resolve();
+assert.deepEqual(calls,[]);
+w.saveTestProgress(1);
+const first=w.getSavedTestProgress();
+assert.equal(first.currentIndex,1);
+const cleared=w.clearTestProgress();
+assert.equal(w.getSavedTestProgress(),null);
+await Promise.resolve();
+assert.deepEqual(calls,[['save',1]]);
+finishSave({success:true});
+await cleared;
+assert.deepEqual(calls,[['save',1],['delete']]);
+await w.handleSavedTestProgress_(first);
+assert.equal(prompts,3,'delayed response after leaving must be ignored');
 dom.window.close();
 console.log('PASS resume reveals test, renders saved question, clears stop flag, deduplicates prompt, preserves progress and guards account changes');
