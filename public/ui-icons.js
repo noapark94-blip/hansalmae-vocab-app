@@ -111,6 +111,8 @@
   function decorateElement(element) {
     if (!element || element.nodeType !== 1) return;
     if (element.closest('.bc-tools, .bc-panel, #recordsPanel, .tr-dialog')) return;
+    // Vocabulary can contain menu labels like 알림 and 삭제. Preserve quiz text on every render.
+    if (element.closest('.br-question-card, .cb-prompt, .fb-question, .fb-options, .choice, .teacher-option-button, .hsm-sv-option, .fc-card, [data-br="answer"], [data-action="answer"], [data-fc="answer"], [data-answer], [data-hsm-sv-answer], [data-pool-id], [data-answer-id]')) return;
     // Collectible names are artwork captions, not action labels.
     if (element.id === 'hsmCollectionDetailTitle') return;
     if (element.classList.contains('word-bookmark') || element.id === 'personalBookPickerButton') return;

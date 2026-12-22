@@ -158,3 +158,29 @@ bd.window.close();console.log('PASS custom book choice, safe text, cancel, valid
 }
 console.log('PASS unified learning shortcut icons, late school cards and stable observers');
 
+
+// Study content must survive both initial decoration and subsequent round updates.
+{
+  const page = new JSDOM('<button id="menu">알림</button><button class="choice">안내문[알림]</button><main></main>', {runScripts:'outside-only'});
+  const win = page.window, doc = win.document;
+  const tick = () => new Promise(resolve => win.setTimeout(resolve, 0));
+  win.eval(source('ui-icons.js'));
+  await tick();
+  const samples = doc.querySelector('main');
+  samples.innerHTML = `
+    <section class="br-question-card"><button data-br="answer"><span>A</span>안내문[알림]</button></section>
+    <div class="cb-prompt"><h3>학생</h3></div>
+    <h3 class="fb-question">업적</h3><div class="fb-options"><button data-action="answer">삭제하다</button></div>
+    <button class="teacher-option-button">취소하다</button><button data-hsm-sv-answer="0">정답</button>
+    <button class="fc-card">🔔 알림</button><button data-pool-id="1">오답</button>`;
+  const original = samples.innerHTML;
+  await tick();
+  assert.equal(samples.innerHTML, original);
+  assert.equal(doc.querySelector('.choice').innerHTML, '안내문[알림]');
+  const answer = samples.querySelector('button');
+  answer.innerHTML = '<span>B</span>지우다[삭제하다]';
+  await tick();
+  assert.equal(answer.innerHTML, '<span>B</span>지우다[삭제하다]');
+  assert.equal(doc.querySelectorAll('#menu [data-icon="bell"]').length, 1);
+  win.close();
+}
