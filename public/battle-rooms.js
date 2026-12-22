@@ -20,7 +20,7 @@ function preparationLabel(){
  }
  return room.soloWaitUntil?'친구의 재접속을 기다려요':room.preparing?'다음 문제를 준비하고 있어요':room.round===0?'곧 시작해요':'다음 문제';}
 
-const podiumFootGaps={"title-dictionary-b.png":0,"achievement-battle-chick.png":12,"achievement-madness-max.png":8.398,"achievement-wrong-hunter.png":2.148,"title-dictionary.png":11.133,"title-predator.png":3.125,"title-slayer.png":7.617,"title-collector.png":7.031,"achievement-vocab-trainer.png":6.055,"achievement-king.png":4.297,"title-madman.png":11.133,"achievement-reborn.png":3.711,"title-chick.png":9.375,"title-holic.png":3.711,"achievement-conqueror.png":1.172,"achievement-success.png":8.008,"achievement-teacher-blessing.png":1.758};
+const podiumFootGaps={"event-christmas.png":3.6,"title-dictionary-b.png":0,"achievement-battle-chick.png":12,"achievement-madness-max.png":8.398,"achievement-wrong-hunter.png":2.148,"title-dictionary.png":11.133,"title-predator.png":3.125,"title-slayer.png":7.617,"title-collector.png":7.031,"achievement-vocab-trainer.png":6.055,"achievement-king.png":4.297,"title-madman.png":11.133,"achievement-reborn.png":3.711,"title-chick.png":9.375,"title-holic.png":3.711,"achievement-conqueror.png":1.172,"achievement-success.png":8.008,"achievement-teacher-blessing.png":1.758};
 const emojis=['👏','😄','😭','🔥','😛'];
 const reactionStyles=['clap','smile','cry','fire','tongue'];
 const reactionLabels=['박수','함박웃음','울음','불타는 의지','메롱'];
@@ -455,7 +455,7 @@ function playEntrance(button,key,delay){
 
    const ctx=canvas.getContext('2d');
    if(!ctx)return stop();
-   const duration=key==='achievement-conqueror'?3000:2400;
+   const duration=key==='event-christmas'?4800:key==='achievement-conqueror'?3000:2400;
    let start,last=-1;
    function draw(now){
     if(done||!visible()||!button.isConnected||document.hidden)return stop();

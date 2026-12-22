@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-264';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-265';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -95,6 +95,7 @@ const OPTIONAL_ASSETS = [
   versioned('./teacher-settings.js'),
   versioned('./teacher-settings.css'),
   './images/emblems/title-chick.webp',
+  './images/emblems/event-christmas.webp',
   './images/emblems/title-collector.webp',
   './images/emblems/title-predator.webp',
   './images/emblems/title-holic.webp',
