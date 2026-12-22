@@ -31,7 +31,7 @@ async function source(actor:string,target:string,p:any,room=false){
   if(selected.kind!=='school')q=q.gte('day',start).lte('day',end);
   const {data,error}=await q;if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;
  }
- return {questions:buildQuestions(rows,str(p.mode),count),settings:{...(room&&p.game==='castle'?{game:'castle'}:{}),source:selected.id,kind:selected.kind,title:selected.title,start,end,mode:str(p.mode),count,seconds}};
+ return {questions:buildQuestions(rows,str(p.mode),count),settings:{...(room&&p.game==='castle'?{game:'castle',teamMode:['free','random'].includes(p.teamMode)?p.teamMode:'host'}:{}),source:selected.id,kind:selected.kind,title:selected.title,start,end,mode:str(p.mode),count,seconds}};
 }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
@@ -52,6 +52,11 @@ Deno.serve(async req=>{
      p_payload:{...payload,clearPassword:p.clearPassword===true}
     });
    }
+  }else if(['roomSide','roomShuffle','roomWatch','roomWatchPoll','roomUnwatch'].includes(action)){
+   const value=action==='roomSide'?str(p.side):str(p.password);
+   if(value.length>32)throw new Error('입력값이 너무 길어요.');
+   result=await rpc('castle_action',{p_actor:actor,p_id:str(p.id),p_action:action.slice(4).toLowerCase(),p_value:value});
+   if(result?.error&&action!=='roomWatchPoll')throw new Error(result.error);
   }else if(action==='roomTeams'){
    result=await rpc('castle_teams',{p_actor:actor,p_id:str(p.id),p_teams:p.teams});
   }else if(action==='roomStart'){
