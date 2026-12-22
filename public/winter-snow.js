@@ -7,6 +7,7 @@
   const style = document.createElement('style');
   style.textContent = `
     #cienSnow {position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:90;contain:strict}
+    body.hsm-launcher-open #cienSnow {z-index:4801}
     #cienSnow * {pointer-events:none}
     #cienSnow span {position:absolute;top:-22px;display:block;animation:cienFlurry linear infinite}
     #cienSnow .powder {background:radial-gradient(circle,#fff 15%,#b3dcff 55%,#8bbde800 73%);border-radius:50%}
@@ -16,7 +17,7 @@
       68% {transform:translate3d(0,70vh,0) rotate(90deg)}
       to {transform:translate3d(var(--sway),calc(100vh + 48px),0) rotate(150deg)}
     }
-    body:has(:is(#testScreen,#teacherExamTakingScreen,#friendBattleScreen,#battleRoomScreen,#smartReviewScreen):not(.hidden)) #cienSnow,
+    body:not(.hsm-launcher-open):has(:is(#testScreen,#teacherExamTakingScreen,#friendBattleScreen,#battleRoomScreen,#smartReviewScreen):not(.hidden)) #cienSnow,
     body:has(dialog[open]) #cienSnow, body.collection-open #cienSnow,
     #cienSnow[hidden] {display:none!important}
     @media print, (prefers-reduced-motion:reduce) {#cienSnow {display:none!important}}
