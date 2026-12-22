@@ -451,6 +451,8 @@ function resetEntrances(){
  stopEntrances();arrivalRoom=null;occupants.clear();
 }
 function playEntrance(button,key,delay){
+ const festive=key==='event-christmas';
+ const columns=festive?15:6, frames=festive?180:36, size=festive?128:160;
  const sheet=new Image();
  let canvas,frame,timeout,done=false;
  function stop(){
@@ -469,14 +471,14 @@ function playEntrance(button,key,delay){
  sheet.onload=async()=>{
   try{
    if(sheet.decode)await sheet.decode();
-   if(done||!button.isConnected||!visible()||document.hidden||sheet.naturalWidth!==960||sheet.naturalHeight!==960)return stop();
+   if(done||!button.isConnected||!visible()||document.hidden||sheet.naturalWidth!==size*columns||sheet.naturalHeight!==size*(frames/columns))return stop();
    clearTimeout(timeout);
    canvas=button.querySelector('canvas');
    canvas.width=canvas.height=160;
 
    const ctx=canvas.getContext('2d');
    if(!ctx)return stop();
-   const duration=key==='event-christmas'?4800:key==='achievement-conqueror'?3000:2400;
+   const duration=festive?6000:key==='achievement-conqueror'?3000:2400;
    let start,last=-1;
    function draw(now){
     if(done||!visible()||!button.isConnected||document.hidden)return stop();
@@ -484,10 +486,10 @@ function playEntrance(button,key,delay){
     const elapsed=now-start;
     if(elapsed>=duration+170)return stop();
     // Advance by elapsed time. Never queue missed frames on slower devices.
-    const i=Math.min(35,Math.floor(elapsed*36/duration));
+    const i=Math.min(frames-1,Math.floor(elapsed*frames/duration));
     if(i!==last){
      ctx.clearRect(0,0,160,160);
-     ctx.drawImage(sheet,i%6*160,Math.floor(i/6)*160,160,160,0,0,160,160);
+     ctx.drawImage(sheet,i%columns*size,Math.floor(i/columns)*size,size,size,0,0,160,160);
      if(last<0)button.classList.add('br-entering');
      last=i;
     }
@@ -499,8 +501,8 @@ function playEntrance(button,key,delay){
  };
  timeout=setTimeout(()=>{
   if(!button.isConnected||document.hidden||!visible())return stop();
-  timeout=setTimeout(stop,3000);
-  sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='event-christmas'?'?v=smile2':['achievement-wrong-hunter','achievement-conqueror','achievement-battle-chick','title-slayer'].includes(key)?'?v=matte274':'');
+  timeout=setTimeout(stop,festive?8000:3000);
+  sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='event-christmas'?'?v=plush275':['achievement-wrong-hunter','achievement-conqueror','achievement-battle-chick','title-slayer'].includes(key)?'?v=matte274':'');
  },delay);
 }
 function entranceKey(button){return button.querySelector('img')?.getAttribute('src')?.match(/emblems\/([\w-]+)\.(?:webp|png)(?:[?#]|$)/)?.[1];}

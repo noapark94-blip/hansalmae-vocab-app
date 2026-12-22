@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-274';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261222-275';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -108,7 +108,6 @@ const OPTIONAL_ASSETS = [
   './images/emblems/achievement-conqueror.webp',
   './images/emblems/achievement-teacher-blessing.webp',
   './images/emblems/achievement-reborn.webp',
-  './images/emblems/achievement-vocab-trainer.webp',
   './images/emblems/achievement-wrong-hunter.webp'
 ];
 
