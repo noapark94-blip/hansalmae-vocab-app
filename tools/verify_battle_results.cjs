@@ -8,7 +8,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  await page.goto('https://app.test/');await page.evaluate(()=>{document.querySelector('#appSplash')?.remove();document.querySelector('#loginScreen').classList.add('hidden');document.querySelector('#mainApp').classList.remove('hidden');document.querySelectorAll('#mainApp>.card').forEach(e=>e.classList.add('hidden'));window.setInterval=()=>0;window.currentStudent={studentId:'me'};window.hsmEnsureStudentSession_=async()=>'test';window.hideAllStudentMainScreens_=()=>{};window.setActiveMenu=()=>{};window.HANSALMAE_CONFIG={apiUrl:'https://app.test/api'};});
  let code=fs.readFileSync('public/battle-rooms.js','utf8').replace("if(document.readyState==='loading')","window.arenaTest={init,accept,open:()=>root.classList.remove('hidden')};if(document.readyState==='loading')");await page.addScriptTag({content:code});await page.evaluate(()=>{arenaTest.init();arenaTest.open();});
 
- const cases=[{count:2,role:'guest',reward:{points:0,xp:0,eligibleCount:0}},{count:8,role:'host',reward:{points:5,xp:25,eligibleCount:10}},{count:2,role:'next',tie:true,reward:{points:3,xp:15,eligibleCount:10}},{count:2,role:'guest',reward:null}];
+ const cases=[{count:2,role:'guest',reward:{points:0,xp:0,eligibleCount:0}},{count:8,role:'host',reward:{points:3,xp:32,eligibleCount:10,xpDetail:{base:10,correct:15,rank:5,three:2}}},{count:2,role:'next',tie:true,reward:{points:3,xp:15,eligibleCount:10}},{count:2,role:'guest',reward:null}];
  for(const width of [320,393,768])for(const c of cases){
   await page.setViewportSize({width,height:852});
   const state={id:'result',title:'함께하는 단어 대전',me:'p1',host:c.role==='host'?'p1':'p0',nextRoom:c.role==='next'?'new-room':null,status:'finished',syncEnabled:true,round:9,serverNow:new Date().toISOString(),members:Array.from({length:c.count},(_,i)=>({id:'p'+i,name:i===1?'박노아':'친구'+i,score:c.tie?5:Math.max(0,6-i),ms:c.tie?21000:21000+i*1000,rankMs:c.tie?21000:21000+i*1000,left:false,image:i===1?'./images/emblems/achievement-reborn.png':'./images/emblems/title-chick.png'})),settings:{count:10,seconds:10,title:'중등단어',kind:'standard',start:1,end:1},reward:c.reward,review:[{word:'earth',meaning:'지구, 땅',correct:false}],chat:[]};
@@ -18,6 +18,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert.equal(await page.locator('[data-br="leave"]').count(),1);
   assert.equal(await page.locator('.br-result-avatar>img').count(),1);
   assert(await page.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(c.reward?.xpDetail){
+   await page.locator('.br-xp-receipt summary').click();
+   const rows=await page.locator('.br-xp-receipt li').allTextContents();
+   assert.deepEqual(rows,['기본 · 10문제+10 EXP','정답 · 5개+15 EXP','개인전 2위+5 EXP','3연속 정답+2 EXP']);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  } else assert.equal(await page.locator('.br-xp-receipt').count(),0);
   if(c.tie)assert((await page.locator('.br-result-hero h2').textContent()).includes('공동'));
   if(c.role==='guest')assert(await page.locator('[data-br="rematch"]').isDisabled());
   if(c.role==='host')assert(await page.locator('[data-br="rematch"]').isEnabled());
