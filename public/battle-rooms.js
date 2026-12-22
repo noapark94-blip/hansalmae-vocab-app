@@ -500,7 +500,7 @@ function playEntrance(button,key,delay){
  timeout=setTimeout(()=>{
   if(!button.isConnected||document.hidden||!visible())return stop();
   timeout=setTimeout(stop,3000);
-  sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='event-christmas'?'?v=smile2':'');
+  sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='event-christmas'?'?v=smile2':['achievement-wrong-hunter','achievement-conqueror','achievement-battle-chick','title-slayer'].includes(key)?'?v=matte274':'');
  },delay);
 }
 function entranceKey(button){return button.querySelector('img')?.getAttribute('src')?.match(/emblems\/([\w-]+)\.(?:webp|png)(?:[?#]|$)/)?.[1];}
