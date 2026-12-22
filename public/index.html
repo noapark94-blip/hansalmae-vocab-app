@@ -15701,7 +15701,7 @@ window.hsmEmblemUrl_=function(path){
   }
   async function playPreview(dialog, artwork, emblem){
     if(!emblem.owned) return;
-    const match = /(?:^|\/)images\/emblems\/(title-chick|title-collector|title-predator|title-holic|achievement-vocab-trainer)\.webp(?:[?#]|$)/.exec(artwork.getAttribute('src') || '');
+    const match = /(?:^|\/)images\/emblems\/(title-chick|title-collector|title-predator|title-holic|achievement-vocab-trainer|achievement-battle-chick)\.webp(?:[?#]|$)/.exec(artwork.getAttribute('src') || '');
     if(!match || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const video = document.createElement('video');
     if(!video.canPlayType('video/mp4; codecs="avc1.64001E"')) return;
