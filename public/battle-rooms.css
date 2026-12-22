@@ -1534,7 +1534,7 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .br-xp-receipt li b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .br-xp-receipt~.br-result-rules p{font-size:12px;color:#59637a}
 
-.br-root .cb-camp .cb-knight:not(.cb-me) .cb-replay{position:absolute;inset:-5px;z-index:4;background:transparent;border:0;box-shadow:none;cursor:pointer;padding:0;width:auto;min-width:0;min-height:0}
+.br-root .cb-camp .cb-knight:not(.cb-me) .cb-person{position:absolute;inset:-5px;z-index:4;background:transparent;border:0;box-shadow:none;cursor:pointer;padding:0;width:auto;min-width:0;min-height:0}
 .br-sheet .br-watch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
 .br-sheet .br-watch-row strong,.br-sheet p strong{overflow-wrap:anywhere}
 .br-sheet .br-btn.br-kick{background:#fff0ef;color:#aa282f;border:1px solid #f9d8d6;min-height:44px;flex:none}
