@@ -15725,7 +15725,8 @@ window.hsmEmblemUrl_=function(path){
     video.addEventListener('error', dispose, {once:true});
     try {
       // Fetch the complete small clip so the PWA cache never receives partial media ranges.
-      const revision = match[1] === 'title-predator' ? '' : '?v=2';
+      const revision = match[1] === 'achievement-vocab-trainer' ? '?v=3' :
+        match[1] === 'title-predator' ? '' : '?v=2';
       const response = await fetch('./images/emblems/'+match[1]+'.mp4'+revision, {signal});
       if(!response.ok) throw new Error('Preview unavailable');
       const clip = await response.blob();
