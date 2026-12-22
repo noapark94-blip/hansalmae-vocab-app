@@ -41,4 +41,18 @@ for(let n=2;n<=8;n++){
  assert.equal(grid.children.length,n);assert.equal(d.querySelector('.br-question-card'),card);
 }
 const css=readFileSync('public/battle-rooms.css','utf8');assert(css.includes('transform-origin:left center'));assert(css.includes('.br-game-layout .br-game-chat{order:1'));assert(css.includes('prefers-reduced-motion'));
+// First snapshot animates only the arriving student, then only new occupants.
+const arrivals=[];
+w.Image=class{set src(path){arrivals.push(path)} removeAttribute(){}};
+const waiting={...state,id:'wait',status:'waiting',capacity:8,members:members.slice(0,2),question:null};
+const settle=()=>new Promise(resolve=>setTimeout(resolve,20));
+accept(waiting);await settle();
+assert.deepEqual(arrivals,['./images/emblems/entrance/title-chick.webp']);
+waiting.members[1].ready=true;accept(waiting);await settle();assert.equal(arrivals.length,1);
+waiting.members.push({...members[2],left:false,image:'./images/emblems/title-dictionary-b.png'});
+accept(waiting);await settle();assert.equal(arrivals[1],'./images/emblems/entrance/title-dictionary-b.webp');
+waiting.members.pop();accept(waiting);
+w.matchMedia=()=>({matches:true});
+waiting.members.push({...members[2],left:false});accept(waiting);await settle();
+assert.equal(arrivals.length,2);
 w.arenaTest.reset();frame();await new Promise(r=>setTimeout(r,0));dom.window.close();console.log('PASS custom artwork, flame survives icon processing, zero/tie/solo/departed leader rules; arena: eight players, collapsible five reactions, continuous frame timer, stable DOM on polls/answers, authoritative +1/miss once, locked acknowledged answer, stable round transition, immediate reaction.');
