@@ -1505,3 +1505,15 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
  .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player>b{position:absolute;right:0;top:3px;min-width:17px;padding:0 3px;font-size:12px}
  .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]>.br-player{padding-top:1px}
 }
+
+/* Reserve space for four complete answer rows on short laptop displays. */
+@media(min-width:701px) and (max-height:940px){
+ .br-root .br-game-layout .br-question-card{padding:9px 12px}
+ .br-root .br-game-layout .br-prompt{min-height:42px;padding:5px 0;font-size:25px}
+ .br-root .br-game-layout .br-time-track{margin:4px 0}
+ .br-root .br-game-layout .br-options{gap:5px}
+ .br-root .br-game-layout .br-options .br-btn{min-height:43px;padding:6px 10px}
+ .br-root .br-game-layout .br-players.cb-live{max-width:540px;margin-inline:auto}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]{--arena-avatar:44px;row-gap:3px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]>.br-player{padding-top:13px}
+}

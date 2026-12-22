@@ -36,7 +36,7 @@ function toast(t){let box=$('brToast');if(!box){box=document.createElement('div'
 async function api(action,payload={}){const account=who();if(!account)throw Error('로그인 후 이용해주세요.');const token=await window.hsmEnsureStudentSession_(false);if(account!==who())throw Error('계정이 변경됐어요.');payload=syncPayload(payload);const sent=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'room'+action,payload}),signal:controller.signal});const data=await res.json();if(account!==who())throw Error('계정이 변경됐어요.');if(!res.ok||!data.success)throw Error(data.message||'연결을 다시 확인해주세요.');if(data.result?.serverNow){const estimate=clockSample(data.result.serverNow,sent,Date.now());if(estimate!==null)responseClocks.set(data.result,estimate);}return data.result;}finally{clearTimeout(timer);}}
 function reset(){resetEntrances();window.HSMBattleAudio?.stop();connectionLost=false;clockSamples.length=0;pendingSync.clear();endChatKeyboard();room=null;lobby=null;epoch++;signature='';lastPoll=0;lastMessage=0;readMessage=0;introId='';chatOpen=false;closeModal();root?.classList.add('hidden');}
 function accept(data){if(room?.id===data.id&&new Date(data.serverNow)<new Date(room.serverNow))return;connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
-if(!castleMode()&&previous?.status!==room.status&&['playing','finished'].includes(room.status))window.scrollTo?.(0,0);
+if(previous?.status!==room.status&&['playing','finished'].includes(room.status))window.scrollTo?.(0,0);
  if(!changed && castleMode() && previous.status==='waiting' && data.status==='waiting' &&
     data.members.some(m=>previous.members.some(old=>old.id===m.id&&old.side!==m.side)))toast('팀 편성이 바뀌었어요. 내 팀을 확인해주세요.');
  if(!changed && previous.status==='waiting' && data.status==='waiting' &&
@@ -588,6 +588,23 @@ function showRoundFeedback(){
 }
 function animateTimer(){animationFrame=0;if(!visible()||room?.status!=='playing'||document.hidden)return;tickClock();animationFrame=requestAnimationFrame(animateTimer);}
 function ensureAnimation(){if(visible()&&room?.status==='playing'&&!document.hidden&&!animationFrame)animationFrame=requestAnimationFrame(animateTimer);}
+// Reposition once per question, never on answer taps or ordinary room polling.
+function fitChoices(resized=false){
+ if(!visible()||room?.status!=='playing'||room.spectator||!room.question||modal?.isConnected)return;
+ const options=root.querySelector('.br-options');
+ if(!options||(!resized&&options._fittedRound===room.round))return;
+ const box=options.getBoundingClientRect();
+ if(!box.height)return;
+ options._fittedRound=room.round;
+ const card=options.closest('.br-question-card').getBoundingClientRect();
+ const nav=$('hsmMobileNav')?.getBoundingClientRect();
+ const viewHeight=window.visualViewport?.height||innerHeight;
+ const safeBottom=(nav?.height&&nav.top>viewHeight/2?Math.min(viewHeight,nav.top):viewHeight)-12;
+ const top=window.hsmPageScrollY_?.()??window.scrollY;
+ const desired=Math.max(0,Math.min(box.bottom+top-safeBottom,card.top+top-4));
+ if(Math.abs(top-desired)>1)window.scrollTo({top:Math.ceil(desired),behavior:'instant'});
+}
+window.addEventListener('resize',()=>fitChoices(true));
 function render(){if(!visible())return;if(room?.spectator){renderSpectator();return;}if(room?.status!=='waiting')endChatKeyboard();const chat=saveChat();const sig=JSON.stringify(room?{...room,serverNow:null,chat:null}: {lobby,filter});if(sig!==signature){signature=sig;if(!updateArena()&&!updateWaitingStage()){
  root.innerHTML=header()+(room?(room.status==='waiting'?waiting():room.status==='playing'?playing():room.status==='finished'?results():closedRoom()):lobbyHtml())+(room&&room.status!=='closed'?'<div class="br-connection" id="brConnection">실시간 연결</div>':'');
  const waitingLayout=root.querySelector('.br-wait-layout');if(waitingLayout)waitingLayout.dataset.roomId=room.id;
@@ -599,7 +616,7 @@ function render(){if(!visible())return;if(room?.spectator){renderSpectator();ret
     lastCeremony=room.id;
    }else if(room.status==='playing')lastCeremony=null;
    drawSiege();
-  }else if(room)festivalScene();}if(room)renderChat(chat);showRoundFeedback();tick();ensureAnimation();}
+  }else if(room)festivalScene();}if(room)renderChat(chat);showRoundFeedback();tick();fitChoices();ensureAnimation();}
 
 function tickBubbles(){if(!room)return;root.querySelectorAll('[data-bubble]').forEach(el=>{const item=bubbleEvents.get(el.dataset.bubble),msg=!chatMuted&&item&&item.until+300>Date.now()?item:null;const text=msg?.body||'';if(el.dataset.body!==text){el.dataset.body=text;el.replaceChildren();const copy=document.createElement('span');if(msg?.kind==='emoji'&&emojis.includes(text)){copy.innerHTML=reactionArt(text);el.setAttribute('aria-label',reactionLabels[emojis.indexOf(text)]);}else{copy.textContent=text;el.removeAttribute('aria-label');}el.appendChild(copy);}el.classList.toggle('is-text',msg?.kind==='text');el.classList.toggle('is-showing',!!msg&&msg.until>Date.now());});}
 function tick(){if(room?.spectator)return;window.HSMBattleAudio?.update(room,!!visible(),siegeType,festivalRuns.get(room?.me)||0,festivalFast.has(room?.me));tickBubbles();tickClock();}
