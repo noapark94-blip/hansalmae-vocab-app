@@ -1542,3 +1542,81 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .br-root .cb-mode .br-watch-list{padding:4px 8px;min-height:32px;font-size:12px}
 .br-root:has(.br-game-layout) .br-header-actions:has(.br-watch-list){display:flex;flex:none;gap:0}
 .br-root:has(.br-game-layout) .br-header-actions:has(.br-watch-list) .br-btn{padding-inline:6px;white-space:nowrap}
+
+/* Siege lighting, damage and the river beneath each tower. */
+.cb-board .cb-meter{background:linear-gradient(#0c1027,#282037);box-shadow:0 1px 0 #fff7,inset 0 1px 2px #060820,0 0 0 1px #f4dea248;overflow:hidden}
+.cb-board .cb-meter i{position:relative;box-shadow:inset 0 1px #fff9,0 0 5px var(--light)}
+.cb-meter>span{display:none}
+.cb-board .cb-knight{background:radial-gradient(ellipse at 50% 0,#ffffff28,transparent 76%),linear-gradient(160deg,var(--team),var(--ink));box-shadow:inset 0 1px 0 #ffffff50,inset 0 0 0 1px #ffffff24,0 2px 3px #07092855}
+.cb-board .cb-knight.cb-me{box-shadow:inset 0 0 0 2px #ffdf7d,inset 0 0 14px #ffc74c44,0 0 5px #ffcf4f55}
+@media(min-height:660px){
+ .cb-live .cb-roster:not(:has(.cb-knight:nth-child(3))) .cb-knight>div{width:clamp(34px,10vw,44px)}
+}
+.cb-field .cb-embers i{background:radial-gradient(ellipse at 50% 86%,#fffadb 4%,#ffde45 23%,#ff8011 48%,#e42e0388 65%,transparent 75%);filter:drop-shadow(0 0 5px #ff5e00);border-radius:65% 22% 56% 48%}
+.cb-embers i:before,.cb-embers i:after{content:"";position:absolute;inset:12% 27% 3% 18%;background:linear-gradient(0deg,#fffdad,#ffb415 47%,#ff4a00aa 90%,transparent);border-radius:100% 0 70% 38%;transform-origin:bottom;transform:rotate(-28deg)}
+.cb-embers i:after{inset:34% 10% 0 49%;transform:rotate(14deg)}
+.cb-embers.burning{background:radial-gradient(ellipse at 50% 68%,#ff72054d,transparent 52%)}
+.cb-board .cb-strike{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 10px #256bff)}
+.cb-field .cb-scars svg{filter:drop-shadow(0 1px 1px #5320206b)}
+/* Keep the status dot and self badge legible even on compact podiums. */
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-player-copy{padding-inline:2px}
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-player-copy strong{padding-inline:4px;box-shadow:inset 0 1px #fffac0,0 2px 2px #55290769;background:linear-gradient(#ffedb8,#e7b175);border-color:#96501d}
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-player-copy strong:before{display:none}
+.br-farm-arena .br-self-tag{background:#80391c;vertical-align:middle;padding-inline:2px}
+.br-farm-arena .br-answer-dot{margin-left:2px}
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-score-pop:not(:empty){top:-11px;left:50%;right:auto;translate:-50% 0;min-width:0;padding:1px 5px;font:13px/16px BattleJua,sans-serif;pointer-events:none}
+.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-score-pop:not(.is-miss):not(:empty){color:#613405;border:1px solid #fffdc9;border-radius:12px;background:linear-gradient(#fffadd,#ffdc54 58%,#ffb22a);box-shadow:0 2px #a9550f,0 0 9px #fff2a6;text-shadow:0 1px #ffffad}
+.br-root .br-farm-arena .br-player .br-score-pop:not(.is-miss):not(:empty):before{color:#a64306;text-shadow:0 1px #ffeaa4}
+.br-root .br-farm-arena .br-mini-character:before{content:"";position:absolute;bottom:-9%;left:12%;width:76%;height:14%;background:radial-gradient(ellipse,#4a2309a1,transparent 71%);pointer-events:none}
+.br-root .br-farm-arena .br-mini-character>img{transform-origin:center bottom}
+.br-root .br-game-layout .br-players.br-farm-arena.is-dusk{background-image:linear-gradient(180deg,#583d9859,#ff93433d 34%,#ffcf4512 60%,#75351255),url('./images/battle/festival.webp')}
+.br-countdown>strong{font-family:BattleJua,sans-serif;color:#33408a;text-shadow:0 2px white,0 4px #c7d0ed,0 7px 12px #23336024}
+.br-game-layout .br-question-card{box-shadow:inset 0 1px #fff,0 3px 0 #6b46230c,0 9px 21px #774e1d0a}
+.br-root .br-options button.is-correct{box-shadow:inset 0 0 0 1px #59ae74,0 2px 5px #339d5220}
+.br-root .br-options button.is-wrong{box-shadow:inset 0 0 0 1px #d77b68,0 2px 5px #b6453a20}
+.fest-prize .fest-plinth{box-shadow:inset 0 3px 0 #ffffffab,inset 0 -7px 0 #61300824,inset 3px 0 2px #fff5,0 5px 8px #200c2990;background:linear-gradient(112deg,transparent 12%,#fff9 28%,transparent 37%,transparent 65%,#ffffff70 76%,transparent 84%),linear-gradient(#fff9,transparent 20%,#8d430e22 96%),var(--metal);text-shadow:0 1px #ffffffa8}
+.fest-prize .place-1 .fest-plinth{filter:drop-shadow(0 0 7px #ffca5488)}
+.br-result-card .br-result-reward:not(.is-empty){background:linear-gradient(115deg,#ffefc6,#fffaf0 64%,#ffefcb);border:1px solid #eed298;box-shadow:inset 0 1px white,0 2px 0 #d2933720}
+.br-result-reward:not(.is-empty)>span{color:#83460e;font-weight:700}
+.br-result-reward strong{color:#964911;font-variant-numeric:tabular-nums}
+.br-result-reward strong:last-child{color:#34478a}
+@media(prefers-reduced-motion:no-preference){
+ .cb-meter>span{display:block;position:absolute;top:2px;bottom:2px;background:#ffe9a1;transform-origin:left;animation:hpDrain .46s .45s ease-out both}
+ .cb-embers i:before,.cb-embers i:after{animation:torch .36s infinite alternate ease-in-out}
+ .cb-embers i:after{animation-delay:-.28s}
+ .cb-field:has(.cb-shot) .cb-keep{animation:cb-impact .32s .45s,stoneKick .32s .45s}
+ .cb-field:has(.cb-shot) .cb-scars{animation:stoneKick .32s .45s}
+ .cb-field:has(.cb-strike):after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#dcffffaa,#296bff40);animation:thunderLight .52s .39s both}
+ .cb-board .cb-keep:before{content:"";position:absolute;inset:82% 28% 0 55%;background:repeating-linear-gradient(175deg,transparent 0 6px,#e0fbff7d 8px,transparent 11px);mask-image:radial-gradient(ellipse,#000 12%,transparent 72%);animation:waterRun 1s linear infinite}
+ .cb-red .cb-keep:before{inset:82% 55% 0 28%}
+ .br-farm-arena:after{content:"";pointer-events:none;position:absolute;inset:0;background:radial-gradient(circle at 5% 63%,#fff9b6 1px,transparent 2px),radial-gradient(circle at 24% 38%,#fffcd5 1px,transparent 2px),radial-gradient(circle at 72% 49%,#fffde0 1px,transparent 2px),radial-gradient(circle at 94% 77%,#ffe689 1px,transparent 2px);animation:driftGold 3.6s ease-in-out infinite alternate}
+ .br-root .br-options button:is(.is-correct,.is-wrong){animation:choiceLight .45s ease-out}
+ .br-earned strong{animation:earnGlow .75s ease-out}
+ .br-farm-arena .br-score-pop:not(.is-miss):not(:empty):after{content:"✦";position:absolute;right:-6px;top:-3px;color:white;text-shadow:0 0 3px #ffae00;animation:earnGlow .65s ease-out}
+}
+@keyframes hpDrain{to{transform:scaleX(0);opacity:.35}}
+@keyframes torch{to{scale:.75 1.33;translate:2px -1px;opacity:.73}}
+@keyframes waterRun{to{background-position:0 11px}}
+@keyframes stoneKick{20%{translate:1.8px -1px}45%{translate:-1.4px 1px}70%{translate:.6px 0}}
+@keyframes thunderLight{0%,35%,100%{opacity:0}16%,49%{opacity:1}}
+@keyframes driftGold{from{translate:-3px 6px;opacity:.25}to{translate:4px -10px;opacity:1}}
+@keyframes choiceLight{35%{filter:brightness(1.1) saturate(1.32)}}
+@keyframes earnGlow{45%{scale:1.11;filter:brightness(1.25)}}
+
+/* The moving sails share a fixed hub with the painted roof. */
+@media(prefers-reduced-motion:no-preference){
+ .br-root .br-wait-layout .br-stage,.br-root .br-game-layout .br-players.br-farm-arena{--mill-wall:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20600%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2300c5ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e0f8ff%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22house%22%3E%3Cstop%20stop-color%3D%22%23bb7a51%22%2F%3E%3Cstop%20offset%3D%22.46%22%20stop-color%3D%22%23ffdfb0%22%2F%3E%3Cstop%20offset%3D%22.82%22%20stop-color%3D%22%23fff6cd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23df935c%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22roof%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffb04a%22%2F%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23b63b1c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23702723%22%2F%3E%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Cpath%20fill%3D%22url(%23sky)%22%20d%3D%22M24%2035L46%2014L83%2054L110%2021L137%2046L108%2086L69%2095Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.68%22%20d%3D%22M96%2073q3%20-24%2020%20-19q10%20-13%2018%201l-20%2022z%22%2F%3E%0A%3Cpath%20fill%3D%22%2334591d%22%20d%3D%22M85%20139L107%2084L127%2096L136%20118L118%20149Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391bd32%22%20d%3D%22M99%20102L126%2095L127%20109L111%20116Z%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23house)%22%20stroke%3D%22%239b5727%22%20stroke-width%3D%222%22%20d%3D%22M38%20137L43%2078L107%2078L113%20140L74%20126L66%20138Z%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23roof)%22%20stroke%3D%22%237e391a%22%20stroke-width%3D%222%22%20d%3D%22M26%2086L68%2048Q72%2043%2078%2048L121%2086Z%22%2F%3E%0A%3Cpath%20d%3D%22M38%2076H110M48%2068H101M58%2060H91%22%20stroke%3D%22%23ffb551%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M51%20111V99a5%205%200%200%201%2010%200v12Z%20M86%20125v-12a5%205%200%200%201%2010%200v12Z%22%20fill%3D%22%23573022%22%20stroke%3D%22%23b86c32%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M56%2096v15M91%20110v15%22%20stroke%3D%22%23ffe6ac%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M52%2019l6%2011%206%20-10%209%209%202%20-10%22%20fill%3D%22%23ffd356%22%2F%3E%0A%3C%2Fsvg%3E");background-image:var(--mill-wall),url('./images/battle/festival.webp');background-size:100% 100%}
+ .br-root .br-game-layout .br-players.br-farm-arena.is-dusk{background-image:linear-gradient(#6542a559,#ff8b3135 35%,#ffcf4512 60%,#75351255),var(--mill-wall),url('./images/battle/festival.webp')}
+ .br-root .br-wait-layout .br-stage:after,.br-root .br-game-layout .br-farm-arena:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:13.5% auto auto 13.5%;height:26%;width:auto;max-width:20%;aspect-ratio:1;translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20148%20148%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22rotate(0%2074%2074)%22%20stroke%3D%22%23844422%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M74%2074V6%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20fill%3D%22%23fff0bd%22%20d%3D%22M74%207L96%2010L86%2054H74Z%22%2F%3E%3Cpath%20d%3D%22M74%2017L94%2020M74%2028L91%2031M74%2040L89%2042M82%209L79%2054%22%20stroke%3D%22%23c8883a%22%20stroke-width%3D%221.7%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(90%2074%2074)%22%20stroke%3D%22%23844422%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M74%2074V6%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20fill%3D%22%23fff0bd%22%20d%3D%22M74%207L96%2010L86%2054H74Z%22%2F%3E%3Cpath%20d%3D%22M74%2017L94%2020M74%2028L91%2031M74%2040L89%2042M82%209L79%2054%22%20stroke%3D%22%23c8883a%22%20stroke-width%3D%221.7%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(180%2074%2074)%22%20stroke%3D%22%23844422%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M74%2074V6%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20fill%3D%22%23fff0bd%22%20d%3D%22M74%207L96%2010L86%2054H74Z%22%2F%3E%3Cpath%20d%3D%22M74%2017L94%2020M74%2028L91%2031M74%2040L89%2042M82%209L79%2054%22%20stroke%3D%22%23c8883a%22%20stroke-width%3D%221.7%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(270%2074%2074)%22%20stroke%3D%22%23844422%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M74%2074V6%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20fill%3D%22%23fff0bd%22%20d%3D%22M74%207L96%2010L86%2054H74Z%22%2F%3E%3Cpath%20d%3D%22M74%2017L94%2020M74%2028L91%2031M74%2040L89%2042M82%209L79%2054%22%20stroke%3D%22%23c8883a%22%20stroke-width%3D%221.7%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2274%22%20r%3D%228%22%20fill%3D%22%23673119%22%20stroke%3D%22%23f4b851%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;animation:sailsTurn 23s linear infinite;filter:drop-shadow(1px 2px 1px #51260c55)}
+ .cb-board .cb-field:before{content:"";position:absolute;top:0;left:10%;width:78%;height:27%;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 70% 37%,#fff6e945,transparent 35%),radial-gradient(ellipse at 40% 44%,#ffe6bf36,transparent 41%);animation:cloudDrift 12s ease-in-out infinite alternate}
+}
+@keyframes sailsTurn{from{rotate:32deg}to{rotate:392deg}}
+@keyframes cloudDrift{from{translate:-12% 0;opacity:.4}to{translate:13% 0;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .br-farm-arena .fest-wind,.br-stage .fest-wind{display:block;position:absolute;pointer-events:none;inset:0;z-index:-1}
+ .fest-wind i{position:absolute;right:.2%;top:11%;width:3.7%;height:2.4%;background:linear-gradient(90deg,#b6251c,#ff602c,#fe2327);clip-path:polygon(0 0,100% 18%,77% 53%,100% 92%,0 87%);transform-origin:left;animation:flagBreeze 1.3s infinite alternate ease-in-out}
+ .fest-wind b{position:absolute;bottom:1.5%;left:3%;width:12%;height:10%;background:linear-gradient(125deg,#508408,#cee647 53%,#4d800a);clip-path:polygon(0 100%,2% 40%,20% 82%,17% 24%,32% 79%,38% 0,43% 89%,63% 18%,56% 80%,78% 38%,68% 93%,100% 64%,80% 100%);transform-origin:bottom;animation:grassBreeze 2.5s infinite alternate ease-in-out}
+ .fest-wind b:last-child{left:auto;right:3%;animation-delay:-1.5s;scale:-1 1}
+}
+@keyframes flagBreeze{from{transform:skewY(-7deg)}to{transform:skewY(10deg) scaleX(.8)}}
+@keyframes grassBreeze{from{rotate:-8deg}to{rotate:10deg}}
