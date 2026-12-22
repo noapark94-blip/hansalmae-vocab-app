@@ -479,7 +479,7 @@ function playEntrance(button,key,delay){
  timeout=setTimeout(()=>{
   if(!button.isConnected||document.hidden||!visible())return stop();
   timeout=setTimeout(stop,3000);
-  sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='achievement-battle-chick'?'?v=one-two1':'');
+  sheet.src='./images/emblems/entrance/'+key+'.webp';
  },delay);
 }
 function entranceKey(button){return button.querySelector('img')?.getAttribute('src')?.match(/emblems\/([\w-]+)\.(?:webp|png)(?:[?#]|$)/)?.[1];}
