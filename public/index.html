@@ -15619,7 +15619,8 @@ google.script.run
 <script id="hsmEmblemPlugin">
 // Persisted equipment and battle snapshots still use the original PNG keys.
 window.hsmEmblemUrl_=function(path){
-  return String(path||'').replace(/(^|\/)images\/emblems\/([\w-]+)\.png(?=[?#]|$)/,'$1images/emblems/$2.webp');
+  return String(path||'').replace(/(^|\/)images\/emblems\/([\w-]+)\.png(?=[?#]|$)/,'$1images/emblems/$2.webp')
+    .replace(/(images\/emblems\/achievement-reborn\.webp)(?:\?[^#]*)?(?=#|$)/,'$1?v=hatch6');
 };
 (function(){
   const api={data:null,loading:false,filter:"all",equipping:false,owner:'',generation:0};
@@ -15707,12 +15708,15 @@ window.hsmEmblemUrl_=function(path){
     if(!video.canPlayType('video/mp4; codecs="avc1.64001E"')) return;
     const controller = new AbortController();
     const {signal} = controller;
+    const stage = document.createElement('div');
+    stage.style.position = 'relative';
     let url;
     function dispose(){
       if(signal.aborted) return;
       controller.abort();
       video.pause();
-      if(video.parentNode) video.replaceWith(artwork);
+      video.remove();
+      if(stage.parentNode) stage.replaceWith(artwork);
       video.removeAttribute('src');
       video.load();
       if(url) URL.revokeObjectURL(url);
@@ -15732,7 +15736,11 @@ window.hsmEmblemUrl_=function(path){
         video.play().catch(dispose);
       }, {signal});
     }
-    video.poster = artwork.src;
+    // Keep the photo visible until the decoder has started playback.
+    video.style.cssText = 'position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 160ms ease-out';
+    video.addEventListener('playing', () => {
+      if(!signal.aborted) video.style.opacity = '1';
+    }, {signal,once:true});
     video.addEventListener('error', dispose, {once:true});
     try {
       // Fetch the complete small clip so the PWA cache never receives partial media ranges.
@@ -15744,7 +15752,9 @@ window.hsmEmblemUrl_=function(path){
       if(signal.aborted || !dialog.open || !dialog.contains(artwork)) return;
       url = URL.createObjectURL(clip);
       video.src = url;
-      artwork.replaceWith(video);
+      artwork.replaceWith(stage);
+      stage.append(artwork, video);
+      void video.offsetWidth;
       await video.play();
     } catch {
       dispose();
