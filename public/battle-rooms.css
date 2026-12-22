@@ -599,7 +599,10 @@ html.br-chat-keyboard #brChatInput{font-size:16px!important}
 .br-timer,.br-timer.is-urgent{transition:color .7s,background-color .7s;color:#727d9f;background:#eff3f7}
 .br-timer[data-tone="mid"]{color:#ac7a4e;background:#faf2e9}.br-timer[data-tone="low"]{color:#b56972;background:#fbf0f2}
 .br-prompt{min-height:100px;padding:18px 0}.br-time-track{margin-bottom:16px}
-.br-root .br-options .is-correct:after{content:"✓";margin-left:auto;color:#557e49;font-weight:700}.br-root .br-options .is-wrong:after{content:"×";margin-left:auto;color:#aa6570;font-weight:700}
+/* Keep the feedback marker out of the text flow so revealing answers never changes row height. */
+.br-root .br-options .br-btn:is(.is-correct,.is-wrong)>span{position:relative}
+.br-root .br-options .br-btn:is(.is-correct,.is-wrong)>span::after{position:absolute;right:-4px;top:-6px;width:14px;height:14px;border-radius:50%;font:700 11px/14px sans-serif;text-align:center;color:white;background:#41753a;content:'✓'}
+.br-root .br-options .br-btn.is-wrong>span::after{background:#ab483f;content:'×'}
 @media(max-width:700px){.br-prompt{min-height:96px;padding:16px 0}.br-game-layout .br-question-card{padding:15px}.br-game-layout{gap:10px}.br-answer-note{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.br-time-track>i,.br-timer{transition:none}}
 
@@ -921,7 +924,6 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-mini-character .br-bubble{top:-30px;width:30px;height:30px;min-width:30px;min-height:30px}
 .br-game-layout .br-farm-arena .br-mini-character .br-bubble .br-sticker{width:30px;height:30px}
 .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-score-pop.is-miss{background:#fff1ed;color:#a54740;border:1px solid #edc5b9;box-shadow:none;border-radius:7px;font-size:10px;line-height:16px;min-width:0;padding:2px 4px;pointer-events:none}
-.br-root .br-options .br-btn.is-correct:after{content:'✓ 정답';font-size:11px;white-space:nowrap}
 @media(max-width:700px){.br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player-copy strong{font-size:10px}.br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-self-tag{font-size:7px;padding:0 2px}}
 @media(max-width:350px){.br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player-copy strong{font-size:9px}}
 .br-game-layout .br-players.br-farm-arena:has([data-density="group"]){padding-bottom:66px}
@@ -1229,7 +1231,6 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 @media(max-height:710px) and (max-width:700px){
  .br-game-layout:has(.cb-live) .br-options .br-btn{display:flex;min-width:0;overflow-wrap:anywhere;gap:3px;padding:8px 5px}
  .br-game-layout:has(.cb-live) .br-options .br-btn>span{flex:0 0 18px;margin:0}
- .br-game-layout:has(.cb-live) .br-options .br-btn.is-correct:after{content:'✓'}
 }
 
 .cb-field>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1516,4 +1517,12 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
  .br-root .br-game-layout .br-players.cb-live{max-width:540px;margin-inline:auto}
  .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]{--arena-avatar:44px;row-gap:3px}
  .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]>.br-player{padding-top:13px}
+}
+/* Short landscape viewports need space for multi-line prompts as well as all four choices. */
+@media (orientation:landscape) and (max-height:480px){
+ .br-root .br-game-layout .br-question-card{padding:5px 9px}
+ .br-root .br-game-layout .br-prompt{font-size:18px;line-height:1.2;padding:2px 0;min-height:28px}
+ .br-root .br-game-layout .br-time-track{margin:2px 0}
+ .br-root .br-game-layout .br-options{gap:3px}
+ .br-root .br-game-layout .br-question-card .br-options .br-btn{min-height:40px;padding:3px 7px;font-size:13px;line-height:1.25}
 }
