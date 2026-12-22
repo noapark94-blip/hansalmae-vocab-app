@@ -80,4 +80,33 @@ assert.equal(w.document.querySelectorAll('.collection-tile').length,1);
 // Refreshing the token for the same account keeps its cached collection.
 w.currentLoginToken='second-renewed';await w.HSMEmblems.load(false);
 assert.equal(pending.length,2);
+// A permanent gift changes placement at midnight in Seoul, even in an open collection.
+const end=Date.parse('2027-01-01T00:00:00+09:00');
+let now=end-1, rollover;
+w.Date.now=()=>now;
+w.setTimeout=(cb,ms)=>{if(ms===1)rollover=cb;return 0;};
+const gift={emblemId:'event_christmas_2026',emblemName:'별빛 루돌삐',imagePath:'./images/emblems/event-christmas.png',owned:true,equipped:true};
+const loadGift=async owned=>{
+  const request=w.HSMEmblems.load(true);
+  pending.at(-1).ok({success:true,emblems:[entries[0],{...gift,owned}],equippedEmblem:owned?gift:null});
+  await request;
+};
+const grid=w.document.getElementById('hsmEmblemGrid');
+w.HSMEmblems.filter('all');
+await loadGift(true);
+assert.ok(grid.querySelector('.christmas-present'));
+assert.equal(grid.querySelectorAll('.collection-tile').length,1);
+now=end;
+rollover();
+assert.equal(grid.querySelector('.christmas-present'),null);
+assert.equal(grid.querySelectorAll('.collection-tile').length,2);
+assert.equal(grid.querySelector('.collection-tile.equipped .edition-tag').textContent,'한정판');
+assert.match(w.document.getElementById('hsmEmblemSummary').textContent,/1 \/ 1개/);
+w.HSMEmblems.filter('locked');
+assert.doesNotMatch(grid.textContent,/루돌삐/);
+w.HSMEmblems.filter('owned');
+assert.ok(grid.querySelector('.edition-tag'));
+w.HSMEmblems.filter('all');
+await loadGift(false);
+assert.doesNotMatch(grid.textContent,/루돌삐/);
 dom.window.close();console.log('PASS collection filters, locked details, equip failure/retry, duplicate guard and modal state');
