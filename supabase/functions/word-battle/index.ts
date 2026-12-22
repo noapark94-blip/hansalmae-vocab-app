@@ -57,6 +57,8 @@ Deno.serve(async req=>{
    if(value.length>32)throw new Error('입력값이 너무 길어요.');
    result=await rpc('castle_action',{p_actor:actor,p_id:str(p.id),p_action:action.slice(4).toLowerCase(),p_value:value});
    if(result?.error&&action!=='roomWatchPoll')throw new Error(result.error);
+  }else if(action==='roomKick'){
+   result=await rpc('battle_room_kick',{p_actor:actor,p_id:str(p.id),p_target:str(p.target),p_kind:str(p.kind),p_visit:str(p.visit)});
   }else if(action==='roomTeams'){
    result=await rpc('castle_teams',{p_actor:actor,p_id:str(p.id),p_teams:p.teams});
   }else if(action==='roomStart'){
