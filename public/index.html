@@ -10775,6 +10775,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
           '장착 엠블럼'
         );
 
+      window.HSMEmblems?.clearPreview(modal);
       image.src = showcaseImagePath;
 
       emblemName.textContent =
@@ -15614,6 +15615,10 @@ google.script.run
 #hsmCollectionDetail .collection-forms button:focus-visible{outline:3px solid #7992b9;outline-offset:2px}
 #hsmCollectionDetail .collection-forms button:disabled{opacity:.6;cursor:wait}
 </style>
+<style>
+.emblem-preview-loading{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px;border:2px solid #e1e6f0;border-top-color:#52618c;border-radius:50%;opacity:0;animation:emblemLoad 800ms linear 180ms infinite}
+@keyframes emblemLoad{from{opacity:1;transform:rotate(0)}to{opacity:1;transform:rotate(360deg)}}
+</style>
 <script id="hsmEmblemPlugin">
 // Persisted equipment and battle snapshots still use the original PNG keys.
 window.hsmEmblemUrl_=function(path){
@@ -15698,7 +15703,6 @@ window.hsmEmblemUrl_=function(path){
     previews.get(dialog)?.();
   }
   function previewRanking(modal, image){
-    clearPreview(modal);
     playPreview(modal, image);
   }
   async function playPreview(dialog, artwork){
@@ -15713,6 +15717,24 @@ window.hsmEmblemUrl_=function(path){
     const stage = document.createElement('div');
     stage.style.position = 'relative';
     if(ranking) Object.assign(stage.style,{width:'100%',height:'100%',mixBlendMode:'multiply'});
+    // A list icon may depict the final pose. Start the modal on frame zero.
+    const icon = artwork.getAttribute('src');
+    const intro = './images/emblems/intro/'+match[1]+'.webp';
+    artwork.replaceWith(stage);
+    stage.append(artwork);
+    const loading = document.createElement('span');
+    loading.className = 'emblem-preview-loading';
+    loading.setAttribute('aria-hidden','true');
+    stage.append(loading);
+    artwork.style.clipPath = 'inset(50%)';
+    function reveal(){
+      loading.remove();
+      artwork.style.removeProperty('clip-path');
+    }
+    artwork.addEventListener('load', () => {
+      if(artwork.getAttribute('src') === intro && artwork.naturalWidth) reveal();
+    }, {signal});
+    artwork.src = intro;
     let url;
     function dispose(){
       if(signal.aborted) return;
@@ -15720,7 +15742,9 @@ window.hsmEmblemUrl_=function(path){
       controller.abort();
       video.pause();
       video.remove();
+      reveal();
       if(stage.parentNode) stage.replaceWith(artwork);
+      artwork.src = icon;
       video.removeAttribute('src');
       video.load();
       if(url) URL.revokeObjectURL(url);
@@ -15743,7 +15767,12 @@ window.hsmEmblemUrl_=function(path){
     // Keep the photo visible until the decoder has started playback.
     video.style.cssText = 'position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 160ms ease-out';
     video.addEventListener('playing', () => {
-      if(!signal.aborted) video.style.opacity = '1';
+      if(signal.aborted) return;
+      if(loading.isConnected) {
+        loading.remove();
+        video.style.transition = 'none';
+      }
+      video.style.opacity = '1';
     }, {signal,once:true});
     video.addEventListener('error', dispose, {once:true});
     try {
@@ -15756,8 +15785,7 @@ window.hsmEmblemUrl_=function(path){
       if(signal.aborted || !isOpen() || !dialog.contains(artwork)) return;
       url = URL.createObjectURL(clip);
       video.src = url;
-      artwork.replaceWith(stage);
-      stage.append(artwork, video);
+      stage.append(video);
       void video.offsetWidth;
       await video.play();
     } catch {
