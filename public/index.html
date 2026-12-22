@@ -10775,11 +10775,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
           '장착 엠블럼'
         );
 
-      image.removeAttribute('src');
-
-      window.requestAnimationFrame(function () {
-        image.src = showcaseImagePath;
-      });
+      image.src = showcaseImagePath;
 
       emblemName.textContent =
         String(
@@ -10837,6 +10833,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
       document.body.classList.add(
         'hsm-ranking-showcase-open'
       );
+      window.HSMEmblems?.previewRanking(modal, image);
     }
 
 
@@ -10850,6 +10847,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
         return;
       }
 
+      window.HSMEmblems?.clearPreview(modal);
       modal.classList.add('hidden');
       modal.setAttribute(
         'aria-hidden',
@@ -15695,13 +15693,17 @@ window.hsmEmblemUrl_=function(path){
     if(!list.length)grid.innerHTML='<p class="collection-empty">해당하는 엠블럼이 아직 없어요.</p>';
   }
   function filter(value){api.filter=value;renderGrid();}
-  let stopPreview = null;
-  function clearPreview(){
-    if(stopPreview) stopPreview();
-    stopPreview = null;
+  const previews = new WeakMap();
+  function clearPreview(dialog){
+    previews.get(dialog)?.();
   }
-  async function playPreview(dialog, artwork, emblem){
-    if(!emblem.owned) return;
+  function previewRanking(modal, image){
+    clearPreview(modal);
+    playPreview(modal, image);
+  }
+  async function playPreview(dialog, artwork){
+    const ranking = dialog.id === 'hsmRankingEmblemShowcase';
+    const isOpen = () => ranking ? dialog.getAttribute('aria-hidden') === 'false' : dialog.open;
     const match = /(?:^|\/)images\/emblems\/(title-dictionary|title-dictionary-b|title-chick|title-collector|title-predator|title-holic|title-slayer|title-madman|achievement-madness-max|achievement-king|achievement-teacher-blessing|achievement-conqueror|achievement-vocab-trainer|achievement-battle-chick|achievement-reborn|achievement-wrong-hunter|achievement-success)\.webp(?:[?#]|$)/.exec(artwork.getAttribute('src') || '');
     if(!match || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const video = document.createElement('video');
@@ -15710,9 +15712,11 @@ window.hsmEmblemUrl_=function(path){
     const {signal} = controller;
     const stage = document.createElement('div');
     stage.style.position = 'relative';
+    if(ranking) Object.assign(stage.style,{width:'100%',height:'100%',mixBlendMode:'multiply'});
     let url;
     function dispose(){
       if(signal.aborted) return;
+      previews.delete(dialog);
       controller.abort();
       video.pause();
       video.remove();
@@ -15721,7 +15725,7 @@ window.hsmEmblemUrl_=function(path){
       video.load();
       if(url) URL.revokeObjectURL(url);
     }
-    stopPreview = dispose;
+    previews.set(dialog, dispose);
     video.className = artwork.className;
     video.setAttribute('aria-hidden','true');
     const isReborn = match[1] === 'achievement-reborn';
@@ -15731,7 +15735,7 @@ window.hsmEmblemUrl_=function(path){
     if(idleStart){
       // Play the entrance once per opening, then repeat only the idle pose.
       video.addEventListener('ended', () => {
-        if(signal.aborted || !dialog.open || !video.isConnected || video.duration <= idleStart) return;
+        if(signal.aborted || !isOpen() || !video.isConnected || video.duration <= idleStart) return;
         video.currentTime = idleStart;
         video.play().catch(dispose);
       }, {signal});
@@ -15749,7 +15753,7 @@ window.hsmEmblemUrl_=function(path){
       const response = await fetch('./images/emblems/'+match[1]+'.mp4'+revision, {signal});
       if(!response.ok) throw new Error('Preview unavailable');
       const clip = await response.blob();
-      if(signal.aborted || !dialog.open || !dialog.contains(artwork)) return;
+      if(signal.aborted || !isOpen() || !dialog.contains(artwork)) return;
       url = URL.createObjectURL(clip);
       video.src = url;
       artwork.replaceWith(stage);
@@ -15767,9 +15771,9 @@ window.hsmEmblemUrl_=function(path){
     let dialog=document.getElementById('hsmCollectionDetail');
     if(!dialog){
       dialog=document.createElement('dialog');dialog.id='hsmCollectionDetail';dialog.setAttribute('aria-labelledby','hsmCollectionDetailTitle');document.body.appendChild(dialog);
-      dialog.addEventListener('close',()=>{if(dialog.open)return;clearPreview();if(detailReturn&&detailReturn.isConnected)detailReturn.focus();else document.querySelector('.hsm-emblem-close').focus();});
+      dialog.addEventListener('close',()=>{if(dialog.open)return;clearPreview(dialog);if(detailReturn&&detailReturn.isConnected)detailReturn.focus();else document.querySelector('.hsm-emblem-close').focus();});
     }
-    clearPreview();
+    clearPreview(dialog);
     detailReturn=document.activeElement;
     dialog.classList.toggle('is-unowned', !e.owned);
     dialog.innerHTML='<button type="button" class="collection-detail-close" data-hsm-icon-ready="1" aria-label="상세 닫기">×</button><img class="collection-detail-image" src="'+esc(window.hsmEmblemUrl_(e.imagePath))+'" alt=""><h3 id="hsmCollectionDetailTitle">'+esc(e.emblemName)+'</h3>'+(e.description?'<p>'+esc(e.description)+'</p>':'')+'<p>'+esc(e.conditionText||'조건 달성 시 획득')+'</p>'+(!e.owned?progressMarkup(e):'')+'<p class="collection-detail-message" role="status"></p><button type="button" class="collection-detail-action" data-hsm-icon-ready="1">'+(e.equipped?'현재 장착 중':e.owned?'장착하기':'아직 획득하지 못했어요')+'</button>';
@@ -15794,14 +15798,14 @@ window.hsmEmblemUrl_=function(path){
       };
       forms.querySelectorAll('button').forEach(b=>b.onclick=()=>{
         if(api.equipping || previewForm===b.dataset.form)return;
-        clearPreview();
+        clearPreview(dialog);
         selectForm(b.dataset.form);
-        playPreview(dialog,artwork,e);
+        if(e.owned) playPreview(dialog,artwork);
       });
       selectForm(previewForm);
     }
     if(!dialog.open)dialog.showModal();
-    playPreview(dialog,artwork,e);
+    if(e.owned) playPreview(dialog,artwork);
   }
   async function load(force){
     const account=owner();
@@ -15893,7 +15897,7 @@ window.hsmEmblemUrl_=function(path){
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     }
   });
-  window.HSMEmblems={load,open,close,equip,filter,showDetail,reset};
+  window.HSMEmblems={load,open,close,equip,filter,showDetail,reset,previewRanking,clearPreview};
   document.addEventListener('DOMContentLoaded',()=>{ensureCard();setTimeout(()=>load(false),500)});
   const oldMain=window.openMainApp;if(typeof oldMain==='function')window.openMainApp=function(){const r=oldMain.apply(this,arguments);setTimeout(()=>load(true),250);return r};
   const oldMy=window.showMyPage;if(typeof oldMy==='function')window.showMyPage=function(){const r=oldMy.apply(this,arguments);ensureCard();setTimeout(()=>load(false),150);return r};
