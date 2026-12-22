@@ -1227,7 +1227,6 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
  .br-game-layout:has(.cb-live) .br-options .br-btn{min-height:44px;padding-block:7px}
 }
 @media(max-height:710px) and (max-width:700px){
- .br-game-layout:has(.cb-live) .br-options{grid-template-columns:repeat(2,minmax(0,1fr))}
  .br-game-layout:has(.cb-live) .br-options .br-btn{display:flex;min-width:0;overflow-wrap:anywhere;gap:3px;padding:8px 5px}
  .br-game-layout:has(.cb-live) .br-options .br-btn>span{flex:0 0 18px;margin:0}
  .br-game-layout:has(.cb-live) .br-options .br-btn.is-correct:after{content:'✓'}
@@ -1388,7 +1387,7 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .fest-crowd{position:relative;z-index:2;display:flex;align-items:end;justify-content:center;gap:5px;min-height:25px;padding:5px 0 9px;background:linear-gradient(transparent,#15152da6)}
 .fest-crowd img{width:12%;max-width:58px}
 @media(prefers-reduced-motion:no-preference){
- .br-stage .br-avatar-button>img{animation:festBreathe 2.6s ease-in-out infinite alternate}
+ :is(.br-stage .br-avatar-button,.cb-camp .cb-me>div)>img{animation:festBreathe 2.6s ease-in-out infinite alternate}
  .br-stage .br-podium:nth-child(even) .br-avatar-button>img{animation-delay:-1.5s}
  .br-stage .br-arrive .br-character:after{animation:festPuff .65s ease-out!important}
  .fest-prize:not(.fest-settled) .fest-step{animation:festStep .63s var(--delay) backwards}
@@ -1407,7 +1406,7 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 @keyframes festFall{0%{opacity:0;transform:translateY(0)}10%,75%{opacity:.9}100%{opacity:0;transform:translate(var(--turn),410px) rotate(480deg)}}
 .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count] .br-score-pop{top:-3px}
 @media(max-width:1100px){
- .br-game-layout:has(.br-farm-arena) .br-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .br-game-layout:has(.br-farm-arena) .br-options{gap:6px}
  .br-game-layout:has(.br-farm-arena) .br-options .br-btn{min-height:46px;padding:7px;gap:6px;overflow-wrap:anywhere}
  .br-game-layout:has(.br-farm-arena) .br-prompt{min-height:48px;padding:8px 0}
  .br-game-layout:has(.br-farm-arena) .br-question-card{padding:10px}
@@ -1424,12 +1423,12 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 
 /* Keep the sprite inside the same box as the equipped emblem. */
 .br-stage .br-avatar-button{overflow:visible;min-width:0}
-.br-stage .br-avatar-button>img{min-width:0;min-height:0;transition:opacity .15s}
-.br-stage .br-avatar-button>canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .15s}
-.br-stage .br-avatar-button.br-entering>img{opacity:0;animation:none}
-.br-stage .br-avatar-button.br-entering>canvas{opacity:1;will-change:transform;contain:paint}
+:is(.br-stage .br-avatar-button,.cb-camp .cb-me>div)>img{min-width:0;min-height:0;transition:opacity .15s}
+:is(.br-stage .br-avatar-button,.cb-camp .cb-me>div)>canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .15s}
+:is(.br-stage .br-avatar-button,.cb-camp .cb-me>div).br-entering>img{opacity:0;animation:none}
+:is(.br-stage .br-avatar-button,.cb-camp .cb-me>div).br-entering>canvas{opacity:1;will-change:transform;contain:paint}
 @media(prefers-reduced-motion:reduce){
- .br-stage .br-avatar-button>img,.br-stage .br-avatar-button>canvas{transition:none}
+ :is(.br-stage .br-avatar-button,.cb-camp .cb-me>div)>img,:is(.br-stage .br-avatar-button,.cb-camp .cb-me>div)>canvas{transition:none}
 }
 
 .br-choice-field[hidden]{display:none!important}
@@ -1452,6 +1451,57 @@ body:has(.br-root:not(.hidden) .br-result-layout) #mainApp>.topbar{display:none!
 .cb-spectator h3{text-align:center;margin:14px auto}
 .cb-spectator p{text-align:center;font-size:13px;color:#54637a}
 .cb-prompt{border-radius:18px;background:white;margin-top:14px;padding:6px 14px 14px}
-.cb-prompt ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;margin:0;list-style:none}
+.cb-prompt ol{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0;margin:0;list-style:none}
 .cb-prompt li{text-align:center;padding:12px 4px;border-radius:10px;background:#f1f4fa}
 .cb-prompt li.correct{color:#155d41;background:#d7f6e6;font-weight:bold}
+
+.br-root .cb-camp .cb-me .cb-replay{position:absolute;inset:-5px;z-index:4;cursor:pointer;background:transparent;border:0;box-shadow:none;border-radius:8px;padding:0}
+.cb-replay:focus-visible{outline:2px solid #fff}
+.br-game-layout .br-options{grid-template-columns:minmax(0,1fr)}
+.br-game-layout .br-options .br-btn{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left;min-width:0}
+.br-game-layout .br-options .br-btn>span{flex-shrink:0}
+@media(max-width:700px){
+ .br-root .br-game-layout .br-question-card .br-options .br-btn{padding:6px 10px;min-height:44px;gap:6px}
+ .br-game-layout .br-answer-note:empty{display:none}
+ .br-root .br-game-layout .br-players.br-farm-arena{padding-block:46px 38px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count]>.br-player{padding-top:18px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]{--arena-avatar:43px;row-gap:2px}
+ .br-root .br-game-layout .br-farm-arena .br-farm-scoreboard{top:5px;height:36px}
+ .br-root .br-game-layout .br-question-card{padding:9px 11px}
+ .br-root .br-game-layout .br-prompt{min-height:44px;padding:6px 0}
+ .br-root .br-game-layout .br-time-track{margin:5px 0}
+}
+@media(max-width:700px) and (max-height:740px){
+ .br-root:has(.br-game-layout)>.br-header{margin-bottom:4px;padding-block:0}
+ .br-root:has(.br-game-layout)>.br-header p{display:none}
+ .br-root .br-game-layout{gap:6px}
+ .br-root .br-game-layout .br-options{gap:4px}
+ .br-root .br-game-layout .br-question-card .br-options .br-btn{padding:4px 8px;min-height:42px;font-size:13px}
+ .br-root .br-game-layout .br-players.br-farm-arena{padding-block:50px 31px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count]{--arena-avatar:43px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density][data-player-count]>.br-player{padding-top:10px}
+ .br-root .br-game-layout .br-farm-arena .br-farm-scoreboard{height:30px;top:4px}
+ .br-root .br-game-layout .cb-live .cb-field{aspect-ratio:2}
+ .br-root .br-game-layout .br-prompt{min-height:35px;padding:3px 0;font-size:21px}
+}
+@media(max-width:700px),(max-height:940px){
+ .br-root .br-game-layout .br-players.br-farm-arena{padding-bottom:12px}
+ .br-root .br-game-layout .br-farm-arena .br-game-chat{inset:4px 6px auto auto}
+ .br-farm-arena .br-reactions{bottom:auto;top:0}
+}
+@media(max-width:700px) and (max-height:800px){
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]>.br-player{gap:0;padding-top:6px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player-copy{height:28px;background-size:100% 22px;padding:9px 1px 0;margin-top:-4px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player-copy:before,.br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player-copy:after{display:none}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player>b{line-height:18px;font-size:14px;min-width:22px}
+}
+@media(max-width:700px) and (max-height:640px){
+ .br-root .br-game-layout .br-question-card{padding:5px 8px}
+ .br-root .br-game-layout .br-question-card .br-options .br-btn{min-height:39px;padding:3px 6px;line-height:1.25}
+ .br-root .br-game-layout .br-direction{margin:0;line-height:14px}
+ .br-root .br-game-layout .br-time-track{margin:3px 0}
+ .br-root .br-game-layout .br-prompt{min-height:30px;padding:1px 0}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]{--arena-avatar:32px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count] .br-player>b{position:absolute;right:0;top:3px;min-width:17px;padding:0 3px;font-size:12px}
+ .br-root .br-game-layout .br-farm-arena .br-player-grid[data-density="group"][data-player-count]>.br-player{padding-top:1px}
+}

@@ -55,9 +55,15 @@ waiting.members.pop();accept(waiting);
 w.matchMedia=()=>({matches:true});
 waiting.members.push({...members[2],left:false});accept(waiting);await settle();
 assert.equal(arrivals.length,2);
+d.querySelector('.br-avatar-button[data-person="me"]').click();await settle();
+assert.equal(arrivals[2],'./images/emblems/entrance/title-chick.webp');
+assert.equal(d.querySelector('.br-person-detail'),null);
 const castle={...waiting,id:'castle',settings:{...state.settings,game:'castle',teamMode:'free'},watchCount:2,
  members:members.slice(0,2).map((m,i)=>({...m,left:false,side:i?'red':'blue',ready:true}))};
 accept(castle);
+assert.equal(d.querySelectorAll('.cb-replay').length,1);
+d.querySelector('.cb-me .cb-replay').click();await settle();
+assert.equal(arrivals[3],'./images/emblems/entrance/title-chick.webp');
 assert.equal(d.querySelectorAll('[data-br=side]').length,2);
 assert.match(d.querySelector('.cb-mode').textContent,/관전 2\/3/);
 castle.members[0].side='red';accept(castle);

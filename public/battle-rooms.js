@@ -166,7 +166,7 @@ function festivalScene(){
  banner.innerHTML='<b>'+word+'</b>'+festivalPaper();
  arena.append(banner);setTimeout(()=>banner.remove(),1450);
 }
-function podiums(){return '<div class="br-stage br-seats-'+room.capacity+'">'+Array.from({length:room.capacity},(_,seat)=>{const p=room.members.find(m=>m.seat===seat&&!m.left);return '<div class="br-podium '+(p?'is-occupied':'is-empty')+(p?.ready?' is-ready':'')+(p?.id===room.host?' is-host':'')+'" data-seat="'+seat+'" aria-label="'+(seat+1)+'번 자리'+(p?' '+esc(p.name):' 비어 있음')+'"><div class="br-character">'+(p?'<div class="br-bubble" data-bubble="'+esc(p.id)+'"></div>'+btn(art(p)+'<canvas width="0" height="0" aria-hidden="true"></canvas>','person','br-avatar-button','style="--br-foot-gap:'+(podiumFootGaps[(p.image||'title-chick.png').split('/').pop().replace(/\.webp$/,'.png')]??9)+'%" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 정보 보기"'):'<span class="br-sprout" aria-hidden="true"><i></i><i></i></span>')+'</div><div class="br-platform"><span class="br-grass-tuft" aria-hidden="true"></span><span class="br-farm-flower" aria-hidden="true"></span><span class="br-farm-dust" aria-hidden="true"></span></div><span class="br-front-blooms" aria-hidden="true"><i></i><i></i></span><strong>'+(p?(p.id===room.host?'<span class="br-crown" role="img" aria-label="방장"><svg viewBox="0 0 28 25" aria-hidden="true" focusable="false"><path d="M5 18 2.8 7.8Q2.4 5.8 4.1 6.9L9 10.2 12.3 3.8Q14 1.2 15.7 3.8L19 10.2 23.9 6.9Q25.6 5.8 25.2 7.8L23 18Q14 21 5 18Z" fill="#F5CE79"/><path d="m5.1 8.9 3.6 2.5q1.1.8 1.7-.5L14 4.4l3.6 6.5q.6 1.3 1.7.5l3.6-2.5-1.7 7.8q-7.2 2-14.4 0Z" fill="#FFE8A6"/><rect x="5" y="17" width="18" height="5" rx="2.5" fill="#EAB96E"/><rect x="6" y="17" width="16" height="2.8" rx="1.4" fill="#F8D990"/><circle cx="3.5" cy="6.5" r="2.2" fill="#FFE5A0"/><circle cx="14" cy="3.4" r="2.5" fill="#FFE9AB"/><circle cx="24.5" cy="6.5" r="2.2" fill="#FFE5A0"/><ellipse cx="13.4" cy="12.4" rx="1.6" ry="2" fill="#E8B273"/></svg></span> ':'')+esc(p.name)+(p.id===room.me?' <small>나</small>':''):'<span class="br-vacant-label">'+String(seat+1).padStart(2,'0')+'</span>')+'</strong><p>'+(p?(p.online?'Lv.'+(p.level||1)+(p.title?' · '+esc(p.title):''):'재접속 중'):'')+'</p></div>';}).join('')+'</div>';}
+function podiums(){return '<div class="br-stage br-seats-'+room.capacity+'">'+Array.from({length:room.capacity},(_,seat)=>{const p=room.members.find(m=>m.seat===seat&&!m.left);return '<div class="br-podium '+(p?'is-occupied':'is-empty')+(p?.ready?' is-ready':'')+(p?.id===room.host?' is-host':'')+'" data-seat="'+seat+'" aria-label="'+(seat+1)+'번 자리'+(p?' '+esc(p.name):' 비어 있음')+'"><div class="br-character">'+(p?'<div class="br-bubble" data-bubble="'+esc(p.id)+'"></div>'+btn(art(p)+'<canvas width="0" height="0" aria-hidden="true"></canvas>','person','br-avatar-button','style="--br-foot-gap:'+(podiumFootGaps[(p.image||'title-chick.png').split('/').pop().replace(/\.webp$/,'.png')]??9)+'%" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+(p.id===room.me?' 입장 애니메이션 다시 보기':' 정보 보기')+'"'):'<span class="br-sprout" aria-hidden="true"><i></i><i></i></span>')+'</div><div class="br-platform"><span class="br-grass-tuft" aria-hidden="true"></span><span class="br-farm-flower" aria-hidden="true"></span><span class="br-farm-dust" aria-hidden="true"></span></div><span class="br-front-blooms" aria-hidden="true"><i></i><i></i></span><strong>'+(p?(p.id===room.host?'<span class="br-crown" role="img" aria-label="방장"><svg viewBox="0 0 28 25" aria-hidden="true" focusable="false"><path d="M5 18 2.8 7.8Q2.4 5.8 4.1 6.9L9 10.2 12.3 3.8Q14 1.2 15.7 3.8L19 10.2 23.9 6.9Q25.6 5.8 25.2 7.8L23 18Q14 21 5 18Z" fill="#F5CE79"/><path d="m5.1 8.9 3.6 2.5q1.1.8 1.7-.5L14 4.4l3.6 6.5q.6 1.3 1.7.5l3.6-2.5-1.7 7.8q-7.2 2-14.4 0Z" fill="#FFE8A6"/><rect x="5" y="17" width="18" height="5" rx="2.5" fill="#EAB96E"/><rect x="6" y="17" width="16" height="2.8" rx="1.4" fill="#F8D990"/><circle cx="3.5" cy="6.5" r="2.2" fill="#FFE5A0"/><circle cx="14" cy="3.4" r="2.5" fill="#FFE9AB"/><circle cx="24.5" cy="6.5" r="2.2" fill="#FFE5A0"/><ellipse cx="13.4" cy="12.4" rx="1.6" ry="2" fill="#E8B273"/></svg></span> ':'')+esc(p.name)+(p.id===room.me?' <small>나</small>':''):'<span class="br-vacant-label">'+String(seat+1).padStart(2,'0')+'</span>')+'</strong><p>'+(p?(p.online?'Lv.'+(p.level||1)+(p.title?' · '+esc(p.title):''):'재접속 중'):'')+'</p></div>';}).join('')+'</div>';}
 function castleMode(){
  return room?.settings?.game==='castle';
 }
@@ -178,7 +178,7 @@ function castleRoster(side,waitingRoom){
   const pending=loading&&m.online!==false&&!m.loaded;
   const status=m.online===false?'재접속 중':room.spectator&&room.status==='waiting'?(m.ready?'준비 완료':'대기 중'):loading?(pending?'로딩 중':'완료'):waitingRoom?(m.ready?'준비 완료':'대기 중'):m.score+'점';
   const ready=waitingRoom&&m.online!==false&&m.ready;
-  return '<div class="cb-knight '+(pending?'cb-loading ':'')+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
+  return '<div class="cb-knight '+(pending?'cb-loading ':'')+(ready?'cb-ready ':'')+(m.id===room.me?'cb-me':'')+'">'+(waitingRoom?'<span class="cb-pennant" aria-hidden="true"></span>':'')+'<div>'+art(m)+(waitingRoom&&m.id===room.me?'<canvas width="0" height="0" aria-hidden="true"></canvas><button type="button" class="cb-replay" data-br="replay" aria-label="내 입장 애니메이션 다시 보기"></button>':'')+'<span class="br-bubble" data-bubble="'+esc(m.id)+'"></span></div><b>'+esc(m.name)+'</b><small>'+(m.id===room.me?'나 · ':'')+(ready?'준비':status)+'</small></div>';
  }).join('')+'</div>';
 }
 // Draw in a shared 720 x 240 battlefield, mirrored for the blue fortress.
@@ -482,8 +482,16 @@ function playEntrance(button,key,delay){
   sheet.src='./images/emblems/entrance/'+key+'.webp';
  },delay);
 }
+function entranceKey(button){return button.querySelector('img')?.getAttribute('src')?.match(/emblems\/([\w-]+)\.(?:webp|png)(?:[?#]|$)/)?.[1];}
+function replayEntrance(button){
+ if(!button||room?.status!=='waiting'||room.spectator)return;
+ const key=entranceKey(button);
+ if(!key)return;
+ entrances.get(button)?.();
+ playEntrance(button,key,0);
+}
 function syncEntrances(){
- if(!room||room.status!=='waiting'||castleMode()){resetEntrances();return;}
+ if(!room||room.status!=='waiting'){resetEntrances();return;}
  const first=arrivalRoom!==room.id;
  if(first)resetEntrances();
  arrivalRoom=room.id;
@@ -495,7 +503,7 @@ function syncEntrances(){
   next.add(id);
   if((first?id!==String(room.me):occupants.has(id))||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)continue;
   button.closest('.br-podium').classList.add('br-arrive');
-  const key=button.querySelector('img')?.getAttribute('src')?.match(/emblems\/([\w-]+)\.(?:webp|png)(?:[?#]|$)/)?.[1];
+  const key=entranceKey(button);
   if(!key||navigator.connection?.saveData||!window.requestAnimationFrame)continue;
   playEntrance(button,key,delay);
   delay+=160;
@@ -510,7 +518,13 @@ function updateWaitingStage(){
   fresh.innerHTML=header()+waiting();
   for(const selector of ['.br-header','.br-section-head','.cb-board','.cb-mode','.br-ready-bar']){
    const old=root.querySelector(selector),next=fresh.querySelector(selector);
-   if(old.innerHTML!==next.innerHTML)old.replaceWith(next);
+   if(old.innerHTML!==next.innerHTML){
+    if(selector==='.cb-board'){
+     const active=old.querySelector('.cb-me>div'),target=next.querySelector('.cb-me>div');
+     if(active&&target&&entrances.has(active)&&entranceKey(active)===entranceKey(target))target.replaceWith(active);
+    }
+    old.replaceWith(next);
+   }
   }
 
   return true;
@@ -693,7 +707,8 @@ function sendFromComposer(){const input=$('brChatInput');if(!input)return;if(cha
 function startSendPress(e){const button=e.target.closest('[data-br="send"]');if(!button||!chatKeyboard||e.isPrimary===false||e.button>0)return;e.preventDefault();sendPress={id:e.pointerId,x:e.clientX,y:e.clientY,button};}
 function finishSendPress(e){const press=sendPress;if(!press||press.id!==e.pointerId)return;sendPress=null;if(e.target.closest('[data-br="send"]')!==press.button||Math.hypot(e.clientX-press.x,e.clientY-press.y)>14)return;e.preventDefault();ignoreSendClickUntil=Date.now()+800;sendFromComposer();}
 function audioSettings(){const p=window.HSMBattleAudio?.settings()||{};sheet('대전 소리','<div class="br-audio-settings">'+btn('배경음악 <strong>'+(p.bgm?'켜짐':'꺼짐')+'</strong>','bgm','', 'aria-pressed="'+!!p.bgm+'"')+btn('효과음 <strong>'+(p.sfx?'켜짐':'꺼짐')+'</strong>','sfx','', 'aria-pressed="'+!!p.sfx+'"')+'<p>이 기기에 설정이 저장돼요.</p><details><summary>음원 정보</summary><p>Fluffing a Duck — Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768" target="_blank" rel="noopener">incompetech.com</a>)<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · MP3 압축 변환<br>Correct answer tone · Click error — <a href="https://mixkit.co/license/#sfxFree" target="_blank" rel="noopener">Mixkit</a></p></details></div>');}
-async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.preventDefault();const act=el.dataset.br;window.HSMBattleAudio?.unlock();if(act==='audioSettings'){audioSettings();return;}if(act==='bgm'||act==='sfx'){window.HSMBattleAudio?.toggle(act);audioSettings();return;}if(act==='person'){const p=room?.members.find(m=>m.id===el.dataset.person);if(p)sheet(p.name,'<div class="br-person-detail">'+art(p)+'<strong>Lv.'+p.level+'</strong><p>'+esc(p.title)+'</p></div>');return;}if(act==='send'){if(e.detail>0&&Date.now()<ignoreSendClickUntil)return;await sendFromComposer();return;}if(act==='reactionsToggle'){reactionsOpen=!reactionsOpen;renderChat(saveChat());return;}if(act==='emoji'){if(Date.now()-lastReactionAt<3000)return;const selectedEmoji=el.dataset.emoji;reactionsOpen=false;renderChat(saveChat());root.querySelector('[data-br="reactionsToggle"]')?.focus({preventScroll:true});lastReactionAt=Date.now();bubbleEvents.set(room.me,{body:selectedEmoji,kind:'emoji',until:Date.now()+2200});tickBubbles();await sendChat('emoji',selectedEmoji);return;}if(act==='chatToggle'){chatOpen=!chatOpen;readMessage=lastMessage;renderChat(saveChat());return;}if(act==='mute'){chatMuted=!chatMuted;renderChat(saveChat());return;}if(act==='sound'){soundMuted=!soundMuted;playSound();renderChat(saveChat());return;}if(act==='filter'){filter=el.dataset.filter;signature='';render();return;}if(busy)return;if(act==='dismiss'){closeModal();return;}busy=true;el.disabled=true;epoch++;try{
+async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.preventDefault();const act=el.dataset.br;window.HSMBattleAudio?.unlock();if(act==='audioSettings'){audioSettings();return;}if(act==='bgm'||act==='sfx'){window.HSMBattleAudio?.toggle(act);audioSettings();return;}if(act==='replay'){replayEntrance(el.closest('.cb-me>div'));return;}
+ if(act==='person'){if(room?.status==='waiting'&&el.dataset.person===room.me&&el.matches('.br-avatar-button')){replayEntrance(el);return;}const p=room?.members.find(m=>m.id===el.dataset.person);if(p)sheet(p.name,'<div class="br-person-detail">'+art(p)+'<strong>Lv.'+p.level+'</strong><p>'+esc(p.title)+'</p></div>');return;}if(act==='send'){if(e.detail>0&&Date.now()<ignoreSendClickUntil)return;await sendFromComposer();return;}if(act==='reactionsToggle'){reactionsOpen=!reactionsOpen;renderChat(saveChat());return;}if(act==='emoji'){if(Date.now()-lastReactionAt<3000)return;const selectedEmoji=el.dataset.emoji;reactionsOpen=false;renderChat(saveChat());root.querySelector('[data-br="reactionsToggle"]')?.focus({preventScroll:true});lastReactionAt=Date.now();bubbleEvents.set(room.me,{body:selectedEmoji,kind:'emoji',until:Date.now()+2200});tickBubbles();await sendChat('emoji',selectedEmoji);return;}if(act==='chatToggle'){chatOpen=!chatOpen;readMessage=lastMessage;renderChat(saveChat());return;}if(act==='mute'){chatMuted=!chatMuted;renderChat(saveChat());return;}if(act==='sound'){soundMuted=!soundMuted;playSound();renderChat(saveChat());return;}if(act==='filter'){filter=el.dataset.filter;signature='';render();return;}if(busy)return;if(act==='dismiss'){closeModal();return;}busy=true;el.disabled=true;epoch++;try{
  if(act==='watch'){
  const r=lobby.rooms.find(r=>r.id===el.dataset.id);
  if(r.locked&&!r.watching)sheet('비밀방 관전','<p>'+esc(r.title)+'</p><label>방 비밀번호<input type="password" id="brWatchPassword" maxlength="32" autocomplete="off"></label>'+btn('관전하기','watchPassword','br-primary','data-id="'+esc(r.id)+'"'));
