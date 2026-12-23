@@ -697,6 +697,30 @@ function strikeTrail(b,x,y,pose){
  end()
 }
 
+// Keep movement at display cadence. Reuse only the distant limb pose for a
+// second frame in crowds. Near, attacking and hit enemies stay full rate.
+const poses=new Map()
+function drawWalker(b,kind,pose){
+ const draw=()=>zombie(0,0,1,b.id,kind,b.d<1?{elapsed:b.walk,b:{...b,age:0}}:null,pose)
+ if(!b.cachedPose||b.k===4||pose.lift||pose.slam||t-b.hit<.4)return draw()
+ let item=poses.get(b.id)
+ if(!item){
+  if(poses.size>=32)return draw()
+  const canvas=document.createElement('canvas')
+  canvas.width=320;canvas.height=320
+  item={canvas,g:canvas.getContext('2d'),at:-10}
+  poses.set(b.id,item)
+ }
+ if(t-item.at>=.029){
+  const main=c
+  try{
+   c=item.g;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,320,320)
+   c.setTransform(2,0,0,2,160,276);c.lineJoin=c.lineCap='round'
+   draw();item.at=t
+  }finally{c=main}
+ }
+ c.drawImage(item.canvas,-80,-138,160,160)
+}
 function unit(b,ef,freeze){
  let [x,y,k]=pos(b),j=b.k,kind=[0,1,2,3,4,1,0][j],i=b.id
  let delay=ef.some(e=>e.id===i&&e.instant&&e.time===b.hit)?.055:j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.72:.59)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
@@ -716,7 +740,7 @@ function unit(b,ef,freeze){
  if(j>=5||j===4)glow(x,y-42*k,61*k,j===5?'#ff431eae':j===4?'#ffac2f99':'#b657ffd4')
  c.save();c.globalAlpha=(1-dead)*(.64+clip(b.d*3)*.36)
  at(x,y-dead*16-hit*4,(i%2?1:-1)*(.69*dead+.09*hit),k*(1-dead*.36))
- zombie(0,0,1,i,kind,b.d<1?{elapsed:b.walk,b:{...b,age:0}}:null,pose)
+ drawWalker(b,kind,pose)
  if(j===5){oval(6,-48,13,13,'#361123',red,2);line(10,-61,15,-69,gold,3);spark(15,-69,7,gold,t*4);txt('!',6,-48,19,red)}
  if(j===6){seal(0,0,49,'#c891ff',t*3,.33,.95);path('M-19 -72L0 -123L14 -72Z','#6338aa','#d9c3ff',2);spark(-2,-90,7,gold,t)}
  if(t<freeze||t<b.slow){glow(0,-40,52,'#5eefffcc');spark(0,-30,15,white,t);path('M-20 0L-28 -34L-8 -16L-2 -53L9 -24L24 -35L21 0Z','#69ddff8a','#c8ffff',1)}
@@ -874,6 +898,7 @@ async function loadGlossary(){
 function previewTap(index){
  const q=S?.q,choices=meanings.get(q?.[0])
  if(!choices?.has(q[index+1])||q.slice(1,5).filter(s=>choices.has(s)).length!==1)return
+ tone(880)
  previews.set(visibleTurn,{wave:game.z.w,time:t,turn:visibleTurn})
 }
 function pendingGood(){
@@ -896,26 +921,68 @@ function reconcile(next){
 }
 // Apply predictions only to frame-local copies. Match by server shot time
 // and target so late replies cannot play a second death or hit a teammate's target.
-function projectHits(B,events){
- if(!previews.size)return events
- let ef=events.slice()
+function projectHits(B,events,frame){
+ const ef=events.slice(),p=frame.players[me]
+ const has=k=>p.skills.filter(x=>x===k).length
+ function target(){
+  let best
+  for(const x of B)if(x.h&&(!best||x.d>best.d||x.d===best.d&&x.h<best.h))best=x
+  return best
+ }
  for(const v of previews.values()){
   if(v.confirmed!=null){
-   const j=ef.findIndex(e=>e.type==='shot'&&e.i===me&&e.id===v.id&&e.time===v.confirmed)
-   if(j<0)continue
-   const e=ef[j],b=B.find(x=>x.id===v.id)
-   ef[j]={...e,time:v.time,instant:true}
-   if(b&&b.dead===v.confirmed)b.dead=v.time
-   if(b&&b.hit===v.confirmed)b.hit=v.time
+   for(let j=0;j<ef.length;j++){
+    const e=ef[j]
+    if(e.time!==v.confirmed)continue
+    if(!((e.type==='shot'||e.type==='combo')&&e.i===me||v.ult!=null&&(e.type==='ult'&&e.kind===v.ult||e.type==='storm'&&v.ult===1)))continue
+    const b=frame.byId.get(e.id)
+    const time=e.num&&!v.targets?.has(e.id)?(v.arrival??=t):v.time
+    ef[j]={...e,time,instant:true}
+    if(b&&b.dead===v.confirmed)b.dead=time
+    if(b&&b.hit===v.confirmed)b.hit=time
+   }
+   if(p.at===v.confirmed)p.at=v.time
    continue
   }
-  const b=v.id==null?B.filter(x=>x.h).sort((a,b)=>b.d-a.d||a.h-b.h)[0]:B.find(x=>x.id===v.id&&x.h)
-  if(!b)continue
-  v.id=b.id
-  const num=min(b.h,1+([3,4].includes(b.k)?game.players[me].skills.filter(x=>x===4).length:0))
-  b.h-=num;b.hit=v.time
-  if(!b.h)b.dead=v.time
-  ef.push({id:b.id,type:'shot',time:v.time,i:me,num,left:b.h,dead:!b.h,k:b.k,instant:true,local:true})
+  const b=v.id==null?target():frame.byId.get(v.id)
+  // Between spawns the server creates a target on demand. Charge now,
+  // but wait for its actual id before drawing the hit.
+  if(!b?.h&&(v.id!=null||game.z.sent>=game.z.total))continue
+  v.id=b?.id;v.targets??=new Set()
+  const time=v.time
+  function strike(x,n=1,type='shot'){
+   if(!x?.h)return
+   const num=min(x.h,n)
+   x.h-=num;x.hit=time
+   if(!x.h)x.dead=time
+   v.targets.add(x.id)
+   ef.push({id:x.id,type,time,i:type==='shot'?me:-1,num,left:x.h,dead:!x.h,k:x.k,instant:true,local:true})
+  }
+  p.combo=(p.combo||0)+1;p.g++;p.at=time;p.ok=true
+  const rolls=game.rolls?.[v.turn-game.players[me].n]
+  if(has(6)&&p.g%3===0)strike(B.find(x=>x!==b&&x.h),2*has(6))
+  if(has(7)&&p.g%4===0)frame.hp=min(100,frame.hp+3*has(7))
+  if(has(8)&&p.g%4===0)frame.freeze=time+1.2*has(8)
+  if(b&&has(1)){b.slow=time+1+has(1);if(has(1)>=3)for(const x of B)x.slow=time+1.6}
+  strike(b,1+([3,4].includes(b?.k)?has(4):0))
+  if(has(3)&&p.g%5===0)frame.hp=min(100,frame.hp+2*has(3))
+  if(rolls?.[0]<.15*has(0))strike(target(),has(0)>=3?2:1)
+  if(b&&rolls?.[1]<.24*has(2))strike(B.find(x=>x.h&&abs(x.lane-b.lane)<2&&x!==b))
+  const combo=p.combo%10||10,extra=({3:1,5:2,7:3,10:5})[combo]
+  if(extra){
+   ef.push({type:'combo',time,i:me,combo})
+   for(let j=0;j<extra;j++)strike(target())
+  }
+  frame.mana+=(6+has(5))*(game.z.solo?2:1)
+  if(frame.mana>=100){
+   frame.mana-=100
+   const kind=v.ult=frame.ult++%4
+   ef.push({type:'ult',kind,time})
+   if(!kind)frame.freeze=time+4
+   if(kind===1)for(const x of B)strike(x,1,'storm')
+   if(kind===2)frame.hp=min(100,frame.hp+15)
+   if(kind===3)frame.buff=time+3
+  }
  }
  return ef
 }
@@ -934,36 +1001,55 @@ function paintQuestion(z,B){
 }
 function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const z=game.z
+ const byId=new Map(B.map(b=>[b.id,b]))
  if(stage==='rest'){scene();upgrade(w,a,P);return}
  for(const b of B){
   if(b.h)fallen.delete(b.id)
  }
- for(const key of fallen.keys())if(!B.some(b=>b.id===key))fallen.delete(key)
+ for(const key of fallen.keys())if(!byId.has(key))fallen.delete(key)
  for(const e of ef)if(e.type==='hurt'&&damageSeen.get(e.id)?.stamp!==e.time){
   const prev=damageSeen.get(e.id)
   if(prev&&e.time-prev.stamp<1)continue
-  const b=B.find(v=>v.id===e.id)
+  const b=byId.get(e.id)
   if(!b)continue
   const x=pos(b)[0],slot=xs.indexOf(xs.reduce((a,v)=>abs(v-x)<abs(a-x)?v:a))
   damageSeen.set(e.id,{stamp:e.time,at:t,x,slot,n:e.n})
  }
  const strikes=[]
  for(const [id,v] of damageSeen){
-  if(!B.some(b=>b.id===id))damageSeen.delete(id)
+  if(!byId.has(id))damageSeen.delete(id)
   else if(t-v.at<.75)strikes.push(v)
  }
  const recent=strikes.sort((a,b)=>a.at-b.at).at(-1)
  const impact=recent?{...recent,time:recent.at,n:strikes.filter(v=>abs(v.at-recent.at)<.04).reduce((n,v)=>n+v.n,0)}:null
  let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=impact,hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
  c.save();c.translate(hit*sin(t*78)*3,hit*cos(t*63)*2);scene();aura(w,a)
- let sorted=B.slice().sort((a,b)=>a.d-b.d)
+ // Only the frontmost identical idle silhouette is visible at a lane endpoint.
+ const covered=new Set()
+ let sorted=B.filter(b=>{
+  if(!b.h)return t-b.dead<1.2
+  if(b.d<1||b.k===4||t-b.hit<.45||damageSeen.has(b.id)&&t-damageSeen.get(b.id).at<.55||b.next-t<.6)return true
+  const key=b.lane*8+b.k
+  if(covered.has(key))return false
+  covered.add(key);return true
+ }).sort((a,b)=>a.d-b.d)
  let labels=[]
  for(let b of sorted.slice().reverse()){
  let [x,y]=pos(b);y+=5-31*smooth((b.d-.68)/.24)
  b.front=b.h&&b.k!==4&&b.k&&!labels.some(([X,Y])=>abs(X-x)<54&&abs(Y-y)<20)
  if(b.front)labels.push([x,y])
  }
- for(let b of sorted)unit(b,ef,freeze)
+ // Group impacts once, instead of scanning the whole wave for each sprite.
+ const effects=new Map()
+ for(const e of ef)if(e.id!=null){
+  if(!effects.has(e.id))effects.set(e.id,[])
+  effects.get(e.id).push(e)
+ }
+ for(const id of poses.keys())if(!byId.has(id)||!byId.get(id).h)poses.delete(id)
+ for(const b of sorted){
+  b.cachedPose=sorted.length>=10&&b.h&&b.d<.77
+  unit(b,effects.get(b.id)||[],freeze)
+ }
  party(P,hit,ultFx,impact)
  // Begin charging immediately. Only the server can trigger the hit or award points.
  if(me>=0&&answering&&!pendingGood()){
@@ -976,16 +1062,16 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
   end()
  }
  for(let e of ef){
- let dt=t-e.time,b=B.find(b=>b.id===e.id);if(!b||dt>1)continue
+ let dt=t-e.time,b=byId.get(e.id);if(!b||dt>1)continue
  let [x,y,k]=pos(b),delay=e.instant?.055:b.k===4?.46:.26;y-=k*43
  if(e.type==='shot'&&P[e.i].skills.includes(6)&&P[e.i].g%3===0&&dt<.36&&e.num>=2){
  add();glow(x,y,45,'#fff286bb')
  for(let i=0;i<10;i++){let px=j=>x+(j&&j<10?sin(j*9+t*49)*12:0),py=j=>110+(y-110)*j/10
  line(px(i),py(i),px(i+1),py(i+1),gold,5);line(px(i),py(i),px(i+1),py(i+1),white,2)}end()}
  if(e.type==='shot')shot(xs[e.i],305,x,y,dt/delay,e.i)
- if(e.num&&!ef.some(o=>o.id===e.id&&o.time===e.time&&o.left<e.left)){
+ if(e.num&&!effects.get(e.id).some(o=>o.time===e.time&&o.left<e.left)){
  burst(x,y,(dt-delay)*2.5,e.i<0?gold:colors[e.i],e.dead?7:14,(e.dead?.48:.79)*k)
- if(dt>delay&&dt<delay+.51&&(b.k===4||ef.filter(z=>z.time===e.time&&z.num)[0]===e)){let s=dt-delay;c.save();c.globalAlpha=1-smooth((s-.27)*4)
+ if(dt>delay&&dt<delay+.51&&(b.k===4||ef.find(z=>z.time===e.time&&z.num)===e)){let s=dt-delay;c.save();c.globalAlpha=1-smooth((s-.27)*4)
  txt(e.dead?(b.k===4?'좀비왕 처치!':'처치'):b.k===2?'방패 파괴':'−'+e.num,x,y-37*s,16,e.dead?gold:white,'center',ink,3);end()}}
 
  }
@@ -995,7 +1081,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(hit||hp<=30){c.save();c.globalAlpha=hit*.61+(hp<=30?.35+.14*sin(5*t):0);box(0,65,400,322,0,gr(65,322,'#ff341755','#ff443300','#ff3319'));end()}
  header()
  
- let count=max(0,z.rem-ef.filter(e=>e.local&&e.dead).length)+B.filter(b=>!b.h&&t-b.dead<(b.k===4?.46:.26)&&!ef.some(e=>e.instant&&e.dead&&e.id===b.id)).length
+ let count=max(0,z.rem-ef.filter(e=>e.local&&e.dead).length)+B.filter(b=>!b.h&&t-b.dead<(b.k===4?.46:.26)&&!effects.get(b.id)?.some(e=>e.instant&&e.dead)).length
  let h=boss?boss.h+ef.filter(e=>e.id===boss.id&&!e.instant&&e.num&&t-e.time<.46).reduce((s,e)=>s+e.num,0):0
  let cap=boss?boss.m:1
  if(boss&&w===14){
@@ -1006,8 +1092,8 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  txt(boss?h+' / '+cap+' HP':count+' / '+(z.total)+'마리',375,77,14,white,'right')
  bar(22,87,356,11,boss?h/cap:count/(z.total),boss?'#ff5c65':'#abed65')
  let msg='',col=ice
- if(combo?.combo===10){msg=''+names[combo.i]+' 10연속 정답  ·  메테오!';col=gold}
- else if(ultFx){msg=(game.z.solo?'필살기  ·  ':'합동 필살기  ·  ')+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
+ if(combo?.combo===10&&t-combo.time<1.8){msg=''+names[combo.i]+' 10연속 정답  ·  메테오!';col=gold}
+ else if(ultFx&&t-ultFx.time<1.8){msg=(game.z.solo?'필살기  ·  ':'합동 필살기  ·  ')+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
  else if(last('boss')){msg=(w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕')+' 등장!  집중 공격';col='#ff9579'}
  else if(a<1.98)msg=['일반 좀비  ·  한 번에 처치','질주 좀비  ·  속도 +9%','방패 좀비  ·  두 번 공격','탱커 3타  ·  자폭 좀비 주의','중간 보스 출현'][w]||(game.N?'성벽 수비   ·   ':'무한 생존   ·   ')+(w+1)+'웨이브'
  else if(!count)msg='웨이브 수비 성공!'
@@ -1026,7 +1112,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const {done,dt,sel}=paintQuestion(z,z.B)
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
- if(!z.rem&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ if(!count&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
 }
@@ -1065,7 +1151,7 @@ async function request(op,args={}){
  if(op==='leave'||next.left||next.stage==='closed'){leaveNow();return}
  if((ticket<latest&&next.z.time<=game.z.time)||next.z.time<game.z.time||next.players.some((v,i)=>v.n<game.players[i].n))return
  if(next.stage==='result'&&game.stage!=='result')tone(next.win?987:294)
- if(me>=0&&next.players[me].n>game.players[me].n)tone(next.players[me].ok?880:196)
+ if(me>=0&&next.players[me].n>game.players[me].n&&(!next.players[me].ok||!previews.has(game.players[me].n)))tone(next.players[me].ok?880:196)
  if(next.z.phase!==game.z.phase)tone(660)
  if(me>=0&&next.players[me].pick!=null&&game.players[me].pick==null)pickTime=next.z.time
  accepted=true
@@ -1163,8 +1249,9 @@ function frameLoop(ms){
  board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
  }else{
- if(lastWave!==z.w){walking.clear();fallen.clear();damageSeen.clear();lastWave=z.w}
- for(const id of walking.keys())if(!z.B.some(b=>b.id===id))walking.delete(id)
+ if(lastWave!==z.w){walking.clear();poses.clear();fallen.clear();damageSeen.clear();lastWave=z.w}
+ const ids=new Set(z.B.map(b=>b.id))
+ for(const id of walking.keys())if(!ids.has(id))walking.delete(id)
  let B=z.B.map(b=>{
  // Integrate freeze and slow separately. Ease network corrections instead
  // of stepping backwards on the next snapshot. Never change server state.
@@ -1178,10 +1265,21 @@ function frameLoop(ms){
   walk=max(prev.walk,min(walk,prev.walk+limit))
   d=max(prev.d,min(d,prev.d+limit/travel))
  }
- walking.set(b.id,{walk,d})
+ walking.set(b.id,{walk,d,ice:prev?.ice})
  return {...b,d,walk}
  })
- show(z.phase,z.w,t-z.begin,z.hp,z.mana,z.ult,game.players,B,projectHits(B,z.ev),z.kills,z.freeze,z.buff)
+ let frame=z,events=z.ev,players=game.players
+ if(previews.size&&me>=0){
+  players=players.slice();players[me]={...players[me]}
+  frame={...z,players,byId:new Map(B.map(b=>[b.id,b]))}
+  events=projectHits(B,z.ev,frame)
+  if(frame.freeze>t&&z.freeze<=t)for(const b of B){
+   const ice=walking.get(b.id)
+   if(ice?.ice){b.d=ice.ice.d;b.walk=ice.ice.walk}
+   ice.ice={d:b.d,walk:b.walk};ice.d=b.d;ice.walk=b.walk
+  }else for(const v of walking.values())v.ice=null
+ }
+ show(z.phase,z.w,t-z.begin,frame.hp,frame.mana,frame.ult,players,B,events,z.kills,frame.freeze,frame.buff)
  }
  if(game.stage!=='result'){
  if(z.phase!=='rest'){box(312,9,80,39,11,'#1d2e4b');txt('나가기',352,30,16,ice)}
