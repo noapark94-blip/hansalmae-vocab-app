@@ -165,7 +165,7 @@ function show(s,uid,now){
  const locked=s.lock!=null
  return {...state,...(!z&&s.stage==='result'?{damageRanks:damageTable(players,s.log)}:{}),me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
   serverTime:now,watch:Array(watch.length).fill(-1),
-  players:players.map(({uid,offset,card,next,serial,cursor,previous,left,skip,queue,misses,offer,record,badges,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
+  players:players.map(({uid,offset,card,next,ahead,serial,cursor,previous,left,skip,queue,misses,offer,record,badges,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
   ...zombie.view(s,uid),q:z?zombie.view(s,uid).q:q&&now>=s.start?q.slice(0,locked?6:5):null,
   answers:Object.fromEntries(Object.entries(answers).map(([id,v])=>[id,+id===me?v:{ok:v.ok,when:v.when}]))}
 }

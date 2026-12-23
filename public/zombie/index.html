@@ -472,7 +472,9 @@ function wrapLabel(value,x,y,width,size,weight,color,align){
  label(str.slice(0,cut),x,y-8.5,13,weight,color,align,width)
  label(str.slice(cut).trim(),x,y+8.5,13,weight,color,align,width)
 }
-let panelKey='',visibleTurn=-1,queued=null,submittedAt=0
+let panelKey='',visibleTurn=-1,queued=null,lastTap=-Infinity
+const buffered=[]
+let inFlight=null
 function recovery(){return game.z.solo?1:2}
 function quiz(){
  const q=S.q,sel=S.answers[0]?.i,done=sel!=null,correct=done&&sel===q[5],age=S.elapsed,press=done?sin(PI*clip(age/.22)):0
@@ -775,12 +777,17 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  P.forEach((p,i)=>{txt(names[i],62,562+51*i,18,white,'left');txt(p.g+' / '+p.n+' 정답',329,562+51*i,18,ice,'right')})
  }else{
  let p=P[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<recovery(),sel=done?p.sel:null
- r=p.n-(done?1:0)+(answering?1:0)
- S={good:p.g,q:done?game.previous:answering?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
+ const ahead=game.ahead||[]
+ // Do not offer questions beyond the remaining hits at the end of a wave.
+ const hits=z.rem+B.reduce((sum,b)=>sum+max(0,b.h-1),0)
+ const offset=answering?min(1+min(buffered.length,ahead.length),max(0,hits-1)):0
+ r=p.n-(done?1:0)+offset
+ queued=inFlight?.turn===r?inFlight:buffered.find(b=>b.turn===r)||null
+ S={good:p.g,q:done?game.previous:offset>1?ahead[offset-2]:offset===1?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
  quiz()
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
- if(count===0&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ if(!z.rem&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
 }
@@ -830,11 +837,11 @@ async function request(op,args={}){
  feedback=e.message||'연결 확인 중'
  if(/종료된 방|만료된 방|참여 중인 방|로그인/.test(feedback)){stopped=true;setTimeout(leaveNow,1100)}
  }finally{if(op==='poll')loadingPoll=false;else{
- pending=answering=false
- const saved=queued;queued=null
- if(accepted&&op==='answer'&&saved&&!stopped&&!exitPrompt&&game.stage==='playing'&&game.z.phase==='fight'&&game.z.rem&&game.z.w===saved.wave&&game.players[me]?.ok&&game.players[me].n===saved.turn&&game.q[0]===saved.prompt){
+ pending=answering=false;inFlight=null
+ const saved=buffered.shift();queued=null
+ if(accepted&&op==='answer'&&saved&&!stopped&&!exitPrompt&&game.stage==='playing'&&game.z.phase==='fight'&&game.z.rem&&game.z.w===saved.wave&&game.players[me]?.ok&&game.players[me].n===saved.turn&&game.q.every((v,i)=>v===saved.question[i])){
    submit(saved.index)
- }
+ }else buffered.length=0
  }}
 }
 // Keep the original canvas on fast devices. Adapt only after sustained
@@ -865,7 +872,7 @@ function frameLoop(ms){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
  }
  const gap=ms-lastFrame
- if(gap<(compact||me<0||game.stage==="result"?30:15)&&!answering)return
+ if(gap<(compact||me<0||game.stage==="result"?30:15)&&lastTap<=lastFrame)return
  if(lastFrame>0)adaptCanvas(gap)
  lastFrame=ms
  const scale=el.width/400
@@ -910,7 +917,7 @@ function frameLoop(ms){
 }
 window.raidExit=()=>{if(game.stage==='result')leaveNow();else exitPrompt=!exitPrompt}
 function submit(index){
- submittedAt=performance.now()
+ inFlight={turn:game.players[me].n,index}
  pending=answering=true
  request('answer',{wave:game.z.w,turn:game.players[me].n,index})
 }
@@ -931,9 +938,14 @@ el.addEventListener('pointerdown',e=>{
  }
  let index=floor((y-542)/60)
  if(x<20||x>380||index<0||index>=4||y-542-index*60>52||!z.rem||!p.ok&&t-p.at<recovery())return
+ // A delayed submission must never restart the double-tap guard.
+ const now=performance.now()
+ if(now-lastTap<150||visibleTurn!==p.n+(answering?1:0)+buffered.length)return
+ lastTap=now
  if(answering){
-  if(!queued&&visibleTurn===p.n+1&&performance.now()-submittedAt>=150)queued={index,wave:z.w,turn:visibleTurn,prompt:game.next[0]}
- }else if(visibleTurn===p.n)submit(index)
+  const question=buffered.length?game.ahead?.[buffered.length-1]:game.next
+  if(question)buffered.push({index,wave:z.w,turn:visibleTurn,question})
+ }else submit(index)
 })
 // A slow avatar must not delay the first playable question.
 game.players.forEach(async(p,i)=>{

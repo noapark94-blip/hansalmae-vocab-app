@@ -39,6 +39,7 @@ function deal(s,p,pool){
  const used=new Set(live(s).flatMap(v=>[v.card?.[0],v.next?.[0]]))
  const rev=s.settings.mode==='korToEng'||(s.settings.mode==='mixed'&&p.serial%2===1)
  const unavailable=new Set([...used].filter(j=>j!=null).map(j=>pool[j].word.toLowerCase()))
+ for(const card of p.ahead||[])unavailable.add(pool[card[0]].word.toLowerCase())
  let k,blocked=[]
  for(let i=0;i<pool.length*2;i++){
  if(!p.left&&!p.queue.length&&blocked.length)break
@@ -78,6 +79,7 @@ export function begin(s,pool,now){
  Object.assign(p,{i,n:0,g:0,combo:0,at:-10,skills:[],cursor:Math.floor(pool.length*i/s.players.length),left:pool.length,serial:0,queue:[],misses:[],skip:[]})
  p.card=deal(s,p,pool);p.next=deal(s,p,pool)
  }
+ for(const p of s.players)preload(s,p,pool)
  wave(s)
 }
 function spawn(z,k){
@@ -94,12 +96,17 @@ function strike(z,b,p,num=1,fx='shot'){
  emit(z,fx,{left:b.h,i:p?.i??-1,id:b.id,num,k:b.k,dead:!b.h})
  if(!b.h){b.dead=z.time;z.rem--;z.kills++}
 }
+// Keep previews in the private room state. The answer key never goes to the client.
+function preload(s,p,pool){
+ p.ahead??=[]
+ while(p.ahead.length<2)p.ahead.push(deal(s,p,pool))
+}
 function answer(s,p,index,pool,scoreOnly=false){
  const z=s.z,b=target(z),ok=p.card[1][5]===index
  p.n++;p.at=z.time;p.sel=index;p.ok=ok
  p.previous=ok?null:p.card[1]
  if(!ok&&!p.misses.includes(p.card[0]))p.misses.push(p.card[0])
- p.card=p.next;p.next=deal(s,p,pool)
+ p.card=p.next;p.next=p.ahead?.shift()??deal(s,p,pool);preload(s,p,pool)
  if(!ok){p.combo=0;emit(z,'wrong',{i:p.i});return}
  p.good=++p.g;p.combo++
  if(scoreOnly)return
@@ -196,5 +203,5 @@ export function view(s,uid){
  const me=s.players.find(v=>v.uid===uid),z=s.z
  if(!z)return {}
  const {types,...combat}=z
- return {z:combat,offer:me?.offer||[],q:me?.card[1].slice(0,5),next:me?.next[1].slice(0,5),reverse:me?.card[2],previous:me?.previous,record:me?.record||0,badges:me?.badges||[]}
+ return {z:combat,offer:me?.offer||[],q:me?.card[1].slice(0,5),next:me?.next[1].slice(0,5),ahead:me?.ahead?.map(c=>c[1].slice(0,5))||[],reverse:me?.card[2],previous:me?.previous,record:me?.record||0,badges:me?.badges||[]}
 }

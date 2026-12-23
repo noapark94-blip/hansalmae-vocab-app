@@ -9,9 +9,12 @@ const hash=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest
 async function student(token:string){
  if(!token)throw new Error('로그인이 필요합니다.');
  const {data,error}=await admin.auth.getUser(token);if(error||!data.user)throw new Error('로그인이 만료되었습니다. 다시 로그인해주세요.');
- const {data:session,error:se}=await admin.from('student_active_sessions').select('token_hash,expires_at').eq('user_id',data.user.id).maybeSingle();
- if(se||!session||session.token_hash!==await hash(token)||new Date(session.expires_at).getTime()<=Date.now())throw new Error('현재 기기의 로그인 정보를 확인해주세요.');
- const {data:profile,error:pe}=await admin.from('profiles').select('id,role,enabled').eq('id',data.user.id).single();
+ const [{data:session,error:se},{data:profile,error:pe},digest]=await Promise.all([
+  admin.from('student_active_sessions').select('token_hash,expires_at').eq('user_id',data.user.id).maybeSingle(),
+  admin.from('profiles').select('id,role,enabled').eq('id',data.user.id).single(),
+  hash(token)
+ ]);
+ if(se||!session||session.token_hash!==digest||new Date(session.expires_at).getTime()<=Date.now())throw new Error('현재 기기의 로그인 정보를 확인해주세요.');
  if(pe||!profile.enabled||profile.role!=='student')throw new Error('사용할 수 없는 학생 계정입니다.');
  return profile.id;
 }
