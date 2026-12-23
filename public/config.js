@@ -2,7 +2,7 @@
 // 모든 동적 기능 파일이 같은 버전으로 로드되므로 기기별 혼합 캐시를 방지합니다.
 (function initializeHansalmaeBuildVersion(){
   var script=document.currentScript;
-  var version='20261223-280';
+  var version='20261223-283';
   try{
     version=new URL(script&&script.src||'',document.baseURI).searchParams.get('v')||version;
   }catch(_error){}
@@ -30,7 +30,6 @@ window.HANSALMAE_CONFIG = {
     if(!document.querySelector('script[data-hsm-school-vocab-ui]')){var ui=document.createElement('script');ui.src=asset('./school-vocab-ui-patch.js');ui.defer=true;ui.dataset.hsmSchoolVocabUi='1';document.head.appendChild(ui);}
     if(!document.querySelector('script[data-hsm-school-vocab-search-fix]')){var searchFix=document.createElement('script');searchFix.src=asset('./teacher-school-vocab-search-fix.js');searchFix.defer=true;searchFix.dataset.hsmSchoolVocabSearchFix='1';document.head.appendChild(searchFix);}
     if(!document.querySelector('script[data-hsm-school-vocab-tab-fix]')){var fix=document.createElement('script');fix.src=asset('./teacher-school-vocab-tab-fix.js');fix.defer=true;fix.dataset.hsmSchoolVocabTabFix='1';document.head.appendChild(fix);}
-    if(!document.querySelector('script[data-hsm-school-vocab-edit-fix]')){var editFix=document.createElement('script');editFix.src=asset('./teacher-school-vocab-edit-fix.js');editFix.defer=true;editFix.dataset.hsmSchoolVocabEditFix='1';document.head.appendChild(editFix);}
     if(!document.querySelector('script[data-hsm-school-vocab-exam-polish]')){var examPolish=document.createElement('script');examPolish.src=asset('./teacher-school-vocab-exam-polish.js');examPolish.defer=true;examPolish.dataset.hsmSchoolVocabExamPolish='1';document.head.appendChild(examPolish);}
     if(!document.querySelector('script[data-hsm-school-content-teacher]')){var contentTeacher=document.createElement('script');contentTeacher.src=asset('./school-content-teacher.js');contentTeacher.defer=true;contentTeacher.dataset.hsmSchoolContentTeacher='1';document.head.appendChild(contentTeacher);}
   }else{

@@ -4,11 +4,13 @@
   window.__HSM_SCHOOL_VOCAB_NAV_CLOSE_FIX__=true;
 
 
-  var embeddedSnapshot=null;
+  var embeddedSnapshot=null,fromHome=false,switchingMenu=false;
   window.hsmMountSchoolStudy_=function(page){
     var main=document.getElementById('mainApp');
     if(!main)return;
     if(!embeddedSnapshot){
+      fromHome=!!window.hsmSchoolFromHome_;
+      window.hsmSchoolFromHome_=false;
       embeddedSnapshot=Array.from(main.children).filter(function(el){return el.id&&/Screen$/.test(el.id)&&!el.classList.contains('hidden');});
     }
     if(typeof window.hideAllStudentMainScreens_==='function')window.hideAllStudentMainScreens_();
@@ -26,6 +28,8 @@
     document.body.classList.remove('hsm-school-study-open');
     if(embeddedSnapshot)embeddedSnapshot.forEach(function(el){el.classList.remove('hidden');});
     embeddedSnapshot=null;
+    if(fromHome && !switchingMenu && typeof window.showHsmLauncher_==='function')window.showHsmLauncher_();
+    fromHome=false;
     if(typeof window.hsmUpdateBackButton_==='function')window.hsmUpdateBackButton_();
     window.scrollTo(0,0);
   };
@@ -65,7 +69,8 @@
     if(event.stopImmediatePropagation)event.stopImmediatePropagation();
     if(navigating)return;
     navigating=true;
-    try{if(await closeSchoolPageForNav()){if(target.id!=='hsmGlobalBackButton')target.click();}}finally{navigating=false;}
+    switchingMenu=target.id!=='hsmGlobalBackButton';
+    try{if(await closeSchoolPageForNav()){if(target.id!=='hsmGlobalBackButton')target.click();}}finally{navigating=false;switchingMenu=false;}
   },true);
 
 

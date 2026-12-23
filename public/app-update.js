@@ -39,7 +39,7 @@
     if (typeof window.hsmBattleInProgress_ === 'function' && window.hsmBattleInProgress_()) return true;
     if (typeof window.hsmHasPendingApiRequests_ === 'function' && window.hsmHasPendingApiRequests_()) return true;
     if (document.querySelector('dialog[open]')) return true;
-    if(document.querySelector('[data-hsm-save-pending]')||window.hsmTeacherDirty_)return true;
+    if(document.querySelector('[data-hsm-save-pending]')||window.hsmTeacherDirty_||document.querySelector('[data-school-draft]'))return true;
     if (isVisible(document.getElementById('testScreen'))) return true;
     if (isVisible(document.getElementById('teacherExamTakingScreen'))) return true;
 
@@ -203,9 +203,9 @@
     }
   }
 
-  document.addEventListener('input',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
-  document.addEventListener('change',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
-  window.addEventListener('beforeunload',function(e){if(window.hsmTeacherDirty_){e.preventDefault();e.returnValue='';}});
+  document.addEventListener('input',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.closest('#hsmSchoolVocabTeacherPanel,#hsmSchoolContentTeacherPanel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
+  document.addEventListener('change',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.closest('#hsmSchoolVocabTeacherPanel,#hsmSchoolContentTeacherPanel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
+  window.addEventListener('beforeunload',function(e){if(window.hsmTeacherDirty_||document.querySelector('[data-school-draft]')){e.preventDefault();e.returnValue='';}});
   function start() {
     showAppliedMessage();
     registerServiceWorker();

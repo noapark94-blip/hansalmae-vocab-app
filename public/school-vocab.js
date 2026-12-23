@@ -5,7 +5,7 @@
   window.__HSM_SCHOOL_VOCAB_INSTALLED__ = true;
 
   var state = {
-    teacher: { setup: null, editingBookId: '', selectedStudents: new Set(), selectedBooks: new Set(), selectingBooks: false, deletingBooks: false },
+    teacher: { setup: null, editingBookId: '', updatedAt: null, selectedStudents: new Set(), selectedBooks: new Set(), selectingBooks: false, deletingBooks: false },
     student: { books: [], currentBook: null, test: null }
   };
 
@@ -180,7 +180,6 @@
         var panel = document.getElementById('hsmSchoolVocabTeacherPanel');
         if (t.editingBookId === id || (panel && panel.dataset.hsmEditingBookId === id)) {
           resetTeacherForm();
-          if (panel) { delete panel.dataset.hsmEditingBookId; delete panel.dataset.hsmUpdatedAt; }
           var save = document.getElementById('hsmSvSave'); if (save) save.textContent = '단어장 저장';
         }
         refreshTeacherBooks();
@@ -205,36 +204,68 @@
       '<div class="hsm-sv-actions"><button type="button" class="primary-btn" id="hsmSvSave">단어장 저장</button><button type="button" class="outline-btn" id="hsmSvNew">새 단어장</button></div></div>' +
       '<div class="hsm-sv-card" id="hsmSvBookManager"></div></div>';
 
+    panel.oninput = panel.onsearch = function(e) {
+      if (e.target.id === 'hsmSvStudentSearch') {
+        panel.querySelector('#hsmSvSelectAll').textContent = e.target.value.trim() ? '검색 결과 선택' : '전체 선택';
+      } else if (!e.target.closest('#hsmSvBookManager')) panel.dataset.schoolDraft = '1';
+    };
     panel.querySelector('#hsmSvStudents').addEventListener('change', function (e) {
       var input = e.target.closest('[data-hsm-sv-student]');
       if (!input) return;
+      panel.dataset.schoolDraft = '1';
       var id = input.getAttribute('data-hsm-sv-student');
       if (input.checked) state.teacher.selectedStudents.add(id); else state.teacher.selectedStudents.delete(id);
     });
     panel.querySelector('#hsmSvSelectAll').onclick = function () {
-      ((state.teacher.setup && state.teacher.setup.students) || []).forEach(function (s) { state.teacher.selectedStudents.add(s.studentId); });
-      panel.querySelector('#hsmSvStudents').innerHTML = teacherStudentsHtml();
+      const query = (panel.querySelector('#hsmSvStudentSearch')?.value || '').trim().toLowerCase();
+      panel.querySelectorAll('#hsmSvStudents [data-hsm-sv-student]').forEach(function(input) {
+        if (query && !input.closest('label').textContent.toLowerCase().includes(query)) return;
+        if (!input.checked) panel.dataset.schoolDraft = '1';
+        input.checked = true;
+        state.teacher.selectedStudents.add(input.dataset.hsmSvStudent);
+      });
     };
     panel.querySelector('#hsmSvClearAll').onclick = function () {
-      state.teacher.selectedStudents.clear(); panel.querySelector('#hsmSvStudents').innerHTML = teacherStudentsHtml();
+      if (state.teacher.selectedStudents.size) panel.dataset.schoolDraft = '1';
+      state.teacher.selectedStudents.clear();
+      panel.querySelectorAll('#hsmSvStudents input').forEach(input => input.checked = false);
     };
     panel.querySelector('#hsmSvSave').onclick = saveTeacherBook;
-    panel.querySelector('#hsmSvNew').onclick = resetTeacherForm;
+    panel.querySelector('#hsmSvNew').onclick = async function() {
+      if (await canReplaceDraft(panel)) resetTeacherForm();
+    };
     refreshTeacherBooks();
+  }
+
+  function canReplaceDraft(panel) {
+    return !panel.dataset.schoolDraft || HSMDialog.confirm('작성 중인 단어장을 지우고 계속할까요? 저장하지 않은 내용은 사라집니다.');
   }
 
   async function loadTeacherSetup() {
     var panel = document.getElementById('hsmSchoolVocabTeacherPanel');
+    if (state.teacher.loading) return;
+    state.teacher.loading = true;
     if (panel) panel.innerHTML = '<div class="hsm-sv-card">수행평가 단어장을 불러오는 중입니다.</div>';
     try {
       state.teacher.setup = await call('teacherSetup', teacherToken());
       renderTeacherPanel();
+      resetTeacherForm();
     } catch (e) {
       if (panel) panel.innerHTML = '<div class="hsm-sv-card"><div class="hsm-sv-empty">' + esc(e.message) + '</div></div>';
-    }
+    } finally { state.teacher.loading = false; }
   }
 
   function resetTeacherForm() {
+    const panel = document.getElementById('hsmSchoolVocabTeacherPanel');
+    delete panel.dataset.schoolDraft;
+    // Clear edit metadata left by the previous handler, never use it to save.
+    delete panel.dataset.hsmEditingBookId;
+    delete panel.dataset.hsmUpdatedAt;
+    state.teacher.updatedAt = null;
+    panel.querySelector('#hsmSvSave').textContent = '단어장 저장';
+    panel.querySelector('#hsmSvSelectAll').textContent = '전체 선택';
+    const search = panel.querySelector('#hsmSvStudentSearch');
+    if (search) search.value = '';
     state.teacher.editingBookId = '';
     state.teacher.selectedStudents.clear();
     ['hsmSvTitle','hsmSvSchool','hsmSvGrade','hsmSvDescription','hsmSvWords'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
@@ -242,9 +273,15 @@
   }
 
   async function editTeacherBook(id) {
+    const panel = document.getElementById('hsmSchoolVocabTeacherPanel');
+    if (panel.inert || !(await canReplaceDraft(panel))) return;
+    panel.inert = true;
     try {
       var data = await call('teacherGetBook', teacherToken(), { bookId: id });
+      resetTeacherForm();
       state.teacher.editingBookId = id;
+      state.teacher.updatedAt = data.updatedAt || null;
+      panel.querySelector('#hsmSvSave').textContent = '수정사항 저장';
       state.teacher.selectedStudents = new Set((data.students || []).map(function (s) { return s.studentId; }));
       document.getElementById('hsmSvTitle').value = data.title || '';
       document.getElementById('hsmSvSchool').value = data.schoolName || '';
@@ -253,15 +290,19 @@
       document.getElementById('hsmSvWords').value = wordsToText(data.words || []);
       document.getElementById('hsmSvStudents').innerHTML = teacherStudentsHtml();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (e) { HSMDialog.alert(e.message); }
+    } catch (e) { HSMDialog.alert(e.message); } finally { panel.inert = false; }
   }
 
   async function saveTeacherBook() {
+    const panel = document.getElementById('hsmSchoolVocabTeacherPanel');
+    if (panel.inert) return;
     var words = parseWords(document.getElementById('hsmSvWords').value);
     var button = document.getElementById('hsmSvSave'); button.disabled = true;
+    panel.inert = true;
     try {
       var result = await call('teacherSaveBook', teacherToken(), {
         bookId: state.teacher.editingBookId,
+        updatedAt: state.teacher.updatedAt,
         title: document.getElementById('hsmSvTitle').value,
         schoolName: document.getElementById('hsmSvSchool').value,
         gradeLabel: document.getElementById('hsmSvGrade').value,
@@ -269,11 +310,10 @@
         words: words,
         studentIds: Array.from(state.teacher.selectedStudents)
       });
-      HSMDialog.alert('수행평가 단어장을 저장했습니다.\n단어 ' + result.wordCount + '개 · 학생 ' + result.studentCount + '명');
-      state.teacher.editingBookId = '';
-      state.teacher.selectedStudents.clear();
+      HSMDialog.alert('수행평가 단어장을 ' + (state.teacher.editingBookId ? '수정' : '저장') + '했습니다.\n단어 ' + result.wordCount + '개 · 학생 ' + result.studentCount + '명');
+      resetTeacherForm();
       await loadTeacherSetup();
-    } catch (e) { HSMDialog.alert(e.message); } finally { button.disabled = false; }
+    } catch (e) { HSMDialog.alert(e.message); } finally { panel.inert = false; button.disabled = false; }
   }
 
   async function openTeacherExamDialog(bookId) {
@@ -327,7 +367,8 @@
     button.onclick = function () {
       document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-      button.classList.add('active'); panel.classList.add('active'); loadTeacherSetup();
+      button.classList.add('active'); panel.classList.add('active');
+      if (!panel.inert && !panel.dataset.schoolDraft && !state.teacher.editingBookId && !state.teacher.selectingBooks && !state.teacher.deletingBooks) loadTeacherSetup();
     };
   }
 

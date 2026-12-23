@@ -275,3 +275,34 @@
 @media(prefers-reduced-motion:reduce) {
   #teacherExamTakingScreen .teacher-exam-nav button { transition:none !important; }
 }
+
+/* Keep both quiz modes clear of fixed mobile navigation. */
+html body.level-guide-open #hsmMobileNav{visibility:hidden!important;pointer-events:none!important}
+html body.level-guide-open #levelGuideModal{z-index:2147483646!important}
+html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) :is(.question,.choice,.teacher-option-button){
+ height:auto!important;max-height:none!important;overflow-wrap:anywhere;white-space:normal!important;word-break:keep-all;line-height:1.4!important
+}
+html body #mainApp #teacherExamTakingTitle{font-size:clamp(16px,4.7vw,21px)!important;line-height:1.35!important;overflow-wrap:anywhere}
+html body #mainApp #teacherExamTakingMeta{margin:3px 0 6px!important;font-size:12px!important}
+@media(max-width:760px),(max-height:740px){
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,.teacher-question-card,#hsmSchoolStudentPage .hsm-school-free-card){padding:clamp(10px,1.8dvh,16px)!important}
+ html body #mainApp #teacherExamTakingScreen .teacher-question-card{padding:0!important;box-shadow:none!important;border:0!important;margin:0!important}
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .progress-wrap{height:6px!important;margin:0 0 9px!important}
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .question-info{margin:0!important}
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .question-type{padding:3px 9px!important;min-height:0!important;margin:6px 0 0!important;font-size:12px!important}
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .question{padding:5px 0!important;margin:4px 0!important;min-height:clamp(46px,10dvh,90px)!important}
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) :is(.teacher-option-button,.choice){padding:8px 12px!important;min-height:clamp(44px,7dvh,56px)!important;margin:clamp(5px,1dvh,10px) 0 0!important}
+ html body #mainApp #teacherExamTakingScreen .teacher-exam-nav{padding:0!important;margin:10px 0 0!important;border:0!important}
+ html body #mainApp #teacherExamTakingScreen .teacher-exam-nav button,html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .exam-stop-button{margin:0!important;padding:8px!important;min-height:44px!important}
+ html body #mainApp #feedback{margin:8px 0!important;min-height:36px!important}
+}
+@media(max-height:620px){
+ html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage .hsm-school-free-card) .question{min-height:40px!important;font-size:24px!important;padding:0!important}
+}
+html body #mainApp :is(#testScreen,#teacherExamTakingScreen,#hsmSchoolStudentPage) .choice:is(.correct,.wrong){padding-right:50px!important}
+@media(max-height:620px){
+ html body #mainApp #hsmSchoolStudentPage:has(.hsm-school-free-card) .hsm-school-page-sub{display:none!important}
+ html body #mainApp #teacherExamTakingScreen .teacher-exam-nav{margin-top:5px!important}
+ html body #mainApp #teacherExamTakingScreen .question-type{margin-top:2px!important}
+ html body #mainApp #teacherExamTakingScreen .question{margin-block:1px!important}
+}

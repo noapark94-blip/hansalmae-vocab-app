@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261223-280';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261223-283';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -89,7 +89,6 @@ const OPTIONAL_ASSETS = [
   versioned('./school-vocab-ui-patch.js'),
   versioned('./teacher-school-vocab-search-fix.js'),
   versioned('./teacher-school-vocab-tab-fix.js'),
-  versioned('./teacher-school-vocab-edit-fix.js'),
   versioned('./teacher-school-vocab-exam-polish.js'),
   versioned('./school-content-teacher.js'),
   versioned('./teacher-settings.js'),
