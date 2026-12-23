@@ -47,7 +47,7 @@ Deno.serve(async req=>{
     dragon(admin,actor,{op:'list'},rpc).catch((e:Error)=>{console.error('Raid list',e.message);return null})
    ]);
    if(base.error)throw new Error(base.error);
-   result={...base,raids:raids||[],raidUnavailable:raids===null};
+   result={...base,raids:(raids||[]).filter((r:any)=>p.includeZombies===true||r.settings?.game!=='zombie'),raidUnavailable:raids===null};
   }
   else if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
   else if(action==='roomCreate'||action==='roomEdit'||action==='roomEditRematch'){

@@ -1,3 +1,4 @@
+import * as zombie from './zombie.mjs'
 import {label,wrong} from '../_shared/quiz.mjs';
 function plan(level,phase,turn){
  const cutoff=[.4,.4,.5,.6][level],rage=phase<=cutoff
@@ -140,15 +141,15 @@ function member(s,uid,name){
  return {uid,id,name,visit:crypto.randomUUID(),ready:id===0,good:0,streak:0,idle:0}
 }
 function show(s,uid,now){
- const {pool,cards,watch,players,answers,secret,watchInfo,seen,...state}=s
+ const {z,pool,cards,watch,players,answers,secret,watchInfo,seen,...state}=s
  const me=players.find(p=>p.uid===uid)?.id??-1
  if(me<0&&!watch.includes(uid))fail('참여 중인 방이 아니에요.')
  const q=cards?.[me]
  const locked=s.lock!=null
  return {...state,me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
   serverTime:now,watch:Array(watch.length).fill(-1),
-  players:players.map(({uid,offset,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
-  q:q&&now>=s.start?q.slice(0,locked?6:5):null,
+  players:players.map(({uid,offset,card,next,serial,cursor,previous,left,skip,queue,misses,offer,record,badges,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
+  ...zombie.view(s,uid),q:z?zombie.view(s,uid).q:q&&now>=s.start?q.slice(0,locked?6:5):null,
   answers:Object.fromEntries(Object.entries(answers).map(([id,v])=>[id,+id===me?v:{ok:v.ok,when:v.when}]))}
 }
 function transition(s,uid,name,op,p,now){
@@ -158,6 +159,14 @@ function transition(s,uid,name,op,p,now){
   if(op==='watch'&&s.watch.length<3&&s.stage!=='result'){s.watch.push(uid);return true}
   if(op==='join'&&s.stage==='room'&&s.players.length<s.size){s.players.push(member(s,uid,name));return true}
   fail('입장할 수 없는 방이에요.')
+ }
+ if(s.settings?.game==='zombie'&&s.stage==='playing'){
+ if(op==='leave'){
+ if(watch)s.watch=s.watch.filter(x=>x!==uid)
+ else if(user){user.out=true;if(live(s).length<2)s.stage='closed'}
+ return true
+ }
+ return zombie.step(s,user,op,p,now,s.pool)
  }
  const before=[s.stage,s.turn,s.lock]
  advance(s,now)
@@ -181,7 +190,7 @@ function transition(s,uid,name,op,p,now){
   if(op==='ready'){user.ready=!!p.ready;return true}
   if(op==='start'&&!user.id){
    if(s.players.length<2||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
-   start(s,now+3.5);return true
+   if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now);else start(s,now+3.5);return true
   }
  }
  if(op==='answer'&&user&&answer(s,user.id,p.turn,p.index,now))return true
@@ -215,22 +224,25 @@ export async function dragon(db,uid,p,rpc){
  }
  async function configure(old){
   let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
-  if(![0,1,2,3].includes(level)||![10,20,30].includes(N)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
+  const isZ=old?old.settings.game==='zombie':p.game==='zombie'
+  if(![0,1,2,3].includes(level)||!isZ&&![10,20,30].includes(N)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
+  if(isZ)zombie.validate(book,fromDay,toDay,N,size)
   if(school)fromDay=toDay=1
   if(!book||!book.days.includes(fromDay)||!book.days.includes(toDay)||fromDay>toDay)fail('단어장과 Day를 확인해주세요.')
   const title=String(p.title??('드래곤 레이드 · '+book.title)).trim()
   if(!title||title.length>40)fail('방 이름을 1~40자로 입력해주세요.')
   const rows=[]
+  if(!isZ)
   for(let offset=0;offset<20000;offset+=1000){
    let q=db.from(school?'school_vocab_words':'words').select('word,meaning').eq(school?'book_id':'word_set_id',source)
    if(!school)q=q.gte('day',fromDay).lte('day',toDay)
    const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
   }
-  const settings={game:'dragon',level,mode,count:N,seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
+  const settings={game:isZ?'zombie':'dragon',level,mode,count:N,seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
   const secret=p.clearPassword?null:password?await secretFor(password):old?.secret
-  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:deck(rows,N,size)}
+  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:isZ?null:deck(rows,N,size)}
  }
  if(op==='create'){
   const cfg=await configure(),host=await person()
@@ -246,6 +258,7 @@ export async function dragon(db,uid,p,rpc){
   if(!row)fail('만료된 방이에요.')
   const s=row.state,now=Date.now()/1000
   s.seen??={};s.watchInfo??={}
+  const isZ=s.settings?.game==='zombie'
   const user=s.players.find(x=>x.uid===uid)
   if(s.stage==='closed')fail('종료된 방이에요.')
   if(!user&&!s.watch.includes(uid)){
@@ -260,6 +273,17 @@ export async function dragon(db,uid,p,rpc){
    const cfg=op==='edit'?await configure(s):s
    const people=[...s.players.map(x=>x.uid),...s.watch]
    if(!(await Promise.all(people.map(async id=>(await catalog(id)).some(b=>b.id===cfg.source)))).every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
+   if(isZ&&op==='start'){
+    const book=(await catalog(uid)).find(x=>x.id===s.source)
+    zombie.validate(book,s.fromDay,s.toDay,s.N,s.size)
+    const rows=[],school=book.kind==='school'
+    for(let offset=0;;offset+=1000){
+     let q=db.from(school?'school_vocab_words':'words').select('word,meaning').eq(school?'book_id':'word_set_id',s.source)
+     if(!school&&s.N)q=q.gte('day',s.fromDay).lte('day',s.toDay)
+     const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
+    }
+    s.pool=zombie.poolOf(rows)
+   }
    if(op==='edit'){
     Object.assign(s,cfg);for(const x of s.players)x.ready=x.id===0
     changed=true
@@ -281,6 +305,7 @@ export async function dragon(db,uid,p,rpc){
    if(last?.sender===user.visit&&now-Date.parse(last.at)/1000<.5)fail('잠시 후 보내주세요.')
    s.chat=[...s.chat.slice(-29),{id:(last?.id||0)+1,sender:user.visit,kind:'text',body,at:new Date().toISOString()}];changed=true
   }
+  if(isZ&&op==='answer'&&s.stage==='playing'&&user&&!user.out)s.pool=await zombie.readPool(db,s.id)
   if(!changed)changed=transition(s,uid,who?.name,op,p,now)
   if(joining&&!user){
    const added=s.players.find(x=>x.uid===uid)
@@ -292,8 +317,10 @@ export async function dragon(db,uid,p,rpc){
    for(const k of s.watch)if(s.seen[k]&&now-s.seen[k]>35)s.watch=s.watch.filter(id=>id!==k)
    for(const k of Object.keys(s.seen))if(!s.watch.includes(k)&&!s.players.some(x=>x.uid===k)){delete s.seen[k];delete s.watchInfo[k]}
   }
+  const cards=s.pool
+  if(isZ)delete s.pool
   if(changed){
-   const saved=await rpc('dragon_save',{rid:p.id,rev:row.version,doc:s})
+   const saved=isZ&&(s.stage==='result'||op==='start'&&s.stage==='playing'&&cards)?await rpc('zombie_save',{rid:p.id,rev:row.version,doc:s,deck:s.stage==='result'?null:cards}):await rpc('dragon_save',{rid:p.id,rev:row.version,doc:s})
    if(!saved)continue
    if(op==='leave')return {left:true}
    return show(saved,uid,Date.now()/1000)

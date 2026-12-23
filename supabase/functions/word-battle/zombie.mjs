@@ -1,0 +1,186 @@
+import {label,wrong} from '../_shared/quiz.mjs'
+const fail=m=>{throw Error(m)}, live=s=>s.players.filter(x=>!x.out)
+function shuffle(a){
+ a=a.slice()
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+export function validate(book,start,end,N,size){
+ if(!book||![0,3,5,7].includes(N)||size<2||size>4)fail('좀비 디펜스 설정을 확인해주세요.')
+ const days=book.days
+ if(!days.length||!days.includes(start)||!days.includes(end))fail('단어장 범위를 확인해주세요.')
+ if(!N&&(start!==days[0]||end!==days.at(-1)))fail('무한 웨이브는 단어장 하나의 전체 범위로만 시작할 수 있어요.')
+ if(N&&days.filter(d=>d>=start&&d<=end).length<5)fail('일반 웨이브는 최소 5일치를 선택해주세요.')
+}
+export function poolOf(rows){
+ const uniq=[]
+ for(let r of rows){
+ const word=label(r.word).trim()
+ let meaning=label(r.meaning).trim().replace(/\s+/g,' ')
+ if(meaning.length>42){
+  const senses=meaning.split(/(?:^|\s)\d+\.\s*/).map(x=>x.trim()).filter(Boolean)
+  meaning=senses.find(x=>x.length<=42)||meaning
+ }
+ if(word&&meaning)uniq.push({word,meaning})
+ }
+ const pool=shuffle(uniq)
+ if(new Set(pool.map(x=>x.word.toLowerCase())).size<10||new Set(pool.map(x=>x.meaning)).size<4)fail('서로 다른 단어와 뜻이 더 필요해요.')
+ return pool
+}
+const cache=new Map()
+export async function readPool(db,id){
+ if(cache.has(id))return cache.get(id)
+ const {data,error}=await db.from('zombie_pools').select('cards').eq('id',id).single()
+ if(error||!data)fail('단어장을 읽을 수 없어요. 다시 시도해주세요.')
+ if(cache.size>=8)cache.delete(cache.keys().next().value)
+ cache.set(id,data.cards);return data.cards
+}
+function deal(s,p,pool){
+ const used=new Set(live(s).flatMap(v=>[v.card?.[0],v.next?.[0]]))
+ const rev=s.settings.mode==='korToEng'||(s.settings.mode==='mixed'&&p.serial%2===1)
+ const unavailable=new Set([...used].filter(j=>j!=null).map(j=>pool[j].word.toLowerCase()))
+ let k,blocked=[]
+ for(let i=0;i<pool.length*2;i++){
+ if(!p.left&&!p.queue.length&&blocked.length)break
+ if(!p.left&&!p.queue.length){
+ p.left=pool.length;p.cursor=Math.floor(Math.random()*pool.length);p.queue=shuffle(p.misses);p.skip=p.misses;p.misses=[]
+ }
+ let j
+ if(p.queue.length)j=p.queue.shift()
+ else{j=p.cursor;p.cursor=(p.cursor+1)%pool.length;p.left--;if(p.skip.includes(j))continue}
+ if(unavailable.has(pool[j].word.toLowerCase())||live(s).some(v=>[v.card,v.next].some(c=>c&&c[1][0]===(rev?pool[j].meaning:pool[j].word)))){blocked.push(j);continue}
+ k=j;break
+ }
+ p.queue.push(...blocked)
+ if(k==null)k=pool.findIndex(r=>!unavailable.has(r.word.toLowerCase()))
+ let row=pool[k],target=rev?row.word:row.meaning
+ const opts=shuffle([target,...wrong(row,pool,rev?'korToEng':'engToKor',shuffle)])
+ if(opts.length!==4)fail('단어장에 서로 다른 뜻이 부족해요.')
+ p.serial++
+ return [k,[rev?row.meaning:row.word,...opts,opts.indexOf(target)],rev]
+}
+const emit=(z,type,data={})=>z.ev.push({time:z.time,type,...data})
+function wave(s){
+ let z=s.z,w=z.w,n=live(s).length
+ let pool=w<1?'0':w<2?'0001':w<3?'0000102':w<5?'00001023':w<10?'0000010122356':'0001010223563'
+ z.types=Array.from({length:Math.round((10+2*w)*n/4)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
+ if(w%5===4||s.N===w+1){z.types.push(4);if(w===14)z.types.push(4)}
+ z.speed=(1+.09*w)*[.82,1,1.14,1.3][s.level]
+ z.gap=Math.max(1.2,3.1-.12*w)/[.85,1,1.1,1.2][s.level]
+ z.phase='fight';z.begin=z.time;z.sent=0;z.total=z.types.length;z.rem=z.total;z.B=[];z.bossMax=z.bossHp=0;z.n=n;z.clear=null
+ for(let v of s.players){v.pick=null;v.offer=[]}
+}
+export function begin(s,pool,now){
+ s.stage='playing';s.start=now+3.5
+ s.z={w:0,time:0,hp:100,mana:0,ult:0,kills:0,cleared:0,freeze:-1,buff:-1,ev:[],id:0}
+ for(let [i,p] of s.players.entries()){
+ Object.assign(p,{i,n:0,g:0,combo:0,at:-10,skills:[],cursor:Math.floor(pool.length*i/s.players.length),left:pool.length,serial:0,queue:[],misses:[],skip:[]})
+ p.card=deal(s,p,pool);p.next=deal(s,p,pool)
+ }
+ wave(s)
+}
+function spawn(z,k){
+ let life=[1,1,2,3,Math.max(3,Math.round((z.w<9?10:z.w<14?18:z.w<19?14:26+Math.floor((z.w-19)/5)*3)*z.n/4)),1,2][k]
+ let lane=k===4?(z.w===14?(z.bossMax?3:1):2):[1,3,0,4,2][z.id%5]
+ z.B.push({k,id:z.id++,lane,h:life,m:life,d:0,walk:0,slow:0,hit:-4,next:z.time+3.4})
+ if(k===4){z.bossMax+=life;z.bossHp+=life;emit(z,'boss')}
+}
+function target(z){return z.B.filter(b=>b.h).sort((a,b)=>b.d-a.d||a.h-b.h)[0]}
+function strike(z,b,p,num=1,fx='shot'){
+ if(!b?.h)return
+ num=Math.min(num,b.h);b.h-=num;b.hit=z.time
+ if(b.k===4)z.bossHp-=num
+ emit(z,fx,{left:b.h,i:p?.i??-1,id:b.id,num,k:b.k,dead:!b.h})
+ if(!b.h){b.dead=z.time;z.rem--;z.kills++}
+}
+function answer(s,p,index,pool){
+ const z=s.z,b=target(z),ok=p.card[1][5]===index
+ p.n++;p.at=z.time;p.sel=index;p.ok=ok
+ p.previous=ok?null:p.card[1]
+ if(!ok&&!p.misses.includes(p.card[0]))p.misses.push(p.card[0])
+ p.card=p.next;p.next=deal(s,p,pool)
+ if(!ok){p.combo=0;emit(z,'wrong',{i:p.i});return}
+ p.good=++p.g;p.combo++
+ const has=k=>p.skills.filter(j=>j===k).length
+ if(has(6)&&p.g%3===0)strike(z,z.B.find(x=>x!==b&&x.h),p,2*has(6))
+ if(has(7)&&p.g%4===0)z.hp=Math.min(100,z.hp+3*has(7))
+ if(has(8)&&p.g%4===0)z.freeze=z.time+1.2*has(8)
+ if(has(1)){b.slow=z.time+1+has(1);if(has(1)>=3)for(let x of z.B)x.slow=z.time+1.6}
+ strike(z,b,p,1+([3,4].includes(b.k)?has(4):0))
+ if(has(3)&&p.g%5===0)z.hp=Math.min(100,z.hp+2*has(3))
+ if(Math.random()<.15*has(0))strike(z,target(z),p,has(0)>=3?2:1)
+ if(Math.random()<.24*has(2))strike(z,z.B.find(x=>x.h&&Math.abs(x.lane-b.lane)<2&&x!==b),p)
+ let combo=p.combo%10||10
+ if([3,5,7,10].includes(combo)){
+ emit(z,'combo',{i:p.i,combo})
+ for(let j=0;j<({3:1,5:2,7:3,10:5})[combo];j++)strike(z,target(z),p)
+ }
+ z.mana+=6+has(5)
+ if(z.mana>=100){
+ z.mana-=100;let kind=z.ult++%4;emit(z,'ult',{kind})
+ if(!kind)z.freeze=z.time+4
+ if(kind===1)for(let x of z.B)strike(z,x,null,1,'storm')
+ if(kind===2)z.hp=Math.min(100,z.hp+15)
+ if(kind===3)z.buff=z.time+3
+ }
+}
+function finish(s){
+ s.stage='result';s.finish=s.start+s.z.time;s.win=s.N>0&&s.z.cleared===s.N;s.hp=s.z.hp
+}
+function pick(p,k){p.pick=k;p.skills.push(k)}
+export function step(s,user,op,arg,now,pool){
+ const z=s.z,old=z.time,end=Math.min(old+60,now-s.start)
+ if(end<0)return false
+ let dirty=false
+ while(z.time<end){
+ let dt=Math.min(.05,end-z.time),prev=z.time
+ z.time=Math.min(end,z.time+dt)
+ let a=z.time-z.begin
+ if(z.phase==='rest'){
+ if(a>=5){
+ for(let v of live(s))if(v.pick==null)pick(v,v.offer[0])
+ z.w++;wave(s);dirty=true
+ }
+ continue
+ }
+ if(z.sent<z.types.length&&a>=Math.floor(z.sent/z.n)*z.gap+z.sent%z.n*.22)spawn(z,z.types[z.sent++])
+ for(let b of z.B.slice()){
+ if(!b.h)continue
+ let move=dt*z.speed*(z.time<z.freeze?0:z.time<b.slow?.5:1)
+ b.walk+=move;b.d=Math.min(1,b.d+move/[6.1,3.9,6.8,7.2,8,4.9,7][b.k])
+ if(b.k===6&&z.time>=b.next&&b.d<1){spawn(z,0);z.total++;z.rem++;b.next=z.time+5}
+ if(b.d>=1&&z.time>=b.next){
+ let n=[2,2,4,5,8,11,2][b.k]+Math.max(0,z.w-10)*2
+ z.hp=Math.max(0,z.hp-n);emit(z,'hurt',{n,id:b.id});b.next=z.time+1.8
+ if(b.k===5){b.h=0;b.dead=z.time;z.rem--}
+ if(!z.hp){finish(s);return true}
+ }
+ }
+ if(z.time<z.buff&&Math.floor(z.time)>Math.floor(prev))for(let x of z.B)strike(z,x,null,1,'fire')
+ z.B=z.B.filter(b=>b.h||z.time-b.dead<1.2)
+ if(!z.rem){
+ z.clear??=z.time
+ if(z.time-z.clear>=2){
+ z.cleared=z.w+1
+ if(s.N===z.cleared){finish(s);return true}
+ z.phase='rest';z.begin=z.time;dirty=true
+ for(let v of s.players)v.offer=shuffle(z.cleared%5?[0,1,2,3,4,5]:[6,7,8]).slice(0,3)
+ }
+ }
+ }
+ z.ev=z.ev.filter(e=>z.time-e.time<2)
+ if(user&&!user.out&&arg.wave===z.w){
+ if(op==='pick'&&z.phase==='rest'&&user.pick==null&&user.offer.includes(arg.skill)){pick(user,arg.skill);dirty=true}
+ if(op==='answer'&&arg.turn===user.n&&Number.isInteger(arg.index)&&arg.index>=0&&arg.index<4&&z.phase==='fight'&&z.rem>0&&z.time-user.at>=(user.ok?.12:2)){
+ if(!target(z)&&z.sent<z.types.length)spawn(z,z.types[z.sent++])
+ if(target(z)){answer(s,user,arg.index,pool);dirty=true}
+ }
+ }
+ return dirty||z.time-old>5
+}
+export function view(s,uid){
+ const me=s.players.find(v=>v.uid===uid),z=s.z
+ if(!z)return {}
+ const {types,...combat}=z
+ return {z:combat,offer:me?.offer||[],q:me?.card[1].slice(0,5),next:me?.next[1].slice(0,5),reverse:me?.card[2],previous:me?.previous,record:me?.record||0,badges:me?.badges||[]}
+}

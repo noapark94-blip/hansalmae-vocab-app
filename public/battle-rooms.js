@@ -31,20 +31,22 @@ const roundFeedback=new Map();
 let timerKey='',timerFraction=1,phaseRefreshKey='';
 const btn=(text,act,cls='',extra='')=>'<button type="button" class="br-btn '+cls+'" data-br="'+act+'" '+extra+'>'+text+'</button>';
 const art=p=>'<img src="'+esc(/^\.\/images\/[\w/.-]+\.(?:png|webp)$/.test(p?.image||'')? (window.hsmEmblemUrl_||String)(p.image):'./images/emblems/title-chick.webp')+'" alt="'+esc(p?.name||'병아리')+'" draggable="false">';
-const summary=s=>(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+' · '+s.count+'문제';
+const waves=s=>s.count?s.count+'웨이브':'∞ 무한'
+const summary=s=>s.game==='zombie'?'좀비 · '+levels[s.level]+' · '+esc(s.title)+' · '+(s.count?'Day '+s.start+'–'+s.end:'DB 전체')+' · '+modes[s.mode]:(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+' · '+s.count+'문제';
 function toast(t){let box=$('brToast');if(!box){box=document.createElement('div');box.id='brToast';box.className='br-toast';box.setAttribute('role','status');document.body.appendChild(box);}box.textContent=t;box.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,3500);}
 let selectedGame='all';
 const levels=['쉬움','보통','어려움','지옥'];
-const isRaid=r=>r?.settings?.game==='dragon';
+const isRaid=r=>['dragon','zombie'].includes(r?.settings?.game);
 const themes={
  all:['단어 대전','개인전부터 협동까지','./images/battle-faceoff-cien-v3.webp'],
  solo:['병아리 대축제','개인전 · 가장 많은 정답에 도전해요','./images/battle/festival.webp'],
  castle:['캐슬 배틀','팀전 · 함께 상대의 성을 무너뜨려요','./images/battle/citadel-v1.webp'],
- dragon:['드래곤 레이드','협동 · 각자 다른 단어로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp']
+ dragon:['드래곤 레이드','협동 · 각자 다른 단어로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp'],
+ zombie:['좀비 디펜스','2~4인 협동 · 단어를 맞혀 성벽을 지켜요','./zombie/gate.webp']
 };
 function gameBanner(){
  const [name,info,img]=themes[selectedGame];
- return '<div class="br-games">'+['모두','개인전','캐슬','레이드'].map((title,i)=>{
+ return '<div class="br-games">'+['모두','개인전','캐슬','레이드','좀비'].map((title,i)=>{
   const game=Object.keys(themes)[i];
   return btn(title,'game','br-game-pick','data-game="'+game+'" aria-pressed="'+(selectedGame===game)+'"')
  }).join('')+'</div><div class="br-hero br-hero-'+selectedGame+'" style="background-image:linear-gradient(90deg,#0b1738e6,#10193655 76%,#12183122),url('+img+')"><strong>'+name+'</strong><span>'+info+'</span></div>'
@@ -63,13 +65,13 @@ function raidRoom(s){
 }
 async function api(action,payload={}){
  if(action==='Lobby'){
-  const base=await baseApi('Lobby',{includeRaids:true}),raids=base.raids||[];delete base.raids;
+  const base=await baseApi('Lobby',{includeRaids:true,includeZombies:true}),raids=base.raids||[];delete base.raids;
   
   base.rooms=[...base.rooms,...raids.map(raidCard)].sort((a,b)=>Number(b.joined)-Number(a.joined));return base;
  }
  const current=room?.id===payload.id?room:null;
  const r=current||lobby?.rooms.find(x=>x.id===payload.id);
- if(action==='Dragon'||action==='Catalog'||(payload.game!=='dragon'&&!isRaid(r)))return baseApi(action,payload);
+ if(action==='Dragon'||action==='Catalog'||(!['zombie','dragon'].includes(payload.game)&&!isRaid(r)))return baseApi(action,payload);
  const op=({WatchPoll:'poll',Unwatch:'leave',Join:r?.joined?'poll':'join'})[action]||action.toLowerCase();
  const p={...payload,op};
  if(action==='Start')p.expectedSettings=current.settings;
@@ -124,8 +126,8 @@ function pollInterval(){
 }
 async function refresh(force=false){if(raidDialog)return;if(!visible()||!who()||document.hidden||busy||polling)return;const interval=pollInterval();if(!force&&Date.now()-lastPoll<interval)return;lastPoll=Date.now();polling=true;const version=epoch,id=room?.id;try{if(room?.spectator&&room.status==='finished')return;const data=await api(room?.spectator?'WatchPoll':id?'Poll':'Lobby',id?{id}:{});if(version!==epoch||id!==room?.id)return;connectionLost=false;if(data.kicked){exitToLobby(data.expired||'방장에 의해 퇴장되었습니다.');return;}if(room?.spectator&&data.error){room=null;lobby=null;epoch++;signature='';lastPoll=0;toast(data.error);render();return;}if(id)accept(data);else{lobby=data;render();}updateRecovery();const status=$('brConnection');if(status){status.textContent=room?.spectator?(room.status==='finished'?'대전이 끝났어요.':'관전 중에는 답안 제출과 채팅이 제한돼요.'):'실시간 연결';status.classList.remove('is-reconnecting');}}catch(e){if(version===epoch){connectionLost=true;updateRecovery();const status=$('brConnection');if(status){status.textContent='연결 재시도 중';status.classList.add('is-reconnecting');}if(force)toast(e.message);}}finally{polling=false;}}
 async function open(){if(!who())return;owner=who();window.hsmRememberCurrentScreen_?.();window.hsmUnmountSchoolStudy_?.();window.hideAllStudentMainScreens_();root.classList.remove('hidden');window.setActiveMenu?.('mypage');window.scrollTo(0,0);signature='';render();await refresh(true);}
-function header(){if(!room||['finished','closed'].includes(room.status))return '';const waiting=room.status==='waiting';return '<header class="br-header '+(waiting?'br-wait-header':'')+'"><div>'+(waiting?'<span class="br-room-eyebrow">대전 대기실</span>':'')+'<h1>'+esc(room.title)+'</h1>'+(waiting?'<div class="br-room-meta"><p>'+summary(room.settings).replace(/ · [0-9]+문제$/,'')+'</p><div class="br-room-badges"><span>'+esc(room.settings.count)+'문제</span><span>'+esc(room.settings.seconds)+'초</span></div></div>':'<p>'+summary(room.settings)+' · '+esc(room.settings.seconds)+'초</p>')+'</div>'+(room.status==='finished'?'':'<div class="br-header-actions">'+(room.status==='playing'&&canManage()&&castleMode()?watchButton():'')+(waiting&&!room.spectator&&room.host===room.me?btn('방 설정','edit','br-quiet'):'')+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>')+'</header>';}
-function roomCard(r){const full=r.members.length>=r.capacity,playing=r.status==='playing',unavailable=!r.joined&&(full||playing),settings=r.settings;return '<button type="button" class="br-room-tile'+(playing?' is-playing':'')+'" data-br="join" data-id="'+esc(r.id)+'" '+(unavailable?'disabled':'')+' aria-label="'+esc(r.title)+' · '+(r.joined?'이어 들어가기':playing?'대전 중':full?'만석':'입장하기')+'"><span class="br-tile-top"><span class="br-tile-status">'+(r.joined?'참여 중':playing?'대전 중':full?'만석':'대기 중')+'</span><span class="br-tile-count">'+r.members.length+'<span>/'+r.capacity+'명</span></span></span><strong class="br-tile-title">'+(isRaid(r)?'레이드 · '+levels[settings.level]+' · ':settings.game==='castle'?'🏰 캐슬 배틀 · ':'')+esc(r.title)+'</strong><span class="br-tile-source">'+esc(String(settings.title||'단어 대전').replace(/DB$/,''))+'<span class="br-tile-range">'+(settings.kind==='school'?'':' · D'+esc(settings.start)+(settings.start===settings.end?'':'–'+esc(settings.end)))+'</span></span><span class="br-tile-settings">'+esc(settings.count)+'문제 · '+esc(settings.seconds)+'초</span><span class="br-tile-bottom"><span class="br-tile-host">'+art(r.host)+'<span>'+esc(r.host?.name||'친구')+'</span></span>'+(r.locked?'<svg class="br-tile-lock" viewBox="0 0 20 20" role="img" aria-label="비밀방"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg>':'<span class="br-tile-arrow" aria-hidden="true">'+(unavailable?'':'↗')+'</span>')+'</span></button>';}
+function header(){if(!room||['finished','closed'].includes(room.status))return '';const waiting=room.status==='waiting';return '<header class="br-header '+(waiting?'br-wait-header':'')+'"><div>'+(waiting?'<span class="br-room-eyebrow">대전 대기실</span>':'')+'<h1>'+esc(room.title)+'</h1>'+(waiting?'<div class="br-room-meta"><p>'+summary(room.settings).replace(/ · [0-9]+문제$/,'')+'</p><div class="br-room-badges"><span>'+(room.settings.game==='zombie'?waves(room.settings)+'</span><span>시간 무제한':esc(room.settings.count)+'문제</span><span>'+esc(room.settings.seconds)+'초')+'</span></div></div>':'<p>'+summary(room.settings)+' · '+esc(room.settings.seconds)+'초</p>')+'</div>'+(room.status==='finished'?'':'<div class="br-header-actions">'+(room.status==='playing'&&canManage()&&castleMode()?watchButton():'')+(waiting&&!room.spectator&&room.host===room.me?btn('방 설정','edit','br-quiet'):'')+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>')+'</header>';}
+function roomCard(r){const full=r.members.length>=r.capacity,playing=r.status==='playing',unavailable=!r.joined&&(full||playing),settings=r.settings;return '<button type="button" class="br-room-tile'+(playing?' is-playing':'')+'" data-br="join" data-id="'+esc(r.id)+'" '+(unavailable?'disabled':'')+' aria-label="'+esc(r.title)+' · '+(r.joined?'이어 들어가기':playing?'대전 중':full?'만석':'입장하기')+'"><span class="br-tile-top"><span class="br-tile-status">'+(r.joined?'참여 중':playing?'대전 중':full?'만석':'대기 중')+'</span><span class="br-tile-count">'+r.members.length+'<span>/'+r.capacity+'명</span></span></span><strong class="br-tile-title">'+(settings.game==='zombie'?'좀비 · '+levels[settings.level]+' · ':isRaid(r)?'레이드 · '+levels[settings.level]+' · ':settings.game==='castle'?'🏰 캐슬 배틀 · ':'')+esc(r.title)+'</strong><span class="br-tile-source">'+esc(String(settings.title||'단어 대전').replace(/DB$/,''))+'<span class="br-tile-range">'+(settings.kind==='school'?'':' · D'+esc(settings.start)+(settings.start===settings.end?'':'–'+esc(settings.end)))+'</span></span><span class="br-tile-settings">'+(settings.game==='zombie'?waves(settings)+' · '+(settings.count?'시간 무제한':'DB 전체'):esc(settings.count)+'문제 · '+esc(settings.seconds)+'초')+'</span><span class="br-tile-bottom"><span class="br-tile-host">'+art(r.host)+'<span>'+esc(r.host?.name||'친구')+'</span></span>'+(r.locked?'<svg class="br-tile-lock" viewBox="0 0 20 20" role="img" aria-label="비밀방"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg>':'<span class="br-tile-arrow" aria-hidden="true">'+(unavailable?'':'↗')+'</span>')+'</span></button>';}
 
 const teamModes={host:'방장 지정',free:'자유 팀 선택',random:'랜덤 배정'};
 function teamControls(){
@@ -170,7 +172,7 @@ function openRaid(combat){
  raidDialog=dialog;
  dialog.style.cssText='padding:0;border:none;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#090f22;margin:0';
  frame.style.cssText='border:0;display:block;width:100%;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box';
- frame.title='드래곤 레이드';
+ const zombie=combat.settings?.game==='zombie';frame.title=zombie?'좀비 디펜스':'드래곤 레이드';
  window.hsmRaidRequest=(op,payload)=>{
   if(student!==who()||raidDialog!==dialog)throw Error('로그인이 변경됐어요.');
   return op==='catalog'?api('Catalog'):api('Dragon',{...payload,op});
@@ -180,7 +182,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src='./raid/index.html?v=287';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=288':'./raid/index.html?v=287';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -280,7 +282,7 @@ function festivalScene(){
  arena.append(banner);setTimeout(()=>banner.remove(),1450);
 }
 const meadowBreeze='<span class="fest-wind" aria-hidden="true"><i></i><b></b><b></b></span>';
-function podiums(){return '<div class="br-stage '+(isRaid(room)?'br-raid-stage ':'')+'br-seats-'+room.capacity+'">'+Array.from({length:room.capacity},(_,seat)=>{const p=room.members.find(m=>m.seat===seat&&!m.left);return '<div class="br-podium '+(p?'is-occupied':'is-empty')+(p?.ready?' is-ready':'')+(p?.id===room.host?' is-host':'')+'" data-seat="'+seat+'" aria-label="'+(seat+1)+'번 자리'+(p?' '+esc(p.name):' 비어 있음')+'"><div class="br-character">'+(p?'<div class="br-bubble" data-bubble="'+esc(p.id)+'"></div>'+btn(art(p)+'<canvas width="0" height="0" aria-hidden="true"></canvas>',p.id===room.me?'person':'friendMotion','br-avatar-button','style="--br-foot-gap:'+(podiumFootGaps[(p.image||'title-chick.png').split('/').pop().replace(/\.webp$/,'.png')]??9)+'%" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+(' 입장 애니메이션 다시 보기')+'"'):'<span class="br-sprout" aria-hidden="true"><i></i><i></i></span>')+'</div><div class="br-platform"><span class="br-grass-tuft" aria-hidden="true"></span><span class="br-farm-flower" aria-hidden="true"></span><span class="br-farm-dust" aria-hidden="true"></span></div><span class="br-front-blooms" aria-hidden="true"><i></i><i></i></span><strong '+(p?'role="button" tabindex="0" data-br="person" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 정보 보기"':'')+'>'+(p?(p.id===room.host?'<span class="br-crown" role="img" aria-label="방장"><svg viewBox="0 0 28 25" aria-hidden="true" focusable="false"><path d="M5 18 2.8 7.8Q2.4 5.8 4.1 6.9L9 10.2 12.3 3.8Q14 1.2 15.7 3.8L19 10.2 23.9 6.9Q25.6 5.8 25.2 7.8L23 18Q14 21 5 18Z" fill="#F5CE79"/><path d="m5.1 8.9 3.6 2.5q1.1.8 1.7-.5L14 4.4l3.6 6.5q.6 1.3 1.7.5l3.6-2.5-1.7 7.8q-7.2 2-14.4 0Z" fill="#FFE8A6"/><rect x="5" y="17" width="18" height="5" rx="2.5" fill="#EAB96E"/><rect x="6" y="17" width="16" height="2.8" rx="1.4" fill="#F8D990"/><circle cx="3.5" cy="6.5" r="2.2" fill="#FFE5A0"/><circle cx="14" cy="3.4" r="2.5" fill="#FFE9AB"/><circle cx="24.5" cy="6.5" r="2.2" fill="#FFE5A0"/><ellipse cx="13.4" cy="12.4" rx="1.6" ry="2" fill="#E8B273"/></svg></span> ':'')+esc(p.name)+(p.id===room.me?' <small>나</small>':''):'<span class="br-vacant-label">'+String(seat+1).padStart(2,'0')+'</span>')+'</strong><p>'+(p?(p.online?'Lv.'+(p.level||1)+(p.title?' · '+esc(p.title):''):'재접속 중'):'')+'</p></div>';}).join('')+meadowBreeze+'</div>';}
+function podiums(){return '<div class="br-stage '+(isRaid(room)?'br-raid-stage '+(room.settings.game==='zombie'?'br-zombie ':''):'')+'br-seats-'+room.capacity+'">'+Array.from({length:room.capacity},(_,seat)=>{const p=room.members.find(m=>m.seat===seat&&!m.left);return '<div class="br-podium '+(p?'is-occupied':'is-empty')+(p?.ready?' is-ready':'')+(p?.id===room.host?' is-host':'')+'" data-seat="'+seat+'" aria-label="'+(seat+1)+'번 자리'+(p?' '+esc(p.name):' 비어 있음')+'"><div class="br-character">'+(p?'<div class="br-bubble" data-bubble="'+esc(p.id)+'"></div>'+btn((room.settings.game==='zombie'?'<img src="./raid/p'+seat+'.webp" alt="'+esc(p.name)+'" draggable="false">':art(p))+'<canvas width="0" height="0" aria-hidden="true"></canvas>',p.id===room.me?'person':'friendMotion','br-avatar-button','style="--br-foot-gap:'+(podiumFootGaps[(p.image||'title-chick.png').split('/').pop().replace(/\.webp$/,'.png')]??9)+'%" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+(' 입장 애니메이션 다시 보기')+'"'):'<span class="br-sprout" aria-hidden="true"><i></i><i></i></span>')+'</div><div class="br-platform"><span class="br-grass-tuft" aria-hidden="true"></span><span class="br-farm-flower" aria-hidden="true"></span><span class="br-farm-dust" aria-hidden="true"></span></div><span class="br-front-blooms" aria-hidden="true"><i></i><i></i></span><strong '+(p?'role="button" tabindex="0" data-br="person" data-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 정보 보기"':'')+'>'+(p?(p.id===room.host?'<span class="br-crown" role="img" aria-label="방장"><svg viewBox="0 0 28 25" aria-hidden="true" focusable="false"><path d="M5 18 2.8 7.8Q2.4 5.8 4.1 6.9L9 10.2 12.3 3.8Q14 1.2 15.7 3.8L19 10.2 23.9 6.9Q25.6 5.8 25.2 7.8L23 18Q14 21 5 18Z" fill="#F5CE79"/><path d="m5.1 8.9 3.6 2.5q1.1.8 1.7-.5L14 4.4l3.6 6.5q.6 1.3 1.7.5l3.6-2.5-1.7 7.8q-7.2 2-14.4 0Z" fill="#FFE8A6"/><rect x="5" y="17" width="18" height="5" rx="2.5" fill="#EAB96E"/><rect x="6" y="17" width="16" height="2.8" rx="1.4" fill="#F8D990"/><circle cx="3.5" cy="6.5" r="2.2" fill="#FFE5A0"/><circle cx="14" cy="3.4" r="2.5" fill="#FFE9AB"/><circle cx="24.5" cy="6.5" r="2.2" fill="#FFE5A0"/><ellipse cx="13.4" cy="12.4" rx="1.6" ry="2" fill="#E8B273"/></svg></span> ':'')+esc(p.name)+(p.id===room.me?' <small>나</small>':''):'<span class="br-vacant-label">'+String(seat+1).padStart(2,'0')+'</span>')+'</strong><p>'+(p?(p.online?'Lv.'+(p.level||1)+(p.title?' · '+esc(p.title):''):'재접속 중'):'')+'</p></div>';}).join('')+meadowBreeze+'</div>';}
 function castleMode(){
  return room?.settings?.game==='castle';
 }
@@ -798,7 +800,7 @@ function polishCreateForm(){
   const panel=document.createElement(fold?'details':'div');panel.className='br-choice-panel'+(fold?' is-folded':'');field.append(panel);
   let summary;if(fold){summary=document.createElement('summary');panel.append(summary);panel.addEventListener('toggle',()=>{if(panel.open)form.querySelectorAll('details').forEach(other=>{if(other!==panel)other.open=false;});});}
   const choices=document.createElement('div');choices.className='br-choice-buttons '+(id==='brCapacity'?'is-capacity':id==='brSource'?'is-source':id==='brStart'||id==='brEnd'?'is-days':'');choices.setAttribute('role','group');choices.setAttribute('aria-labelledby',caption.id);panel.append(choices);
-  const draw=()=>{choices.replaceChildren();for(const opt of select.options){const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
+  const draw=()=>{choices.replaceChildren();for(const opt of select.options){if(id==='brCapacity'&&+opt.value>4&&$('brGame').value==='zombie')continue;const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'&&$('brGame').value!=='zombie'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
   if(id==='brStart'||id==='brEnd'){
    summary.setAttribute('aria-haspopup','dialog');
    summary.addEventListener('click',e=>{e.preventDefault();
@@ -814,7 +816,7 @@ function polishCreateForm(){
   select.addEventListener('change',draw);select._drawChoices=draw;draw();
  }
  for(const id of ['brGame','brLevel','brTeamMode','brCapacity','brCount','brMode','brSeconds'])enhance(id,false);
- const toggleTeams=()=>{$('brLevel').parentElement.hidden=$('brGame').value!=='dragon';$('brTeamMode').parentElement.hidden=$('brGame').value!=='castle';};
+ const toggleTeams=()=>{$('brLevel').parentElement.hidden=!['zombie','dragon'].includes($('brGame').value);$('brTeamMode').parentElement.hidden=$('brGame').value!=='castle';};
  $('brGame').addEventListener('change',toggleTeams);toggleTeams();
  for(const id of ['brSource','brStart','brEnd'])enhance(id,true);
  $('brSource').addEventListener('change',()=>{for(const id of ['brStart','brEnd'])$(id)._drawChoices();});
@@ -826,7 +828,7 @@ async function createForm(editing=null){
  const rematch=editing?.status==='finished';
  catalog=await api('Catalog');
  const heading=editing?(rematch?'조건 변경 후 다시하기':'방 설정'):'새 대전방 만들기';
- sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option></select></label><label>레이드 난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
+ sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option><option value="zombie">좀비</option></select></label><label>난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
  if(editing){
    const form=$('brCreateForm');
    form.dataset.roomId=editing.id;
@@ -853,13 +855,45 @@ async function createForm(editing=null){
    }
  }else {sync();$('brGame').value=selectedGame==='all'?'solo':selectedGame;}
  $('brLevel').value=String(editing?.settings.level??1);
- if(editing)for(const opt of $('brGame').options)opt.disabled=(opt.value==='dragon')!==isRaid(editing);
+ if(editing)for(const opt of $('brGame').options)opt.disabled=isRaid(editing)?opt.value!==editing.settings.game:['zombie','dragon'].includes(opt.value);
  polishCreateForm();
  if(editing){
    const form=$('brCreateForm');
    form.querySelector('.br-form-note').textContent=rematch?'친구들은 결과 화면에서 다음 대기실로 입장할 수 있어요.':'출제 조건을 바꾸면 모두 다시 준비해야 해요.';
    form.querySelector('[data-br="save"]').textContent=rematch?'다음 대기실 열기':'설정 저장';
  }
+ const mode=$('brGame'),count=$('brCount'),cap=$('brCapacity'),form=$('brCreateForm'),note=form.querySelector('.br-form-note'),normalNote=note.textContent
+ let initial=true,prior=false
+ function updateZombie(){
+  const z=mode.value==='zombie',book=catalog.find(x=>x.id===$('brSource').value)
+  if(z!==prior){
+   count.replaceChildren(...(z?[3,5,7,0]:[10,20,30]).map(v=>new Option(z&&!v?'∞ 무한':v,v)))
+   count.value=initial&&editing?editing.settings.count:z?5:10
+   $('brCountLabel').textContent=z?'웨이브 수':'문제 수'
+   for(const o of cap.options)o.disabled=(z&&+o.value>4)||+o.value<(editing?.members.filter(m=>!m.left).length||2)
+   if(z&&+cap.value>4)cap.value='4'
+   cap._drawChoices();count._drawChoices()
+   $('brSeconds').parentElement.hidden=z
+   prior=z
+  }
+  initial=false
+  const days=book?.days||[],all=z&&count.value==='0'
+  $('brDays').hidden=all||book?.kind==='school'
+  note.textContent=normalNote
+  if(!z)return
+  let a=$('brStart'),b=$('brEnd')
+  if(all){a.value=days[0];b.value=days.at(-1);form.dataset.wasFull='1'}
+  else if(form.dataset.wasFull==='1'&&days.length>=5){a.value=days[0];b.value=days[4];delete form.dataset.wasFull}
+  else if(days.length>=5){
+   const i=Math.max(0,Math.min(days.length-5,days.indexOf(+a.value)))
+   a.value=days[i];if(days.indexOf(+b.value)<i+4)b.value=days[i+4]
+  }
+  a._drawChoices();b._drawChoices()
+  
+  note.textContent=all?'무한 생존 · 이 단어장 전체 고정 ('+days.length+'일치) · 소진 후 오답 우선':days.length<5?'5일치 이상인 단어장을 선택해주세요.':'최소 5일치 · 정답 즉시 다음 문제 · 오답은 2초 재정비'
+ }
+ for(const el of [mode,count,$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
+ updateZombie()
  $('brCreateForm').onsubmit=e=>{e.preventDefault();if(!busy)$('brCreateForm').querySelector('[data-br="save"]').click();};}
 async function join(id,password){accept(await api('Join',{id,password}));epoch++;closeModal();window.scrollTo(0,0);}
 async function leave(){if(room?.spectator){
@@ -941,7 +975,7 @@ function beginChatKeyboard(){if(modal||chatKeyboard||!matchMedia('(pointer:coars
  window.visualViewport?.addEventListener('resize',positionChatKeyboard);window.visualViewport?.addEventListener('scroll',positionChatKeyboard);window.addEventListener('resize',positionChatKeyboard);body.addEventListener('scroll',holdChatBackground,{passive:true});window.addEventListener('scroll',holdChatBackground,{passive:true});
 }
 function endChatKeyboard(){if(!chatKeyboard)return;const state=chatKeyboard;chatKeyboard=null;clearTimeout(state.focusTimer);if(state.input)state.input.style.opacity=state.inputOpacity;document.body.removeEventListener('scroll',holdChatBackground);window.removeEventListener('scroll',holdChatBackground);window.visualViewport?.removeEventListener('resize',positionChatKeyboard);window.visualViewport?.removeEventListener('scroll',positionChatKeyboard);window.removeEventListener('resize',positionChatKeyboard);document.documentElement.classList.remove('br-chat-keyboard');document.documentElement.style.overflow=state.htmlOverflow;if(state.bodyStyle===null)document.body.removeAttribute('style');else document.body.setAttribute('style',state.bodyStyle);state.parent.style.minHeight=state.parentMin;for(const name of ['--br-composer-top','--br-composer-left','--br-composer-width'])state.form.style.removeProperty(name);if(state.iosScroll)document.body.scrollTop=state.bodyTop;else window.scrollTo({left:state.x,top:state.y,behavior:'instant'});}
-function init(){if(root||!$('mainApp'))return;const style=document.createElement('style');style.textContent=`.br-root .br-games{display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;padding:4px;background:#e7ecf4;gap:3px;margin:8px 0 10px}
+function init(){if(root||!$('mainApp'))return;const style=document.createElement('style');style.textContent=`.br-root .br-games{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;padding:4px;background:#e7ecf4;gap:3px;margin:8px 0 10px}
 .br-root .br-games .br-game-pick{font:inherit;font-weight:700;font-size:14px;min-width:0;padding:8px 0;min-height:38px;border:0;color:#535e74;background:none;box-shadow:none;border-radius:10px}
 .br-root .br-games .br-game-pick[aria-pressed=true]{color:#253569;background:white;box-shadow:0 2px 5px #162d5117}
 .br-root .br-hero{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:18px 5%;min-height:clamp(105px,29vw,152px);background-size:cover;background-position:center 45%;color:white;border-radius:20px;margin-bottom:10px;box-sizing:border-box;background-color:#1e2944}
@@ -959,6 +993,11 @@ function init(){if(root||!$('mainApp'))return;const style=document.createElement
 .br-root .br-wait-layout .br-stage.br-raid-stage{background-image:linear-gradient(0deg,#17152df5,#1a143546),url('./raid/world.webp');background-color:#251a37;background-size:cover,100% auto;background-position:center top;background-repeat:no-repeat}
 .br-root .br-wait-layout .br-stage.br-raid-stage:before{content:"드래곤 레이드";font-size:clamp(14px,4vw,20px);padding:6px 8px;background:#352137;transform:translateX(-50%)}
 .br-root .br-wait-layout .br-stage.br-raid-stage:after,.br-raid-stage .br-grass-tuft,.br-raid-stage .br-farm-flower{display:none}
+.br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie{background-image:linear-gradient(0deg,#111934bd,#1119340a),url('./zombie/gate.webp');background-size:cover;background-position:center}
+.br-root .br-stage.br-raid-stage.br-zombie:before{content:"좀비 디펜스"}
+.br-create-sheet #brCount+.br-choice-panel .br-choice-buttons{display:flex;flex-wrap:wrap}
+.br-create-sheet #brCount+.br-choice-panel .br-choice{flex:1;padding-inline:3px;min-width:42px}
+.br-create-sheet .br-choice-field[hidden],.br-create-sheet #brDays[hidden]{display:none!important}
 .br-root .br-stage-card:has(.br-raid-stage) .br-section-head h2{display:none}
 .br-root .br-stage-card:has(.br-raid-stage) .br-section-head :is(.br-watch-list,small){display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:30px;padding:4px 6px;background:#19152ec9;border:1px solid #ffd991;border-radius:15px;color:#ffedb8;font-size:11px;white-space:nowrap}
 .br-root .br-raid-stage .br-podium .br-platform:before{background:radial-gradient(#77718c,#3c3558 68%);border-color:#f6cf73}
