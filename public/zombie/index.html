@@ -488,7 +488,7 @@ function quiz(){
  label(r+1,93,456,17,800)
  label('정답 '+S.good+'개',132,456,13,650,'#516496','left')
  box(282,444,92,25,9,done?'#fff0ed':'#eff3fc')
- label(done?'재정비 '+max(0,recovery()-age).toFixed(1)+'초':queued?'판정 중':'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
+ label(done?'재정비 '+max(0,recovery()-age).toFixed(1)+'초':queued?(previews.has(r)?'명중!':'판정 중'):'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
  box(23,476,354,5,3,'#e8ecf4')
  if(done)box(23,476,354*clip(age/recovery()),5,3,'#e77b6e')
  const rev=game.settings.mode==='mixed'?r%2===1:game.reverse
@@ -614,7 +614,7 @@ function pos(b){
 }
 function unit(b,ef,freeze){
  let [x,y,k]=pos(b),j=b.k,kind=[0,1,2,3,4,1,0][j],i=b.id
- let delay=j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.71:.36)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
+ let delay=ef.some(e=>e.id===i&&e.instant&&e.time===b.hit)?.055:j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.71:.36)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
  if(dead>=1)return
  if(j===4){let f=b.m>=25?'#ff5423':b.m>=18?'#6aefff':'#ce87ff'
  add();glow(x,y-77*k,95*k,f+'77');seal(x,y-68*k,63*k,f,-t*.63,1,.64);end()
@@ -631,7 +631,7 @@ function unit(b,ef,freeze){
  end();end()
  if(j&&j!==4&&!dead&&b.front){
  let f=[white,red,ice,'#ffbc80',gold,'#ff8976','#d5afff'][j]
- let h=b.h+ef.filter(e=>e.id===i&&e.num&&t-e.time<delay).reduce((v,e)=>v+e.num,0)
+ let h=b.h+ef.filter(e=>e.id===i&&!e.instant&&e.num&&t-e.time<delay).reduce((v,e)=>v+e.num,0)
  if(h>0){at(x,y+5-31*smooth((b.d-.68)/.24),0,min(1,.77+b.d*.58));let wd=j===6?54:43;box(-wd/2,-7,wd,15,6,'#0b1028ed',f);txt(et[j]+' '+h,0,1,11.8,f);end()}}
 }
 function party(P,hurt,ultFx){
@@ -714,6 +714,105 @@ function magic(ef,freeze,buff,ultFx,combo){
  burst(x,257,(v-.085*j-.44)*1.4,gold,17,1.3)}
  add();seal(200,258,137,gold,t*2,.28,span(v,0,.3,1.1,1.69));end();burst(200,215,(v-.45)*.91,gold,60,2.1)
  }}
+// Use plain Korean labels for quizzes. The stored value is always the answer key.
+function cleanWord(value) {
+  const raw = String(value ?? '');
+  // English headwords may themselves include an alternative spelling or synonym.
+  // Keep grammatical variants such as "lie (lay-lain-lying)" distinct.
+  if (!/[가-힣]/.test(raw)) {
+    return raw.replace(/\s*[(\[]?\s*(?:=|↔|⇔|≠)\s*[A-Za-z].*$/s,'').trim() || raw;
+  }
+  // Some school lists put the actual definition inside a base-form note.
+  const inflection = raw.match(/^\s*([a-zA-Z'-]+)의\s*(과거형|과거분사형?|복수형)\s*\(\s*\1\s*[:：]\s*([^()]+)\)\s*$/i);
+  if (inflection) return cleanWord(inflection[3])+' ('+inflection[2]+')';
+  if (/^[a-zA-Z]/.test(raw) && /\((?:명사|동사|형용사|부사)\)/.test(raw)) {
+    return raw.replace(/\((?:명사|동사|형용사|부사)\)/g,'').trim();
+  }
+  const clean = raw
+    .replace(/[（(](?:[^()（）]|[(（][^()（）]*[)）])*[)）]|\[[^\]]*\]/g,
+      note => /[a-zA-Z↔⇔≠=]|(?:반의어|유의어|동의어|반대말)\s*[:：]/.test(note) ? '' : note)
+    .replace(/(?:↔|⇔|≠|=|(?:반의어|유의어|동의어|반대말)\s*[:：])\s*[a-zA-Z][a-zA-Z' -]*/g,' ')
+    .replace(/[\[(]\s*$/,'')
+    .replace(/\b[A-Za-z]+(?=\(\d+월\))/g,'')
+    .replace(/[ \t]+([,;./\n])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
+  return /[가-힣]/.test(clean) ? clean : raw;
+}
+
+// Use the same student wordbook as the app. No answer keys in room updates.
+// A missing/ambiguous match always waits for the authoritative grade.
+const meanings=new Map(), previews=new Map()
+function rememberWord(a,b){
+ if(!meanings.has(a))meanings.set(a,new Set())
+ meanings.get(a).add(b)
+}
+async function loadGlossary(){
+ const s=game.settings
+ if(me<0||!s||s.kind==='school'||!parent.google?.script||game.stage!=='playing')return
+ const ranges=[]
+ for(let d=Number(s.start);d<=Number(s.end)&&ranges.length<12;d+=14)ranges.push([d,min(d+13,s.end)])
+ async function worker(){
+  while(ranges.length&&!stopped&&game.stage==='playing'){
+   const [lo,hi]=ranges.shift()
+   const rows=await new Promise((resolve,reject)=>parent.google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getWords(s.title,lo,hi))
+   for(const row of rows||[]){
+    const word=cleanWord(row.word).trim()
+    let meaning=cleanWord(row.meaning).trim().replace(/\s+/g,' ')
+    if(meaning.length>42)meaning=meaning.split(/(?:^|\s)\d+\.\s*/).map(x=>x.trim()).find(x=>x&&x.length<=42)||meaning
+    if(word&&meaning){rememberWord(word,meaning);rememberWord(meaning,word)}
+   }
+  }
+ }
+ await Promise.all([worker(),worker()])
+}
+function previewTap(index){
+ const q=S?.q,choices=meanings.get(q?.[0])
+ if(!choices?.has(q[index+1])||q.slice(1,5).filter(s=>choices.has(s)).length!==1)return
+ previews.set(visibleTurn,{wave:game.z.w,time:t,turn:visibleTurn})
+}
+function pendingGood(){
+ let n=0
+ for(const v of previews.values())if(v.wave===game.z.w&&v.turn>=game.players[me].n)n++
+ return n
+}
+function reconcile(next){
+ if(!previews.size)return
+ const p=next.players[me]
+ for(const [turn,v] of previews){
+  if(!p||v.wave!==next.z.w||next.z.phase!=='fight'||next.stage!=='playing'){previews.delete(turn);continue}
+  if(turn>=p.n)continue
+  if(v.confirmed==null){
+   if(!p.ok||p.n!==turn+1){previews.delete(turn);continue}
+   v.confirmed=p.at
+  }
+  if(next.z.time-v.confirmed>2.1)previews.delete(turn)
+ }
+}
+// Apply predictions only to frame-local copies. Match by server shot time
+// and target so late replies cannot play a second death or hit a teammate's target.
+function projectHits(B,events){
+ if(!previews.size)return events
+ let ef=events.slice()
+ for(const v of previews.values()){
+  if(v.confirmed!=null){
+   const j=ef.findIndex(e=>e.type==='shot'&&e.i===me&&e.id===v.id&&e.time===v.confirmed)
+   if(j<0)continue
+   const e=ef[j],b=B.find(x=>x.id===v.id)
+   ef[j]={...e,time:v.time,instant:true}
+   if(b&&b.dead===v.confirmed)b.dead=v.time
+   if(b&&b.hit===v.confirmed)b.hit=v.time
+   continue
+  }
+  const b=v.id==null?B.filter(x=>x.h).sort((a,b)=>b.d-a.d||a.h-b.h)[0]:B.find(x=>x.id===v.id&&x.h)
+  if(!b)continue
+  v.id=b.id
+  const num=min(b.h,1+([3,4].includes(b.k)?game.players[me].skills.filter(x=>x===4).length:0))
+  b.h-=num;b.hit=v.time
+  if(!b.h)b.dead=v.time
+  ef.push({id:b.id,type:'shot',time:v.time,i:me,num,left:b.h,dead:!b.h,k:b.k,instant:true,local:true})
+ }
+ return ef
+}
+
 function paintQuestion(z,B){
  let p=game.players[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<recovery(),sel=done?p.sel:null
  const ahead=game.ahead||[]
@@ -722,7 +821,7 @@ function paintQuestion(z,B){
  const offset=answering?min(1+min(buffered.length,ahead.length),max(0,hits-1)):0
  r=p.n-(done?1:0)+offset
  queued=inFlight?.turn===r?inFlight:buffered.find(b=>b.turn===r)||null
- S={good:p.g,q:done?game.previous:offset>1?ahead[offset-2]:offset===1?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
+ S={good:p.g+pendingGood(),q:done?game.previous:offset>1?ahead[offset-2]:offset===1?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
  quiz()
  return {done,dt,sel}
 }
@@ -741,7 +840,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  for(let b of sorted)unit(b,ef,freeze)
  party(P,hit,ultFx)
  // Begin charging immediately. Only the server can trigger the hit or award points.
- if(me>=0&&answering){
+ if(me>=0&&answering&&!pendingGood()){
   const dt=(performance.now()-lastTap)/1000,x=xs[me],y=303
   add();glow(x,y,20+5*sin(dt*14),'#85ddff85')
   for(let i=0;i<3;i++){
@@ -752,7 +851,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  }
  for(let e of ef){
  let dt=t-e.time,b=B.find(b=>b.id===e.id);if(!b||dt>1)continue
- let [x,y,k]=pos(b),delay=b.k===4?.46:.26;y-=k*43
+ let [x,y,k]=pos(b),delay=e.instant?.055:b.k===4?.46:.26;y-=k*43
  if(e.type==='shot'&&P[e.i].skills.includes(6)&&P[e.i].g%3===0&&dt<.36&&e.num>=2){
  add();glow(x,y,45,'#fff286bb')
  for(let i=0;i<10;i++){let px=j=>x+(j&&j<10?sin(j*9+t*49)*12:0),py=j=>110+(y-110)*j/10
@@ -770,11 +869,11 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(hit||hp<=30){c.save();c.globalAlpha=hit*.61+(hp<=30?.35+.14*sin(5*t):0);box(0,65,400,322,0,gr(65,322,'#ff341755','#ff443300','#ff3319'));end()}
  header()
  
- let count=z.rem+B.filter(b=>b.h===0&&t-b.dead<(b.k===4?.46:.26)).length
- let h=boss?boss.h+ef.filter(e=>e.id===boss.id&&e.num&&t-e.time<.46).reduce((s,e)=>s+e.num,0):0
+ let count=max(0,z.rem-ef.filter(e=>e.local&&e.dead).length)+B.filter(b=>!b.h&&t-b.dead<(b.k===4?.46:.26)&&!ef.some(e=>e.instant&&e.dead&&e.id===b.id)).length
+ let h=boss?boss.h+ef.filter(e=>e.id===boss.id&&!e.instant&&e.num&&t-e.time<.46).reduce((s,e)=>s+e.num,0):0
  let cap=boss?boss.m:1
  if(boss&&w===14){
- cap=z.bossMax;h=z.bossHp+ef.filter(e=>e.k===4&&e.num&&t-e.time<.46).reduce((v,e)=>v+e.num,0)
+ cap=z.bossMax;h=z.bossHp-ef.filter(e=>e.local&&e.k===4).reduce((n,e)=>n+e.num,0)+ef.filter(e=>e.k===4&&!e.instant&&e.num&&t-e.time<.46).reduce((v,e)=>v+e.num,0)
  }
  box(12,65,376,39,12,'#101531ed','#ffffff38')
  txt((boss?(w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕'):'남은 좀비')+'   ·   WAVE '+(w+1)+(game.N?' / '+game.N:'   ∞'),25,77,14,white,'left')
@@ -845,6 +944,7 @@ async function request(op,args={}){
  if(me>=0&&next.players[me].pick!=null&&game.players[me].pick==null)pickTime=next.z.time
  accepted=true
  if(op==='poll'&&answering&&next.players[me]?.n>game.players[me]?.n)return
+ reconcile(next)
  latest=max(ticket,latest);game=next;readyAt=performance.now();feedback=''
  if(op!=='poll')pollAt=readyAt+290
  }catch(e){
@@ -853,8 +953,8 @@ async function request(op,args={}){
  }finally{if(op==='poll')loadingPoll=false;else{
  pending=answering=false;inFlight=null
  queued=null
- if(accepted&&op==='answer')drainAnswers()
- else buffered.length=0
+ if(accepted&&op==='answer'&&game.players[me].n>args.turn)drainAnswers()
+ else {buffered.length=0;previews.clear()}
  }}
 }
 // Keep already tapped answers through wrong-answer cooldown. Revalidate each
@@ -864,6 +964,7 @@ function drainAnswers(){
  if(!saved||pending)return
  if(stopped||exitPrompt||game.stage!=='playing'||game.z.phase!=='fight'||!game.z.rem||game.z.w!==saved.wave||p.n!==saved.turn||!game.q.every((v,i)=>v===saved.question[i])){
   buffered.length=0
+  for(const turn of previews.keys())if(turn>=p.n)previews.delete(turn)
   return
  }
  if(!p.ok&&game.z.time+(performance.now()-readyAt)/1000-p.at<recovery())return
@@ -948,7 +1049,7 @@ function frameLoop(ms){
  walking.set(b.id,{walk,d})
  return {...b,d,walk}
  })
- show(z.phase,z.w,t-z.begin,z.hp,z.mana,z.ult,game.players,B,z.ev,z.kills,z.freeze,z.buff)
+ show(z.phase,z.w,t-z.begin,z.hp,z.mana,z.ult,game.players,B,projectHits(B,z.ev),z.kills,z.freeze,z.buff)
  }
  if(game.stage!=='result'){
  if(z.phase!=='rest'){box(312,9,80,39,11,'#1d2e4b');txt('나가기',352,30,16,ice)}
@@ -987,6 +1088,7 @@ el.addEventListener('pointerdown',e=>{
  const now=performance.now()
  if(now-lastTap<150||visibleTurn!==p.n+(answering?1:0)+buffered.length)return
  lastTap=now
+ previewTap(index)
  if(answering){
   const question=buffered.length?game.ahead?.[buffered.length-1]:game.next
   if(question)buffered.push({index,wave:z.w,turn:visibleTurn,question})
@@ -994,6 +1096,7 @@ el.addEventListener('pointerdown',e=>{
  // Paint the new question in this input task, even if the scene misses a frame.
  paintQuestion(z,z.B)
 })
+loadGlossary().catch(()=>{})
 // A slow avatar must not delay the first playable question.
 game.players.forEach(async(p,i)=>{
  try{heroes[i]=await portrait(p.image)}
