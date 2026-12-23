@@ -78,7 +78,7 @@ const views=[[[32.0, 61.2], [58.0, 19.1], [109.0, 15.3], [51.0, 70.2], [67.0, 41
 let pixels
 const headCache=new Map()
 function projectHead(key){
- let id=Math.round(key*18)
+ let id=me<0?3*Math.round(key*6):Math.round(key*18)
  if(headCache.has(id))return headCache.get(id)
  if(!pixels){
  let a=document.createElement('canvas');a.width=1060;a.height=530;let g=a.getContext('2d');g.drawImage(headArt,0,0);pixels=g.getImageData(0,0,1060,530).data
@@ -568,7 +568,7 @@ function hero(i,x,y,size,hop=0,tilt=0){
  let s=size*(!loaded&&i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(loaded?art:heroes[i],-.5,-.96,1,1);end()
 }
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
-let levels=['쉬움','보통','어려움','지옥'],bossNames=['새싹룡','화염룡 이그니','빙결룡','암흑룡']
+let levels=['쉬움','보통','어려움','지옥'],bossName='화염룡 이그니'
 function raidHP(level,N,n){
  // HP per player per question, columns are 2 to 8 players.
  const per=[
@@ -629,12 +629,12 @@ function battle(){
  if(def.rage)glow(200,213,140*(1-smooth(die/1.3)),'#ff3422bb')
  oval(200,279,(85+6*cos(t*PI*2)+23*smooth(die))*(1-smooth((die-1.72)/.67)),10,'#27122c77')
  if(die<2.4){c.globalAlpha=1-smooth((die-1.72)/.67)
- if(S.level!==1)c.filter='hue-rotate('+[99,0,209,275][S.level]+'deg)'
+
  let attacking=A?.loss||A?.blocked&&!g&&bh>0
  let prior=u
  u=fx
  dragon(200,211,.913,hit+superHit,attacking?(kind==='claw'?3:kind==='tail'?2:1):0,roar,die)
- u=prior;c.filter='none';c.globalAlpha=1}
+ u=prior;c.globalAlpha=1}
  if(die>0)fallDust(die)
  if(A?.loss||A?.blocked&&!g&&bh>0){
  c.save()
@@ -683,7 +683,7 @@ function battle(){
  }else if(u<2.97){
  let lead=A.streaks.find(x=>x[1]%5===0)||A.streaks.find(x=>x[1]%5===3)
  msg=lead?ranks[lead[0]]+'  '+lead[1]+'연속 정답 · '+(lead[1]%5===0?'특수 공격':'강화 공격'):n+'명 정답 · '+(n?'공격 준비':'방어 실패')
- }else if(!Z&&bh===0&&down>1.33)msg=bossNames[S.level]+' 토벌 성공'
+ }else if(!Z&&bh===0&&down>1.33)msg=bossName+' 토벌 성공'
  else if(!Z&&def.blocked&&!g&&isFlame&&fx>=3.76&&fx<5.61){msg=def.move+' 방어 중  ·  피해 없음';tone=ice}
  else if(combo&&u>=4.15&&fx<3.86)msg='연속 공격  ·  강화 브레스'
  else if(combo&&!second&&u>=4.09)msg=def.blocked?'발톱 방어  ·  브레스 준비':'발톱  −'+first+'  ·  브레스 준비'
@@ -707,7 +707,7 @@ function battle(){
  }else if(!Z&&def.need&&(u<3.04||(!g&&u<3.31))){drawDefense(def,!!A);if(roar>=0&&roar<1.35)warn(roar)}else if(msg&&(burn?.tick||Z||!A?.loss||u<3.11||u>4.17))ribbon(msg,120,tone,.86)
  box(12,65,376,39,12,'#101531ed','#ffffff38')
  if(!Z)crest(32,84,.99,'#ffb668')
- txt(Z?'남은 적   ·   WAVE '+(floor(r*5/S.N)+1)+' / 5':bossNames[S.level],Z?25:54,77,14,white,'left')
+ txt(Z?'남은 적   ·   WAVE '+(floor(r*5/S.N)+1)+' / 5':bossName,Z?25:54,77,14,white,'left')
  let total=enemies.length,rem=u<2.96?total:u<3.97?enemies.filter(b=>b.mid).length:u<4.09?enemies.filter(b=>b.end).length:S.army.length
  txt(Z?rem+' / '+total+'마리':bh+' / '+S.total+' HP',375,77,14,white,'right')
  bar(Z?22:53,87,Z?356:325,11,Z?rem/max(1,total):bh/S.total,Z?'#abed65':'#ff5b61')
@@ -802,14 +802,18 @@ function result(){
  glow(200,199,195,win?'#ffbb5370':'#789dec77')
  at(200,146,0,.86+.14*E(a*4))
  for(let i of [-1,1]){at(i*62,0,0,i,1);for(let j=0;j<5;j++){at(j*8,-j*10,.55+j*.24);oval(0,0,5,12,gold);end()}end()}
- txt(win?'협동 성공!':'다시 도전!',0,-14,37,win?gold:white,'center','#3f2244',5);txt(win?Z?'마을을 지켜냈어요':'화염룡을 물리쳤어요':Z?'성벽이 무너졌어요':'화염룡이 도망쳤어요',0,31,18);end()
+ txt(win?'협동 성공!':'레이드 패배',0,-14,37,win?gold:white,'center','#3f2244',5);txt(win?Z?'마을을 지켜냈어요':'화염룡을 물리쳤어요':Z?'성벽이 무너졌어요':S.hp<=0?'우리 팀 체력이 다했어요':live(S).length<2?'남은 팀원이 부족해요':'마지막 문제까지 화염룡을 잡지 못했어요',0,31,15);end()
  for(let i=0;i<S.players.length;i++){let x=15+370/S.players.length*(i+.5);oval(x,295,37,7,'#0c112b');hero(S.players[i].id,x,296,min(82,360/S.players.length),abs(sin(t*4+i*.46))*13,.05*sin(t*4+i));label(ranks[S.players[i].id],x,318,14,700,i?white:gold,'center',340/S.players.length)}
  box(18,349,364,310,24,gr(349,310,'#273558','#1c2744'),'#53628a')
- label('전투 기록',39,377,16,750,white,'left')
+ label(me<0?'관전 기록':'전투 기록',39,377,16,750,white,'left')
  label(levels[S.level]+'  ·  '+S.players.length+'인 협동',360,377,13,600,gold,'right')
- let stats=[['팀 정답',S.log.reduce((v,a)=>v+a.good,0)+' / '+S.log.reduce((v,a)=>v+a.n,0)],['합동 필살기',n+'회'],[Z?'남은 성벽 내구도':'남은 팀 체력',S.hp+'%'],['내 정답',k+' / '+S.log.length]]
+ let stats=[['팀 정답',S.log.reduce((v,a)=>v+a.good,0)+' / '+S.log.reduce((v,a)=>v+a.n,0)],['합동 필살기',n+'회'],[Z?'남은 성벽 내구도':'남은 팀 체력',S.hp+'%'],me<0?['진행 문제',S.log.length+' / '+S.N]:['내 정답',k+' / '+S.log.length]]
  stats.forEach(([l,b],i)=>{label(l,40,415+i*30,14,550,'#c4d1ef','left');label(b,360,415+i*30,16,750,white,'right')})
  line(40,530,360,530,'#465779',1)
+ if(me<0){
+ label('관전 종료',200,574,20,750,gold)
+ label('관전자에게는 보상이 지급되지 않아요.',200,609,14,550,'#d4def7')
+ }else{
  let v=E((a-.53)/1.38),xp=p?.reward?.xp||0,point=p?.reward?.point||0
  label('획득 보상',40,554,14,700,'#cedbf7','left')
  label('+'+Math.round(xp*v)+' XP',40,588,26,820,mint,'left')
@@ -818,6 +822,7 @@ function result(){
  box(40,613,320,7,4,'#10172f')
  if(v>0&&xp){box(40,613,320*v,7,4,mint);glow(40+320*v,616,12,mint);spark(40+320*v,616,7*sin(PI*v),white,t)}
  if(p?.reward?.badges.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
+ }
  if(win){c.globalAlpha=.68*(1-smooth((a-1.25)/2));confetti(a);c.globalAlpha=1}
  actionButton(687,'대전방으로')
 }
@@ -886,7 +891,7 @@ async function request(op,p={}){
  if(op==='leave'||info.stage==='closed'){goList();return}
  const end=Date.now()/1000,sample=info.serverTime-end+Math.min(.24,(end-begin)/2)
  delta=!S||Math.abs(delta-sample)>.4?sample:delta*.8+sample*.2
- S=info;me=S.me;host=me===0;state=S.stage
+ S=info;me=S.me;host=me===0;state=S.stage;resolution()
  for(const x of S.players)ranks[x.id]=x.name
  $('panel').hidden=true
  if(S.players.find(v=>v.id===me)?.out&&state!=='result'){goList();notice('참여가 종료됐어요.')}
@@ -979,7 +984,7 @@ function waiting(){
  if(state==='join')txt('관전하기',200,773,16)
 }
 function frame(time){
- clock=t=time;c.setTransform(1.8,0,0,1.8,0,0);c.lineJoin=c.lineCap='round'
+ clock=t=time;c.setTransform(el.width/400,0,0,el.width/400,0,0);c.lineJoin=c.lineCap='round'
  if(state==='lobby')return;
  else if(state==='setup')setup()
  else if(state==='room'||state==='join')waiting()
@@ -994,34 +999,18 @@ function frame(time){
  c.save();c.globalAlpha=span(age,0,.4,3.15,3.5)
  glow(200,594,178,'#b443253b')
  txt('D R A G O N   R A I D',200,531,15,gold)
- txt(bossNames[S.level],200,586,40+2*span(age,1.47,1.62,1.77,2.25),white)
+ txt(bossName,200,586,40+2*span(age,1.47,1.62,1.77,2.25),white)
  txt(levels[S.level]+'   ·   '+S.players.length+'인 협동   ·   '+S.N+'문제',200,640,17,'#c1cce7')
  bar(119,694,162,3,age/3.5,gold)
  end()
  }else{battle();quiz()}
  }else result()
  header()
- if(S.watch.includes(me)||S.players.find(p=>p.id===me)?.out)ribbon(S.watch.includes(me)?'관전 중':'참여 종료',510,gold,1)
+ if(state==='playing'&&(me<0||S.players.find(p=>p.id===me)?.out))ribbon(S.watch.includes(me)?'관전 중':'참여 종료',510,gold,1)
  }
  tapFX(tx,ty,(clock-tapAt)/.46)
 }
-let ready=Promise.all([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard'),...[D,Atex,headArt,clawArt].map(a=>a.decode()),world.decode(),...heroes.map(i=>i.decode())])
-function warmHeads(){
- if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return Promise.resolve(false)
- return new Promise(async finish=>{
- let w,url
- function endJob(ok){w?.terminate();if(url)URL.revokeObjectURL(url);finish(ok)}
- try{
- let src='const views='+JSON.stringify(views)+',topology='+JSON.stringify(topology)+',headCache=new Map(),{floor,sin,min,max,abs}=Math,clip=x=>min(1,max(0,x)),mix=(a,b,q)=>a+(b-a)*q;let pixels;'+smooth.toString()+ ';'+projectHead.toString().replaceAll("document.createElement('canvas')","new OffscreenCanvas(1,1)")+';let headArt;onmessage=e=>{headArt=e.data;for(let i=126;i>=0;i--){let tex=projectHead(i/18).transferToImageBitmap();postMessage([i,tex],[tex]);headCache.clear()}postMessage(null)}'
- url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(url)
- w.onerror=e=>{e.preventDefault();console.warn(e.message);endJob(false)}
- w.onmessage=e=>{if(!e.data)return endJob(true);let [i,img]=e.data;if(headCache.has(i))img.close();else headCache.set(i,img)}
- let bitmap=await createImageBitmap(headArt);w.postMessage(bitmap,[bitmap])
- }catch(e){console.warn(e.message);endJob(false)}
- })
-}
-
-let warmed=ready.then(()=>warmHeads())
+let ready=Promise.all([document.fonts.load('18px BattleJua').catch(()=>[]),document.fonts.load('600 14px Pretendard').catch(()=>[]),...[D,Atex,headArt,clawArt].map(a=>a.decode()),world.decode(),...heroes.map(i=>i.decode())])
 let ctx,buffers={},played=new Set()
 function unlock(){
  if(!window.AudioContext)return
@@ -1061,12 +1050,36 @@ function effects(){
  for(let j=0;j<4;j++)once('tick'+j,start+.48+j*.54,a.blocked?'ping':'hit',.29,a.blocked?1.25:1.4)
  }
 }
-let lastFrame=0
+let lastFrame=0,slowFrames=0,lowPower=false
+function resolution(){
+ const width=me<0?(lowPower?400:520):(lowPower?560:720)
+ if(el.width!==width){el.width=width;el.height=width*2}
+}
+function checkState(){
+ if(!S||document.hidden||state==='lobby'||state==='result'||pending||working)return
+ const now=Date.now()/1000+delta
+ let interval=state==='playing'?(me<0?1050:610):1500
+ if(state==='playing'&&S.lock!==null){
+  const left=S.lock+(S.log.at(-1)?.combo?4.5+3.35/.91:4.5)-now
+  if(left>.2)interval=me<0?1900:1350
+  else interval=250
+ }
+ if(state==='playing'&&me>=0&&!S.q&&now>=S.start)interval=210
+ if(performance.now()-lastPoll>=interval)request('poll')
+}
+let graphicsReady=false
+setInterval(()=>{if(graphicsReady)checkState()},120)
+document.addEventListener('visibilitychange',()=>{if(graphicsReady&&!document.hidden){lastPoll=0;checkState()}})
 function loop(ms){
  requestAnimationFrame(loop)
  if(document.hidden||state==='lobby')return
- if(S&&state!=='result'&&ms-lastPoll>(state==='playing'?620:1500))request('poll')
- if(ms-lastFrame<1000/(state==='playing'?55:30)-1)return
+ const fps=state==='playing'?(me<0?(lowPower?16:24):(lowPower?30:50)):24
+ const gap=ms-lastFrame
+ if(gap<1000/fps-1)return
+ if(!lowPower&&lastFrame){
+  slowFrames=gap>74&&gap<1200?slowFrames+1:max(0,slowFrames-.25)
+  if(slowFrames>=4){lowPower=true;resolution()}
+ }
  lastFrame=ms
  frame(Date.now()/1000+delta);effects()
 }
@@ -1074,9 +1087,9 @@ setInterval(()=>{if(!document.hidden&&state==='lobby')list()},5500)
 window.raidExit=()=>S?press(30,30):goList()
 if(parent.hsmRaidStart){
  $('panel').hidden=true
- S=parent.hsmRaidStart;me=S.me;host=me===0;state=S.stage;delta=S.serverTime-Date.now()/1000
+ S=parent.hsmRaidStart;me=S.me;host=me===0;state=S.stage;resolution();delta=S.serverTime-Date.now()/1000
  for(const p of S.players){ranks[p.id]=p.name;skin(p)}
  unlock()
 }
-ready.then(()=>{if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
+ready.then(()=>{graphicsReady=true;if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
 </script>

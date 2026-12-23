@@ -40,7 +40,7 @@ const themes={
  all:['단어 대전','개인전부터 협동까지','./images/battle-faceoff-cien-v3.webp'],
  solo:['병아리 대축제','개인전 · 가장 많은 정답에 도전해요','./images/battle/festival.webp'],
  castle:['캐슬 배틀','팀전 · 함께 상대의 성을 무너뜨려요','./images/battle/citadel-v1.webp'],
- dragon:['드래곤 레이드','협동 · 각자 다른 단어로 용을 쓰러뜨려요','./raid/world.webp']
+ dragon:['드래곤 레이드','협동 · 각자 다른 단어로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp']
 };
 function gameBanner(){
  const [name,info,img]=themes[selectedGame];
@@ -180,7 +180,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src='./raid/index.html?v=286';frame.allow='autoplay';
+ frame.src='./raid/index.html?v=287';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -863,8 +863,8 @@ async function createForm(editing=null){
  $('brCreateForm').onsubmit=e=>{e.preventDefault();if(!busy)$('brCreateForm').querySelector('[data-br="save"]').click();};}
 async function join(id,password){accept(await api('Join',{id,password}));epoch++;closeModal();window.scrollTo(0,0);}
 async function leave(){if(room?.spectator){
- const id=room.id,req=api('Unwatch',{id});room=null;epoch++;signature='';lastPoll=0;lobby=null;render();
- try{await req;}catch{toast('연결이 끊기면 20초 후 관전석이 비워져요.');}
+ const raid=isRaid(room),id=room.id,req=api('Unwatch',{id});room=null;epoch++;signature='';lastPoll=0;lobby=null;render();
+ try{await req;}catch{toast(raid?'연결이 끊기면 약 35초 후 관전석이 정리돼요.':'연결이 끊기면 20초 후 관전석이 비워져요.');}
  lobby=await api('Lobby');render();return true;
 }if(live()&&!await HSMDialog.confirm({title:'대전방을 나갈까요?',message:room.status==='playing'?'진행 중에 나가면 이번 대전의 보상을 받을 수 없어요.':'방장이 나가면 남은 친구에게 방장이 넘어가요.',action:'나가기',cancel:'계속하기'}))return false;if(room&&live()){try{await api('Leave',{id:room.id});}catch(e){if(!/참가한 방|이미 나간|없어졌/.test(e.message))throw e;}}room=null;resetEntrances();window.HSMBattleAudio?.update(null,false);epoch++;signature='';lobby=await api('Lobby');render();return true;}
 async function sendChat(kind,body){if(chatBusy||!body.trim()||!room)return;const id=room.id,version=epoch;chatBusy=true;try{const data=await api('Chat',{id,kind,body});if(version!==epoch||room?.id!==id)return;if(kind==='text'&&$('brChatInput')?.value===body)$('brChatInput').value='';accept(data);}catch(e){toast(e.message);}finally{chatBusy=false;}}
