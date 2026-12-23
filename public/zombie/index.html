@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>시엔보카 · 협동전</title><link rel="stylesheet" href="../fonts/battle-jua.css"><style>
 @font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2);font-weight:45 920}
 *{margin:0}body{background:#090f22;display:grid;place-items:center;height:100dvh}canvas{height:min(100dvh,200vw);width:auto;touch-action:none}</style><canvas width=900 height=1800></canvas><script>
-let el=document.querySelector('canvas'),c=el.getContext('2d'),heroes=[0,1,2,3].map(i=>'../raid/p'+i+'.webp').map(a=>{let im=new Image();im.src=a;return im}),{PI,sin,cos,max,min,abs,floor,pow}=Math
+let el=document.querySelector('canvas'),c=el.getContext('2d',{alpha:false}),heroes=[],{PI,sin,cos,max,min,abs,floor,pow}=Math
 let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],xs=[57,152,248,343],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
 function gr(y,h,...a){let g=c.createLinearGradient(0,y,0,y+h);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 function draw(f,s,w){if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
@@ -12,11 +12,27 @@ function line(x,y,X,Y,f,w){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);draw(null,f
 function at(x,y,a=0,k=1,h=k){c.save();c.translate(x,y);c.rotate(a);c.scale(k,h)}
 function end(){c.restore()}
 function txt(s,x,y,z=15,f=white,al='center',stroke='',w=3){c.font=z+'px BattleJua, "Noto Sans CJK KR", sans-serif';c.textAlign=al;c.textBaseline='middle';if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)}
-function glow(x,y,r,f){if(r<=0)return;let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00');oval(x,y,r,r,g)}
-function spark(x,y,b,col,a=0){at(x,y,a,b);path('M0 -1 Q.12 -.1 .8 0 Q.1 .08 0 1 Q-.12 .1 -.8 0 Q-.1 -.1 0 -1',col);end()}
+const halos=new Map()
+function glow(x,y,r,f){
+ if(!(r>0))return
+ if(r<=70){
+  let sprite=halos.get(f)
+  if(!sprite){
+   sprite=document.createElement('canvas');sprite.width=sprite.height=96
+   const ctx=sprite.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48)
+   g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00')
+   ctx.fillStyle=g;ctx.fillRect(0,0,96,96)
+   if(halos.size>=64)halos.delete(halos.keys().next().value)
+   halos.set(f,sprite)
+  }
+  c.drawImage(sprite,x-r,y-r,r*2,r*2);return
+ }
+ let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00');oval(x,y,r,r,g)}
+const sparkle=new Path2D('M0 -1 Q.12 -.1 .8 0 Q.1 .08 0 1 Q-.12 .1 -.8 0 Q-.1 -.1 0 -1')
+function spark(x,y,b,col,a=0){at(x,y,a,b);c.fillStyle=col;c.fill(sparkle);end()}
 function burst(x,y,s,col,n=25,k=1){if(s<=0||s>1)return;at(x,y,0,k);c.globalAlpha*=1-s*s;glow(0,0,66*(1-s),col);oval(0,0,46*E(s),46*E(s),null,col,4*(1-s));for(let i=0;i<n;i++){let a=i*2.4,b=E(s)*80*(.25+R(i));at(b*cos(a),b*sin(a)+s*s*30,a);if(i%3)line(0,0,16*(1-s),0,i%2?white:col,2.5*(1-s));else spark(0,0,8*(1-s),col,t*5);end()}end()}
 let world=new Image;world.src='../raid/world.webp'
-const Atex=new Image;Atex.src='../raid/heads.webp';const D=new Image,U=new Image;U.src='z.webp'
+const Atex=new Image;const D=new Image,U=new Image;U.src='z.webp'
 function add(){c.save();c.globalCompositeOperation='lighter'}
 let backdrop
 function scene(){
@@ -295,7 +311,28 @@ function wall(){
  oval(x,339,32,7,'#241a3a88','#ffcc834d')
  }
 }
+const circles=new Map()
 function seal(x,y,sz,f,phase,tilt,alpha){
+ if(!(alpha>0&&sz>0))return
+ if(sz<=64&&Number.isInteger(sz)){
+  const key=f+':'+sz,edge=sz+5
+  let sprite=circles.get(key)
+  if(!sprite){
+   sprite=document.createElement('canvas');sprite.width=sprite.height=edge*5
+   const main=c
+   try{
+    c=sprite.getContext('2d');c.scale(2.5,2.5);c.lineJoin=c.lineCap='round'
+    traceSeal(edge,edge,sz,f,0,1,1)
+   }finally{c=main}
+   if(circles.size>=16)circles.delete(circles.keys().next().value)
+   circles.set(key,sprite)
+  }
+  at(x,y,0,1,tilt);c.rotate(phase);c.globalAlpha*=clip(alpha)
+  c.drawImage(sprite,-edge,-edge,edge*2,edge*2);end();return
+ }
+ traceSeal(x,y,sz,f,phase,tilt,alpha)
+}
+function traceSeal(x,y,sz,f,phase,tilt,alpha){
  at(x,y,0,1,tilt);at(0,0,phase);c.globalAlpha*=clip(alpha)
  for(let j of [1,.92,.71])oval(0,0,j*sz,j*sz,null,f,j===1?1.7:1)
  for(let j=0;j<12;j++){let a=PI*j/6;at(cos(a)*sz*.83,sin(a)*sz*.83,a)
@@ -385,8 +422,26 @@ function finisher(p){
  oval(200,214,240*E(v),72*E(v),null,white,3);end()
  }
 }
+const portraits=new Map()
+function portrait(path){
+ const key=/^\.\/images\/emblems\/[\w-]+\.(?:webp|png)$/.test(path)?path:'./images/emblems/title-chick.webp'
+ if(!portraits.has(key))portraits.set(key,(async()=>{
+  const img=new Image()
+  img.src=parent.hsmRaidImage(key)
+  await img.decode()
+  const sprite=document.createElement('canvas')
+  sprite.width=sprite.height=200
+  const g=sprite.getContext('2d')
+  g.imageSmoothingQuality='high'
+  g.drawImage(img,0,0,200,200)
+  return sprite
+ })())
+ return portraits.get(key)
+}
 function hero(i,x,y,size,hop=0,tilt=0){
- let s=size*(i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(heroes[i],-.5,-.96,1,1);end()
+ if(!heroes[i])return
+
+ let s=size;at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(heroes[i],-.5,-.96,1,1);end()
 }
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 function header(){
@@ -463,7 +518,7 @@ function actionButton(y,s){box(23,y+4,354,54,17,'#a76c28');box(23,y,354,54,17,gr
 const skills=['궁수의 눈','얼음 화살','폭발 화살','수리공','처형자','행운의 병아리'],tips=['15% 확률로 한 번 더 공격','2초 동안 이동 속도 감소','주변 적에게 추가 피해','정답 5회마다 성벽 +2%','탱커와 왕에게 피해 +1','팀 게이지 충전량 +1']
 let ults=['얼음 폭풍','번개 폭풍','성벽 복구','화염 폭풍'],et=['일반','질주','방패','탱커','좀비왕','자폭','소환사'],swatch=[gold,ice,'#ff945e',mint,'#ffa9bc','#c4adff']
 function hud(x,y,w,s,col){box(x-w/2,y-10,w,20,8,'#101730ed',col,.8);txt(s,x,y+1,13,col)}
-function emblem(x,y,j,k=1){
+function emblem(x,y,j,k=1,owner=me){
  at(x,y,0,k)
  let f=swatch[j],dark=['#94381a','#1254b0','#a21f18','#07796a','#83204a','#6547bb','#ce541d','#087f68','#6b25af'][j],rim=gr(-30,60,'#fffdda','#f9bc56','#8a461b','#ffce74','#fff8c5')
  function oct(r){return Array.from({length:8},(_,i)=>{let z=PI/8+PI*i/4;return (i?'L':'M')+cos(z)*r+' '+sin(z)*r}).join('')+'Z'}
@@ -497,7 +552,7 @@ function emblem(x,y,j,k=1){
  path('M0 -22Q-28 11 0 20Q28 11 0 -22Z',gr(-20,40,white,mint,'#047975'),white,1.3);path('M-9 4H9M0 -5V13',null,white,4)
  }else if(j===8){
  oval(0,0,19,19,'#342453',gold,2);for(let i=0;i<12;i++){at(0,0,i*PI/6);line(0,-14,0,-17,white,1.4);end()}at(0,0,-t*2);path('M0 -12V0L8 5',null,white,3);end();oval(0,0,3,3,gold)
- }else{hero(3,3,18,34,0,-.12);for(let l=0;l<4;l++){at(-10,-9,t*.22+PI*l/2);oval(0,-4,3.9,4.7,mint,'#114a42',.6);end()}oval(-10,-9,1.9,1.9,gold)}
+ }else{hero(owner,3,18,34,0,-.12);for(let l=0;l<4;l++){at(-10,-9,t*.22+PI*l/2);oval(0,-4,3.9,4.7,mint,'#114a42',.6);end()}oval(-10,-9,1.9,1.9,gold)}
  spark(-16,-19,3+1.7*sin(t*4),white,t*.6);end()
 }
 let board,record,badges
@@ -630,13 +685,13 @@ function upgrade(w,a,P){
  box(x-43,513,86,134,14,gr(513,134,'#303e62','#1a2646'),age>0?f:'#455373',1.2)
  if(age>0)glow(x,562,47,f+'58')
  hero(i,x-4,588,62,age>0?sin(clip(age*2.8)*PI)*10:0)
- if(age>0){emblem(x+22,535,k,.59*E(age*5));burst(x,553,age*1.9,f,14,.66)}
+ if(age>0){emblem(x+22,535,k,.59*E(age*5),i);burst(x,553,age*1.9,f,14,.66)}
  txt(names[i],x,601,14,white);txt(age>0?titleOf(k,P[i].skills.filter(v=>v===k).length):P[i].out?'퇴장':'선택 중',x,628,13,age>0?f:'#acbbd7')}
  txt(w%5===4?'전설 능력   ·   생존 기록 '+(w+1)+'웨이브':'다음 웨이브   ·   좀비 '+((game.z.solo?7+2*w:Math.round((12+2*w)*P.filter(p=>!p.out).length/4))+((w+2)%5===0||game.N===w+2?w===13?2:1:0))+'마리   ·   속도 +'+(w+1)*9+'%',200,688,16,gold)
  txt('다음 웨이브까지  '+max(0,Math.ceil(5-a))+'초',200,731,19,white);bar(41,755,318,9,1-a/5,mint)
 }
 function magic(ef,freeze,buff,ultFx,combo){
- if(ultFx){
+ if(ultFx&&t-ultFx.time<1.8){
  let p=t-ultFx.time
  if(ultFx.kind===1)finisher(p)
  else{
@@ -725,7 +780,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  quiz()
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
- if(count===0&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(0,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ if(count===0&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
 }
@@ -770,6 +825,7 @@ async function request(op,args={}){
  accepted=true
  if(op==='poll'&&answering&&next.players[me]?.n>game.players[me]?.n)return
  latest=max(ticket,latest);game=next;readyAt=performance.now();feedback=''
+ if(op!=='poll')pollAt=readyAt+290
  }catch(e){
  feedback=e.message||'연결 확인 중'
  if(/종료된 방|만료된 방|참여 중인 방|로그인/.test(feedback)){stopped=true;setTimeout(leaveNow,1100)}
@@ -783,21 +839,23 @@ async function request(op,args={}){
 }
 // Keep the original canvas on fast devices. Adapt only after sustained
 // frame misses and use a longer recovery window to avoid oscillation.
-let pressure=0,stable=0,compact=false
+let warmKind=0,pressure=0,stable=0,compact=false
+const baseWidth=min(900,max(600,Math.round(el.clientWidth*min(devicePixelRatio||2,2.25)/4)*4))
+el.width=baseWidth;el.height=baseWidth*2
 function adaptCanvas(gap){
  if(gap<=0||gap>500)return
  if(!compact){
-  pressure=gap>48?pressure+1:max(0,pressure-.25)
-  if(pressure<5)return
+  pressure=gap>40?pressure+1:max(0,pressure-.18)
+  if(pressure<4)return
   compact=true
  }else{
   stable=gap<=40?stable+gap:0
-  if(stable<9000)return
+  if(stable<16000)return
   compact=false
  }
  pressure=stable=0
  panelKey=""
- el.width=compact?(me<0?560:720):900;el.height=el.width*2
+ el.width=compact?min(baseWidth,me<0?500:600):baseWidth;el.height=el.width*2
 }
 function frameLoop(ms){
  if(stopped)return
@@ -807,7 +865,7 @@ function frameLoop(ms){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
  }
  const gap=ms-lastFrame
- if(gap<(compact||me<0?30:15))return
+ if(gap<(compact||me<0||game.stage==="result"?30:15)&&!answering)return
  if(lastFrame>0)adaptCanvas(gap)
  lastFrame=ms
  const scale=el.width/400
@@ -817,10 +875,17 @@ function frameLoop(ms){
  if(!partial){panelKey='';visibleTurn=-1}
  else {c.save();c.beginPath();c.rect(0,0,400,427);c.clip()}
  box(0,0,400,partial?427:800,0,ink)
- t=clock=z.time+max(0,min(.7,age));u=0
+ // Keep the visual clock moving on slow links, while hits and turns stay server-owned.
+ t=clock=max(min(clock,z.time+.35),z.time+max(0,min(1.6,age)));u=0
  names=game.players.map(p=>p.name.slice(0,4));xs=names.length===4?[57,152,248,343]:names.map((_,i)=>200+96*(i-(names.length-1)/2))
  if(!loaded||remaining>0){
- if(loaded){scene();party(game.players,0,null)}
+ if(loaded){
+  scene();party(game.players,0,null)
+  if(warmKind<5){
+   // Prepare one set of masked limbs per countdown frame, outside the viewport.
+   c.save();c.translate(-2000,0);zombie(0,0,1,0,warmKind++);c.restore()
+  }
+ }
  txt(loaded?'성벽을 지켜요!':'전투 준비 중',200,498,28,gold)
  txt(loaded?Math.ceil(remaining):'잠시만 기다려 주세요',200,572,loaded?48:18,white)
  }else if(game.stage==='result'){
@@ -870,6 +935,11 @@ el.addEventListener('pointerdown',e=>{
   if(!queued&&visibleTurn===p.n+1&&performance.now()-submittedAt>=150)queued={index,wave:z.w,turn:visibleTurn,prompt:game.next[0]}
  }else if(visibleTurn===p.n)submit(index)
 })
-Promise.all([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard'),world.decode(),U.decode(),...heroes.map(i=>i.decode())]).then(()=>loaded=true).catch(()=>feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.')
+// A slow avatar must not delay the first playable question.
+game.players.forEach(async(p,i)=>{
+ try{heroes[i]=await portrait(p.image)}
+ catch{heroes[i]=await portrait(null).catch(()=>null)}
+})
+Promise.all([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard'),world.decode(),U.decode()]).then(()=>loaded=true).catch(()=>feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.')
 requestAnimationFrame(frameLoop)
 </script>
