@@ -1,3 +1,4 @@
+import {dragon} from './dragon.mjs';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import {buildQuestions} from './questions.mts';
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -39,7 +40,8 @@ Deno.serve(async req=>{
  try{
   const raw=await req.text();if(raw.length>12000)throw new Error('요청이 너무 큽니다.');
   const body=JSON.parse(raw);const actor=await student(str(body.token));const action=str(body.action),p=body.payload||{};let result;
-  if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
+  if(action==='roomDragon')result=await dragon(admin,actor,p,rpc);
+  else if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
   else if(action==='roomCreate'||action==='roomEdit'||action==='roomEditRematch'){
    if(str(p.title).length>40||str(p.password).length>32)throw new Error('방 이름은 40자, 비밀번호는 32자까지 입력해주세요.');
    const built=await source(actor,'',p,true);
