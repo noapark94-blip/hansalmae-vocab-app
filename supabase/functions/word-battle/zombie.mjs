@@ -93,7 +93,7 @@ function strike(z,b,p,num=1,fx='shot'){
  emit(z,fx,{left:b.h,i:p?.i??-1,id:b.id,num,k:b.k,dead:!b.h})
  if(!b.h){b.dead=z.time;z.rem--;z.kills++}
 }
-function answer(s,p,index,pool){
+function answer(s,p,index,pool,scoreOnly=false){
  const z=s.z,b=target(z),ok=p.card[1][5]===index
  p.n++;p.at=z.time;p.sel=index;p.ok=ok
  p.previous=ok?null:p.card[1]
@@ -101,6 +101,7 @@ function answer(s,p,index,pool){
  p.card=p.next;p.next=deal(s,p,pool)
  if(!ok){p.combo=0;emit(z,'wrong',{i:p.i});return}
  p.good=++p.g;p.combo++
+ if(scoreOnly)return
  const has=k=>p.skills.filter(j=>j===k).length
  if(has(6)&&p.g%3===0)strike(z,z.B.find(x=>x!==b&&x.h),p,2*has(6))
  if(has(7)&&p.g%4===0)z.hp=Math.min(100,z.hp+3*has(7))
@@ -171,9 +172,20 @@ export function step(s,user,op,arg,now,pool){
  z.ev=z.ev.filter(e=>z.time-e.time<2)
  if(user&&!user.out&&arg.wave===z.w){
  if(op==='pick'&&z.phase==='rest'&&user.pick==null&&user.offer.includes(arg.skill)){pick(user,arg.skill);dirty=true}
- if(op==='answer'&&arg.turn===user.n&&Number.isInteger(arg.index)&&arg.index>=0&&arg.index<4&&z.phase==='fight'&&z.rem>0&&z.time-user.at>=(user.ok?.12:2)){
+ if(op==='answer'&&arg.turn===user.n&&Number.isInteger(arg.index)&&arg.index>=0&&arg.index<4&&z.phase==='fight'&&z.time-user.at>=(user.ok?.12:2)){
+ // A concurrent answer can arrive after the last kill. Grade the open
+ // turn once, without another attack, charge, heal or extra kill.
+ if(z.rem===0){
+  if(z.clear!=null&&z.time>=z.clear&&z.time-z.clear<=.8&&user.at<z.clear){
+   answer(s,user,arg.index,pool,true);dirty=true
+  }
+ }else{
  if(!target(z)&&z.sent<z.types.length)spawn(z,z.types[z.sent++])
- if(target(z)){answer(s,user,arg.index,pool);dirty=true}
+ if(target(z)){
+  answer(s,user,arg.index,pool);dirty=true
+  if(z.rem===0)z.clear=z.time
+ }
+ }
  }
  }
  return dirty||z.time-old>5

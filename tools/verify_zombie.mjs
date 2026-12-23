@@ -51,3 +51,37 @@ for(const N of [3,5,7,0]){
  assert(seenKinds.has(4))
  console.log('PASS',N||'endless',s.z.cleared,checks)
 }
+
+// Four devices can submit different open turns while the last enemy dies.
+for(const N of [0,3]){
+ const s={...fresh(0,1,4,N,10),settings:{game:'zombie',mode:'mixed'}}
+ for(let i=0;i<4;i++)s.players.push(member(s,String(i),'P'+i))
+ begin(s,pool,0)
+ const [last,peer,wrong,late]=s.players
+ const reply=(p,at,index=p.card[1][5],turn=p.n,wave=0)=>step(s,p,'answer',{turn,index,wave},s.start+at,pool)
+ let at=.4
+ while(s.z.rem){
+  assert(at<12)
+  reply(last,at);at+=.35
+ }
+ const {clear,kills,mana,ult,hp}=s.z
+ const lastN=last.n
+ reply(last,clear+.2)
+ assert.equal(last.n,lastN)
+ reply(peer,clear+.25,peer.card[1][5],0,1)
+ assert.equal(peer.n,0)
+ const next=peer.next,answer=peer.card[1][5]
+ reply(peer,clear+.32)
+ reply(peer,clear+.35,answer,0)
+ reply(peer,clear+.65)
+ assert.deepEqual([peer.g,peer.n,peer.card],[1,1,next])
+ reply(wrong,clear+.72,(wrong.card[1][5]+1)%4)
+ assert.deepEqual([wrong.g,wrong.n],[0,1])
+ reply(late,clear+.85)
+ assert.equal(late.n,0)
+ assert.deepEqual([s.z.kills,s.z.mana,s.z.ult,s.z.hp,s.z.rem],[kills,mana,ult,hp,0])
+ step(s,null,'poll',{},s.start+clear+2.1,pool)
+ assert.equal(s.z.phase,'rest')
+ assert.equal(s.z.cleared,1)
+}
+console.log('PASS concurrent final attacks, stale turns, score-only grace, expiry')

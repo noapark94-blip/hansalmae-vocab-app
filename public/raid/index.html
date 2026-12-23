@@ -1073,7 +1073,7 @@ function effects(){
  for(let j=0;j<4;j++)once('tick'+j,start+.48+j*.54,a.blocked?'ping':'hit',.29,a.blocked?1.25:1.4)
  }
 }
-let lastFrame=0,slowFrames=0,lowPower=false
+let lastFrame=0,slowFrames=0,lowPower=false,stableMs=0
 function resolution(){
  const width=me<0?(lowPower?400:520):(lowPower?560:720)
  if(el.width!==width){el.width=width;el.height=width*2}
@@ -1099,9 +1099,14 @@ function loop(ms){
  const fps=state==='playing'?(me<0?(lowPower?16:24):(lowPower?30:50)):24
  const gap=ms-lastFrame
  if(gap<1000/fps-1)return
- if(!lowPower&&lastFrame){
-  slowFrames=gap>74&&gap<1200?slowFrames+1:max(0,slowFrames-.25)
-  if(slowFrames>=4){lowPower=true;resolution()}
+ if(lastFrame&&gap<500&&state==='playing'){
+  if(!lowPower){
+   slowFrames=gap>(me<0?64:48)?slowFrames+1:max(0,slowFrames-.25)
+   if(slowFrames>=5){lowPower=true;stableMs=0;resolution()}
+  }else{
+   stableMs=gap<=(me<0?72:40)?stableMs+gap:0
+   if(stableMs>=9000){lowPower=false;slowFrames=stableMs=0;resolution()}
+  }
  }
  lastFrame=ms
  frame(Date.now()/1000+delta);effects()

@@ -477,7 +477,7 @@ function finishRun(a,w,P,kills){
  glow(200,106,165,'#fb943955')
  for(let j=0;j<57;j++)spark(R(j)*400,800-(R(j+8)*800+t*28)%800,1+R(j)*3,gold,t+j)
  crest(200,98,1.25,gold,w)
- txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 웨이브 경신!':'생존 종료',200,175,34,gold,'center',ink,4)
+ txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 웨이브 경신!':'도전 종료',200,175,34,gold,'center',ink,4)
  txt(w+'웨이브 돌파    ·    '+(game.win?'남은 성벽 '+game.hp+'%':(w+1)+'웨이브에서 성벽 붕괴'),200,211,16,white)
  P.forEach((p,i)=>{hero(i,xs[i],295,66,4*abs(sin(t*3+i)));txt(names[i]+'  '+p.g+'개',xs[i],315,14,white)})
  txt('팀 정답  '+P.reduce((v,p)=>v+p.g,0)+'개     ·     좀비  '+kills+'마리 처치',200,351,17,ice)
@@ -689,13 +689,22 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
 const accent=()=>ice,title=()=>"좀비 디펜스"
 let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=false,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
 let me=game.players.findIndex(p=>p.id===game.me),clock=0,S,runtime=0
+const fitCache=new Map()
 function fit(s,x,y,width,height,f,size){
  s=String(s)
+ const key=[width,height,size,s].join('|')
+ const cached=fitCache.get(key)
  let rows=[]
+ if(cached){rows=cached.rows;size=cached.size}else{
  for(;size>=10;size--){
   c.font=size+'px BattleJua,sans-serif';rows=['']
   for(let ch of s){if(c.measureText(rows.at(-1)+ch).width>width)rows.push(ch);else rows[rows.length-1]+=ch}
   if(rows.length*(size+1)<=height)break
+ }
+ if(loaded){
+  if(fitCache.size>=128)fitCache.delete(fitCache.keys().next().value)
+  fitCache.set(key,{rows,size})
+ }
  }
  rows.forEach((v,i)=>txt(v,x,y+(i-(rows.length-1)/2)*(size+1),size,f))
 }
@@ -720,6 +729,23 @@ async function request(op,args={}){
  if(/종료된 방|만료된 방|참여 중인 방|로그인/.test(feedback)){stopped=true;setTimeout(leaveNow,1100)}
  }finally{if(op==='poll')loadingPoll=false;else{pending=false;answering=false}}
 }
+// Keep the original canvas on fast devices. Adapt only after sustained
+// frame misses and use a longer recovery window to avoid oscillation.
+let pressure=0,stable=0,compact=false
+function adaptCanvas(gap){
+ if(gap<=0||gap>500)return
+ if(!compact){
+  pressure=gap>48?pressure+1:max(0,pressure-.25)
+  if(pressure<5)return
+  compact=true
+ }else{
+  stable=gap<=40?stable+gap:0
+  if(stable<9000)return
+  compact=false
+ }
+ pressure=stable=0
+ el.width=compact?(me<0?560:720):900;el.height=el.width*2
+}
 function frameLoop(ms){
  if(stopped)return
  requestAnimationFrame(frameLoop)
@@ -727,9 +753,12 @@ function frameLoop(ms){
  if(!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
  }
- if(ms-lastFrame<22)return
+ const gap=ms-lastFrame
+ if(gap<22)return
+ if(lastFrame>0)adaptCanvas(gap)
  lastFrame=ms
- c.setTransform(2.25,0,0,2.25,0,0);c.lineJoin=c.lineCap='round';Z=1
+ const scale=el.width/400
+ c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round';Z=1
  box(0,0,400,800,0,ink)
  const z=game.z,age=(ms-readyAt)/1000,remaining=game.start-game.serverTime-age
  t=clock=z.time+max(0,min(.7,age));u=0
