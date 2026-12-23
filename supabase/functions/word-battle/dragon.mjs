@@ -60,6 +60,23 @@ function answer(s,id,k,i,now){
  if(live(s).every(p=>s.answers[p.id]))resolveRound(s,now)
  return true
 }
+function attackPower(streak){
+ const v=streak%5
+ return v===0?200:v===3?150:100
+}
+// Only personal hits count here. Each round already caps hit to HP after team damage.
+export function damageTable(players,log){
+ const totals=new Map(players.map(p=>[p.id,0]))
+ for(const a of log){
+  const raw=a.streaks.reduce((n,[,streak])=>n+attackPower(streak),0)
+  if(!raw)continue
+  for(const [id,streak] of a.streaks)totals.set(id,totals.get(id)+a.hit*attackPower(streak)/raw)
+ }
+ const rows=players.map(({id})=>({id,damage:Math.round(totals.get(id)*10)/10}))
+ rows.sort((a,b)=>b.damage-a.damage||a.id-b.id)
+ rows.forEach((p,i)=>p.rank=i&&p.damage===rows[i-1].damage?rows[i-1].rank:i+1)
+ return rows
+}
 function resolveRound(s,now){
  if(s.lock!==null)return
  let list=live(s),n=list.length,good=list.filter(p=>s.answers[p.id]?.ok).length,all=n>=2&&good===n
@@ -71,7 +88,7 @@ function resolveRound(s,now){
  if(p.idle>=3)p.out=true
  p.streak=ans?.ok?p.streak+1:0
  if(!ans?.ok)continue
- p.good++;let v=p.streak%5,damage=v===0?200:v===3?150:100
+ p.good++;let damage=attackPower(p.streak)
  a.streaks.push([p.id,p.streak]);a.hit+=damage
  a.shots.push({id:p.id,target:-1})
  }
@@ -146,7 +163,7 @@ function show(s,uid,now){
  if(me<0&&!watch.includes(uid))fail('참여 중인 방이 아니에요.')
  const q=cards?.[me]
  const locked=s.lock!=null
- return {...state,me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
+ return {...state,...(!z&&s.stage==='result'?{damageRanks:damageTable(players,s.log)}:{}),me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
   serverTime:now,watch:Array(watch.length).fill(-1),
   players:players.map(({uid,offset,card,next,serial,cursor,previous,left,skip,queue,misses,offer,record,badges,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
   ...zombie.view(s,uid),q:z?zombie.view(s,uid).q:q&&now>=s.start?q.slice(0,locked?6:5):null,
@@ -225,7 +242,8 @@ export async function dragon(db,uid,p,rpc){
  async function configure(old){
   let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
   const isZ=old?old.settings.game==='zombie':p.game==='zombie'
-  if(![0,1,2,3].includes(level)||!isZ&&![10,20,30].includes(N)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
+  if(!isZ&&![20,30].includes(N))fail('드래곤 레이드는 20문제 또는 30문제로 설정해주세요.')
+  if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
   if(isZ)zombie.validate(book,fromDay,toDay,N,size)
@@ -271,6 +289,7 @@ export async function dragon(db,uid,p,rpc){
   let changed=false
   if(s.stage==='room'&&host&&(op==='edit'||op==='start')){
    const cfg=op==='edit'?await configure(s):s
+   if(!isZ&&![20,30].includes(cfg.N))fail('방 설정에서 20문제 또는 30문제를 선택해주세요.')
    const people=[...s.players.map(x=>x.uid),...s.watch]
    if(!(await Promise.all(people.map(async id=>(await catalog(id)).some(b=>b.id===cfg.source)))).every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
    if(isZ&&op==='start'){

@@ -799,35 +799,58 @@ function confetti(a){
 function result(){
  let win=S.win,a=clock-S.finish,n=S.log.filter(h=>h.all).length,p=S.players.find(p=>p.id===me),k=p?.good||0
  scene();box(0,0,400,800,0,gr(0,460,'#11142a33','#11162e','#11162e'))
- glow(200,199,195,win?'#ffbb5370':'#789dec77')
- at(200,146,0,.86+.14*E(a*4))
+ glow(200,107,195,win?'#ffbb5370':'#789dec77')
+ at(200,104,0,.71+.1*E(a*4))
  for(let i of [-1,1]){at(i*62,0,0,i,1);for(let j=0;j<5;j++){at(j*8,-j*10,.55+j*.24);oval(0,0,5,12,gold);end()}end()}
- txt(win?'협동 성공!':'레이드 패배',0,-14,37,win?gold:white,'center','#3f2244',5);txt(win?Z?'마을을 지켜냈어요':'화염룡을 물리쳤어요':Z?'성벽이 무너졌어요':S.hp<=0?'우리 팀 체력이 다했어요':live(S).length<2?'남은 팀원이 부족해요':'마지막 문제까지 화염룡을 잡지 못했어요',0,31,15);end()
- for(let i=0;i<S.players.length;i++){let x=15+370/S.players.length*(i+.5);oval(x,295,37,7,'#0c112b');hero(S.players[i].id,x,296,min(82,360/S.players.length),abs(sin(t*4+i*.46))*13,.05*sin(t*4+i));label(ranks[S.players[i].id],x,318,14,700,i?white:gold,'center',340/S.players.length)}
- box(18,349,364,310,24,gr(349,310,'#273558','#1c2744'),'#53628a')
- label(me<0?'관전 기록':'전투 기록',39,377,16,750,white,'left')
- label(levels[S.level]+'  ·  '+S.players.length+'인 협동',360,377,13,600,gold,'right')
- let stats=[['팀 정답',S.log.reduce((v,a)=>v+a.good,0)+' / '+S.log.reduce((v,a)=>v+a.n,0)],['합동 필살기',n+'회'],[Z?'남은 성벽 내구도':'남은 팀 체력',S.hp+'%'],me<0?['진행 문제',S.log.length+' / '+S.N]:['내 정답',k+' / '+S.log.length]]
- stats.forEach(([l,b],i)=>{label(l,40,415+i*30,14,550,'#c4d1ef','left');label(b,360,415+i*30,16,750,white,'right')})
- line(40,530,360,530,'#465779',1)
+ txt(win?'협동 성공!':'레이드 패배',0,-14,37,win?gold:white,'center','#3f2244',5);txt(win?Z?'마을을 지켜냈어요':'화염룡을 물리쳤어요':Z?'성벽이 무너졌어요':S.hp<=0?'우리 팀 체력이 다했어요':live(S).length<2?'남은 팀원이 부족해요':'마지막 문제까지 화염룡을 잡지 못했어요',0,25,17);end()
+
+ const rows=S.damageRanks||[],bonus=S.log.reduce((sum,h)=>sum+h.extra,0)
+ const fmt=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:1})
+ for(let i=0;i<S.players.length;i++){
+  const x=15+370/S.players.length*(i+.5),v=S.players[i]
+  oval(x,181,32,6,'#0c112b');hero(v.id,x,183,min(48,326/S.players.length),abs(sin(t*4+i*.46))*4,.05*sin(t*4+i))
+  label(ranks[v.id],x,197,13,700,v.id===me?gold:white,'center',306/S.players.length)
+ }
+ box(16,215,368,448,22,gr(215,448,'#29375c','#1a2442'),'#53628a')
+ label('딜량 순위',34,240,19,800,white,'left')
+ label('합동 피해  +'+fmt(bonus)+'  별도',365,240,13,650,gold,'right')
+ const gap=min(50,236/max(1,rows.length)),top=rows[0]?.damage||1
+ rows.forEach((row,i)=>{
+  const player=S.players.find(v=>v.id===row.id),mine=me===row.id,y=260+gap*(i+.5)
+  const color=row.rank===1?gold:mine?mint:'#91baff',v=E((a-.15-i*.045)*1.6)
+  box(26,y-gap/2+1,348,gap-3,8,mine?'#16475a':i%2?'#1b2947':'#202f52',mine?mint:null,1)
+  label(row.rank+'위',36,y,14,780,color,'left')
+  label(player.name+(mine?' (나)':'')+(player.out?' · 퇴장':''),74,y,14,700,white,'left',99)
+  box(180,y-4,102,8,4,'#101a33')
+  if(row.damage&&v>0)box(180,y-4,102*v*row.damage/top,8,4,color)
+  label(fmt(row.damage),363,y,15,780,color,'right',74)
+ })
+ const y0=260+rows.length*gap,dy=(550-y0)/2
+ const stats=[['팀 정답',S.log.reduce((v,h)=>v+h.good,0)+' / '+S.log.reduce((v,h)=>v+h.n,0)],['합동 필살기',n+'회'],['남은 팀 체력',S.hp+'%'],me<0?['진행 문제',S.log.length+' / '+S.N]:['내 정답',k+' / '+S.log.length]]
+ stats.forEach(([l,b],i)=>{
+  const x=34+i%2*174,y=y0+dy*(.5+floor(i/2))
+  label(l,x,y,13,550,'#c4d1ef','left');label(b,x+155,y,14,750,white,'right',77)
+ })
+ line(34,551,366,551,'#465779',1)
+ label(levels[S.level]+'  ·  '+S.players.length+'인 협동',364,569,13,650,'#c4d1ef','right')
  if(me<0){
- label('관전 종료',200,574,20,750,gold)
+ label('관전 종료',37,570,15,750,gold,'left')
  label('관전자에게는 보상이 지급되지 않아요.',200,609,14,550,'#d4def7')
  }else{
  let v=E((a-.53)/1.38),xp=p?.reward?.xp||0,point=p?.reward?.point||0
- label('획득 보상',40,554,14,700,'#cedbf7','left')
- label('+'+Math.round(xp*v)+' XP',40,588,26,820,mint,'left')
- oval(283,586,11,11,'#db8e24');oval(283,584,11,11,gold);label('P',283,585,13,850,'#895600')
- label('+'+Math.round(point*smooth((a-1.1)/.78))+' P',360,588,22,800,gold,'right')
- box(40,613,320,7,4,'#10172f')
- if(v>0&&xp){box(40,613,320*v,7,4,mint);glow(40+320*v,616,12,mint);spark(40+320*v,616,7*sin(PI*v),white,t)}
- if(p?.reward?.badges.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
+ label('획득 보상',40,570,14,700,'#cedbf7','left')
+ label('+'+Math.round(xp*v)+' XP',40,600,24,820,mint,'left')
+ oval(283,598,11,11,'#db8e24');oval(283,596,11,11,gold);label('P',283,597,13,850,'#895600')
+ label('+'+Math.round(point*smooth((a-1.1)/.78))+' P',360,600,22,800,gold,'right')
+ box(40,621,320,7,4,'#10172f')
+ if(v>0&&xp){box(40,621,320*v,7,4,mint);glow(40+320*v,624,12,mint);spark(40+320*v,624,7*sin(PI*v),white,t)}
+ if(p?.reward?.badges?.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
  }
  if(win){c.globalAlpha=.68*(1-smooth((a-1.25)/2));confetti(a);c.globalAlpha=1}
  actionButton(687,'대전방으로')
 }
 let me=-1,host=false,clock=0,S=null,state='lobby',opt=[1,2,0,0],tapAt=-10,tx=0,ty=0,ranks=[],delta=0,muted=false
-const accent=()=>gold,menu=[levels,Array.from({length:7},(_,i)=>i+2+'명'),['10문제','20문제','30문제'],['10초','15초','20초']]
+const accent=()=>gold,menu=[levels,Array.from({length:7},(_,i)=>i+2+'명'),['20문제','30문제'],['10초','15초','20초']]
 const $=id=>document.getElementById(id)
 let catalog=[],volume,range,callId=0,lastPoll=0,pending=0,working=false,msgTimer,epoch=0
 function notice(s){$('msg').hidden=false;$('msg').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('msg').hidden=true,3000)}
@@ -911,7 +934,7 @@ function press(x,y){
  if(state==='setup'){
  if(y>200&&y<265){openBook();return}
  for(let j=0;j<4;j++)if(y>307+j*86&&y<355+j*86&&x>=20&&x<380)opt[j]=floor((x-20)*menu[j].length/360)
- if(y>690&&y<766)request('create',{...range,level:opt[0],size:opt[1]+2,N:(opt[2]+1)*10,limit:opt[3]*5+10})
+ if(y>690&&y<766)request('create',{...range,level:opt[0],size:opt[1]+2,N:(opt[2]+2)*10,limit:opt[3]*5+10})
  }else if(state==='room'){
  if(host&&y>=408&&y<663&&x>=20&&x<380){
  let cols=min(S.size,4),row=floor((y-408)/(S.size>4?129:185)),p=S.players[row*cols+floor((x-20)*cols/360)]
