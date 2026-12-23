@@ -954,7 +954,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  }
  const recent=strikes.sort((a,b)=>a.at-b.at).at(-1)
  const impact=recent?{...recent,time:recent.at,n:strikes.filter(v=>abs(v.at-recent.at)<.04).reduce((n,v)=>n+v.n,0)}:null
- let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=last('hurt'),hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
+ let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=impact,hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
  c.save();c.translate(hit*sin(t*78)*3,hit*cos(t*63)*2);scene();aura(w,a)
  let sorted=B.slice().sort((a,b)=>a.d-b.d)
  let labels=[]
@@ -1012,7 +1012,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  else if(a<1.98)msg=['일반 좀비  ·  한 번에 처치','질주 좀비  ·  속도 +9%','방패 좀비  ·  두 번 공격','탱커 3타  ·  자폭 좀비 주의','중간 보스 출현'][w]||(game.N?'성벽 수비   ·   ':'무한 생존   ·   ')+(w+1)+'웨이브'
  else if(!count)msg='웨이브 수비 성공!'
  else if(combo&&t-combo.time<1.35)msg=names[combo.i]+' '+combo.combo+'연속  ·  '+({3:'이중 공격',5:'관통 화살',7:'범위 폭발'})[combo.combo]
- else if(hurt&&t-hurt.time<.85){msg='성벽 피해  −'+hurt.n+'%';col='#ffb08c'}
+ else if(hurt&&t-hurt.time<.75){msg='성벽 피해  −'+hurt.n+'%';col='#ffb08c'}
  else if(hp<=30){msg='위험!  성벽 내구도 '+hp+'%';col='#ff877e'}
  else if(last('shot')&&t-last('shot').time<.9)msg=names[last('shot').i]+'  ·  '+(last('shot').dead?'좀비 처치':'공격 성공')
  if(msg)ribbon(msg,124,col,.88)
