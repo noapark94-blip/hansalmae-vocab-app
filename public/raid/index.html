@@ -555,8 +555,17 @@ function finisher(p){
  oval(200,214,240*E(v),72*E(v),null,white,3);end()
  }
 }
+const skins=new Map()
+function skin(p){
+ if(!parent.hsmRaidImage||!/^\.\/images\/emblems\/[\w-]+\.(webp|png)$/.test(p.image))return
+ if(!skins.has(p.image)){let im=new Image;im.src=parent.hsmRaidImage(p.image);skins.set(p.image,im)}
+ return skins.get(p.image)
+}
 function hero(i,x,y,size,hop=0,tilt=0){
- let s=size*(i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(heroes[i],-.5,-.96,1,1);end()
+ const art=skin(S.players.find(p=>p.id===i)||{});i%=4
+ const loaded=art?.naturalWidth>0
+
+ let s=size*(!loaded&&i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(loaded?art:heroes[i],-.5,-.96,1,1);end()
 }
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 let levels=['쉬움','보통','어려움','지옥'],bossNames=['새싹룡','화염룡 이그니','빙결룡','암흑룡']
@@ -654,7 +663,7 @@ function battle(){
  let ans=S.answers[p.id],ok=ans?.ok,a=ans?t-ans.when:-1,jump=max(0,1-abs(u-2.58)*4),[x,y]=seat(i)
  if(g&&u>=3.25&&u<4.2)glow(x,y-32,56,'#ffcf39aa')
  if(ok&&a>=0&&u<2.85){add();seal(x,y-14,36,colors[i%4],t*2,.32,clip(a*4));end();if(a<.7)burst(x,y-35,a*1.6,colors[i%4],12,.62)}
- hero(p.id%4,x,y,rows===1?74:41,(ok?jump*14:0)+enemyHit*7,ok?-.12*jump:enemyHit*.22)
+ hero(p.id,x,y,rows===1?74:41,(ok?jump*14:0)+enemyHit*7,ok?-.12*jump:enemyHit*.22)
  let Y=y+9,H=rows===1?27:18
  box(x-40,Y,80,H,9,a<0?'#323858':ok?'#116146':'#9e3644',p.id===me?gold:'#8492b6',p.id===me?2:1)
  let cy=Y+H/2
@@ -753,8 +762,12 @@ function quiz(){
  box(314,444,60,25,9,done?correct?'#def8ed':'#fff0ed':'#eff3fc')
  label(done?(correct?'정답':'오답'):Math.ceil(remaining*S.limit)+'초',344,457,13,750,done?correct?'#007c54':'#bd3c41':'#43548a')
  box(23,476,354,5,3,'#e8ecf4');if(remaining)box(23,476,354*remaining,5,3,done?correct?'#27b38a':'#e77b6e':remaining<.3?'#ef7551':'#526cd1')
- label(pending?'제출 완료  ·  팀원 응답 대기':done?(correct?'정답  ·  공격 준비':'정답  ·  '+q[q[5]+1]):'영어 → 한글',200,495,11.5,600,done?correct?'#00825b':'#b83944':'#737f94')
- label(q[0],200,520,25,820,'#182647','center',338)
+ label(pending?'제출 완료  ·  팀원 응답 대기':done?(correct?'정답  ·  공격 준비':'정답  ·  '+q[q[5]+1]):(S.settings?.mode==='korToEng'||(S.settings?.mode==='mixed'&&S.turn%2)?'한글 → 영어':'영어 → 한글'),200,495,11.5,600,done?correct?'#00825b':'#b83944':'#737f94')
+ if(q[0].length>18){
+ const mid=Math.ceil(q[0].length/2)
+ label(q[0].slice(0,mid),200,513,14,760,'#182647','center',350)
+ label(q[0].slice(mid),200,530,14,760,'#182647','center',350)
+ }else label(q[0],200,520,25,820,'#182647','center',338)
  for(let i=0;i<4;i++){
  let on=done&&q[5]===i,bad=done&&sel===i&&!correct,f=pending&&sel===i?'#516dde':on?'#159e73':bad?'#dc5459':'#dbe2ed'
  let y=542+60*i+(sel===i?2.3*press:0)
@@ -790,7 +803,7 @@ function result(){
  at(200,146,0,.86+.14*E(a*4))
  for(let i of [-1,1]){at(i*62,0,0,i,1);for(let j=0;j<5;j++){at(j*8,-j*10,.55+j*.24);oval(0,0,5,12,gold);end()}end()}
  txt(win?'협동 성공!':'다시 도전!',0,-14,37,win?gold:white,'center','#3f2244',5);txt(win?Z?'마을을 지켜냈어요':'화염룡을 물리쳤어요':Z?'성벽이 무너졌어요':'화염룡이 도망쳤어요',0,31,18);end()
- for(let i=0;i<S.players.length;i++){let x=15+370/S.players.length*(i+.5);oval(x,295,37,7,'#0c112b');hero(S.players[i].id%4,x,296,min(82,360/S.players.length),abs(sin(t*4+i*.46))*13,.05*sin(t*4+i));label(ranks[S.players[i].id],x,318,14,700,i?white:gold,'center',340/S.players.length)}
+ for(let i=0;i<S.players.length;i++){let x=15+370/S.players.length*(i+.5);oval(x,295,37,7,'#0c112b');hero(S.players[i].id,x,296,min(82,360/S.players.length),abs(sin(t*4+i*.46))*13,.05*sin(t*4+i));label(ranks[S.players[i].id],x,318,14,700,i?white:gold,'center',340/S.players.length)}
  box(18,349,364,310,24,gr(349,310,'#273558','#1c2744'),'#53628a')
  label('전투 기록',39,377,16,750,white,'left')
  label(levels[S.level]+'  ·  '+S.players.length+'인 협동',360,377,13,600,gold,'right')
@@ -806,7 +819,7 @@ function result(){
  if(v>0&&xp){box(40,613,320*v,7,4,mint);glow(40+320*v,616,12,mint);spark(40+320*v,616,7*sin(PI*v),white,t)}
  if(p?.reward?.badges.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
  if(win){c.globalAlpha=.68*(1-smooth((a-1.25)/2));confetti(a);c.globalAlpha=1}
- actionButton(687,'레이드 목록으로')
+ actionButton(687,'대전방으로')
 }
 let me=-1,host=false,clock=0,S=null,state='lobby',opt=[1,2,0,0],tapAt=-10,tx=0,ty=0,ranks=[],delta=0,muted=false
 const accent=()=>gold,menu=[levels,Array.from({length:7},(_,i)=>i+2+'명'),['10문제','20문제','30문제'],['10초','15초','20초']]
@@ -834,7 +847,7 @@ $('cancel').onclick=()=>$('book').close()
 $('makeRoom').onclick=openBook
 $('back').onclick=()=>parent.hsmRaidClose()
 $('reload').onclick=()=>list()
-function goList(){epoch++;state='lobby';S=null;readySince={};$('panel').hidden=false;list()}
+function goList(){if(parent.hsmRaidStart){parent.hsmRaidClose();return}epoch++;state='lobby';S=null;readySince={};$('panel').hidden=false;list()}
 async function list(){
  if(state!=='lobby')return
  let ev=epoch
@@ -955,7 +968,7 @@ function waiting(){
  let a=p.ready?t-readySince[p.id]:5,bounce=sin(PI*clip(a/.41)),base=y+h*.55
  if(p.ready)glow(x,base-24,43+9*bounce,j?'#36e6bb33':'#ffd55744')
  oval(x,base+4,w*.36,7,'#111a30');oval(x,base,w*.36,7,'#34486c',color,1.5)
- hero(p.id%4,x,base,min(74,h*.49),bounce*8)
+ hero(p.id,x,base,min(74,h*.49),bounce*8)
  if(a<.52)for(let k of [-1,1])spark(x+k*29,base-40-a*32,6*sin(a*PI/.52),color,t)
  label(ranks[p.id],x,y+h*.68,15,750,white,'center',w*.84)
  box(x-33,y+h*.86-11,66,22,10,p.ready?j?'#174b46':'#594027':'#182640')
@@ -1058,5 +1071,12 @@ function loop(ms){
  frame(Date.now()/1000+delta);effects()
 }
 setInterval(()=>{if(!document.hidden&&state==='lobby')list()},5500)
-ready.then(()=>{list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
+window.raidExit=()=>S?press(30,30):goList()
+if(parent.hsmRaidStart){
+ $('panel').hidden=true
+ S=parent.hsmRaidStart;me=S.me;host=me===0;state=S.stage;delta=S.serverTime-Date.now()/1000
+ for(const p of S.players){ranks[p.id]=p.name;skin(p)}
+ unlock()
+}
+ready.then(()=>{if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
 </script>

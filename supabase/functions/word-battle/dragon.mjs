@@ -127,24 +127,27 @@ function deal(s){
  let skip=new Set(words.map(([,x])=>x.meaning)),others=s.pool.filter(x=>!skip.has(x.meaning))
  s.cards={}
  for(const [id,row] of words){
-  let opts=shuffle([row.meaning,...wrong(row,others,'engToKor',shuffle)])
+  const reverse=s.settings?.mode==='korToEng'||(s.settings?.mode==='mixed'&&s.turn%2===1)
+  const target=reverse?row.word:row.meaning
+  let opts=shuffle([target,...wrong(row,others,reverse?'korToEng':'engToKor',shuffle)])
   if(opts.length!==4)fail('다른 뜻이 있는 단어장을 선택해주세요.')
-  s.cards[id]=[row.word,...opts,opts.indexOf(row.meaning)]
+  s.cards[id]=[reverse?row.meaning:row.word,...opts,opts.indexOf(target)]
  }
 }
 function member(s,uid,name){
  let id=0
  while(s.players.some(p=>p.id===id))id++
- return {uid,id,name,ready:id===0,good:0,streak:0,idle:0}
+ return {uid,id,name,visit:crypto.randomUUID(),ready:id===0,good:0,streak:0,idle:0}
 }
 function show(s,uid,now){
- const {pool,cards,watch,players,answers,...state}=s
+ const {pool,cards,watch,players,answers,secret,watchInfo,seen,...state}=s
  const me=players.find(p=>p.uid===uid)?.id??-1
  if(me<0&&!watch.includes(uid))fail('참여 중인 방이 아니에요.')
  const q=cards?.[me]
  const locked=s.lock!=null
- return {...state,me,serverTime:now,watch:Array(watch.length).fill(-1),
-  players:players.map(({uid,offset,...p})=>p),
+ return {...state,me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
+  serverTime:now,watch:Array(watch.length).fill(-1),
+  players:players.map(({uid,offset,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
   q:q&&now>=s.start?q.slice(0,locked?6:5):null,
   answers:Object.fromEntries(Object.entries(answers).map(([id,v])=>[id,+id===me?v:{ok:v.ok,when:v.when}]))}
 }
@@ -162,8 +165,9 @@ function transition(s,uid,name,op,p,now){
  if(op==='leave'){
   if(watch)s.watch=s.watch.filter(x=>x!==uid)
   else if(s.stage==='room'){
-   if(!user.id)s.stage='closed'
-   else s.players=s.players.filter(v=>v!==user)
+   s.players=s.players.filter(v=>v!==user)
+   if(!s.players.length)s.stage='closed'
+   else if(!user.id){s.players[0].id=0;s.players[0].ready=true;s.chat=[]}
   }else if(!user.out){
    user.out=true
    let left=live(s).length
@@ -174,9 +178,9 @@ function transition(s,uid,name,op,p,now){
  }
  if(s.stage==='room'&&user){
   if(op==='kick'&&!user.id&&Number.isInteger(p.target)&&p.target>0){s.players=s.players.filter(v=>v.id!==p.target);return true}
-  if(op==='ready'&&user.id){user.ready=!!p.ready;return true}
+  if(op==='ready'){user.ready=!!p.ready;return true}
   if(op==='start'&&!user.id){
-   if(s.players.length<2||!s.players.every(v=>v.ready))fail('두 명 이상 모두 준비해야 해요.')
+   if(s.players.length<2||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
    start(s,now+3.5);return true
   }
  }
@@ -184,34 +188,111 @@ function transition(s,uid,name,op,p,now){
  return before[0]!==s.stage||before[1]!==s.turn||before[2]!==s.lock
 }
 const check=({data,error})=>{if(error){console.error(error.code,error.message);fail('레이드 정보를 저장하지 못했어요. 다시 시도해주세요.')}return data}
+async function secretFor(password,salt=crypto.randomUUID()){
+ const enc=new TextEncoder()
+ const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:100000,salt:enc.encode(salt)},key,256)
+ return {salt,value:Array.from(new Uint8Array(bits)).join('.')}
+}
+function profile(x){return {name:x.name,level:x.level,title:x.title,image:x.image}}
 export async function dragon(db,uid,p,rpc){
- let op=p.op
- const cutoff=new Date(Date.now()-480000).toISOString()
- const name=async()=>String(check(await db.from('profiles').select('display_name').eq('id',uid).single()).display_name||'병아리').slice(0,8)
+ const op=p.op,cutoff=new Date(Date.now()-480000).toISOString()
+ const catalog=actor=>rpc('battle_room_catalog',{p_actor:actor})
+ const person=async()=>profile(await rpc('battle_person',{p_id:uid}))
+ const password=String(p.password??'').trim()
+ if(password.length>32)fail('비밀번호는 32자까지 입력해주세요.')
+ async function blocks(){
+  const rows=check(await db.from('battle_blocks').select('actor,target').or('actor.eq.'+uid+',target.eq.'+uid))
+  return new Set(rows.map(b=>b.actor===uid?b.target:b.actor))
+ }
  if(op==='list'){
-  const rows=check(await db.from('dragon_rooms').select('id,stage:state->>stage,title:state->>title,size:state->size,players:state->players,level:state->level,nq:state->N,watch:state->watch').gt('updated_at',cutoff).order('updated_at',{ascending:false}).limit(60))
-  return rows.flatMap(s=>{const id=s.id;
-   const joined=s.players.some(v=>v.uid===uid&&!v.out)||s.watch.includes(uid)
-   if(s.stage==='closed'||(s.stage==='result'&&!joined))return []
-   return [{id,stage:s.stage,title:s.title,size:s.size,n:live(s).length,level:s.level,N:s.nq,joined,watch:s.watch.length}]
+  const [books,blocked,rows]=await Promise.all([catalog(uid),blocks(),db.from('dragon_rooms').select('id,stage:state->>stage,title:state->>title,size:state->size,players:state->players,level:state->level,nq:state->N,watch:state->watch,settings:state->settings,locked:state->locked,source:state->>source').gt('updated_at',cutoff).order('updated_at',{ascending:false}).limit(60).then(check)])
+  return rows.flatMap(s=>{
+   const joined=s.players.some(v=>v.uid===uid&&!v.out),watching=s.watch.includes(uid)
+   if(!books.some(b=>b.id===s.source)||s.players.some(v=>blocked.has(v.uid))||!['room','playing'].includes(s.stage))return []
+   return [{id:s.id,stage:s.stage,title:s.title,size:s.size,n:live(s).length,level:s.level,N:s.nq,joined,watch:s.watch.length,watching,host:profile(s.players[0]),settings:s.settings,locked:!!s.locked}]
   })
  }
- if(op==='create'){
-  const {size,level,N,limit,source,fromDay,toDay}=p
-  if(![0,1,2,3].includes(level)||![10,20,30].includes(N)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<2||size>8)fail('방 설정을 확인해주세요.')
-  const book=(await rpc('battle_room_catalog',{p_actor:uid})).find(x=>x.id===source&&x.kind==='standard')
+ async function configure(old){
+  let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
+  if(![0,1,2,3].includes(level)||![10,20,30].includes(N)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
+  const book=(await catalog(uid)).find(x=>x.id===source)
+  const school=book?.kind==='school'
+  if(school)fromDay=toDay=1
   if(!book||!book.days.includes(fromDay)||!book.days.includes(toDay)||fromDay>toDay)fail('단어장과 Day를 확인해주세요.')
-  const rows=[];for(let offset=0;offset<20000;offset+=1000){const batch=check(await db.from('words').select('word,meaning').eq('word_set_id',source).gte('day',fromDay).lte('day',toDay).order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break}
-  const host=await name(),s={...fresh(0,level,size,N,limit),id:crypto.randomUUID(),title:host+' · '+book.title.replace(/DB$/,'')+' Day '+fromDay+'–'+toDay,source,fromDay,toDay,pool:deck(rows,N,size)}
-  s.players.push(member(s,uid,host))
+  const title=String(p.title??('드래곤 레이드 · '+book.title)).trim()
+  if(!title||title.length>40)fail('방 이름을 1~40자로 입력해주세요.')
+  const rows=[]
+  for(let offset=0;offset<20000;offset+=1000){
+   let q=db.from(school?'school_vocab_words':'words').select('word,meaning').eq(school?'book_id':'word_set_id',source)
+   if(!school)q=q.gte('day',fromDay).lte('day',toDay)
+   const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
+  }
+  const settings={game:'dragon',level,mode,count:N,seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
+  const secret=p.clearPassword?null:password?await secretFor(password):old?.secret
+  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:deck(rows,N,size)}
+ }
+ if(op==='create'){
+  const cfg=await configure(),host=await person()
+  const s={...fresh(0,cfg.level,cfg.size,cfg.N,cfg.limit),...cfg,id:crypto.randomUUID(),seen:{[uid]:Date.now()/1000},watchInfo:{}}
+  s.players.push({...member(s,uid,host.name),...host})
   return show(await rpc('dragon_save',{rid:s.id,rev:0,doc:s}),uid,Date.now()/1000)
  }
- const nickname=op==='join'?await name():''
+ const joining=op==='join'||op==='watch'
+ const who=joining?await person():null
+ const blocked=joining?await blocks():null
  for(let i=0;i<9;i++){
   const row=check(await db.from('dragon_rooms').select('state,version').eq('id',p.id).gt('updated_at',cutoff).maybeSingle())
   if(!row)fail('만료된 방이에요.')
   const s=row.state,now=Date.now()/1000
-  if(transition(s,uid,nickname,op,p,now)){
+  s.seen??={};s.watchInfo??={}
+  const user=s.players.find(x=>x.uid===uid)
+  if(s.stage==='closed')fail('종료된 방이에요.')
+  if(!user&&!s.watch.includes(uid)){
+   if(!joining)fail('참여 중인 방이 아니에요.')
+   if(s.players.some(v=>blocked.has(v.uid))||!(await catalog(uid)).some(b=>b.id===s.source))fail('입장할 수 없는 방이에요.')
+   if(s.secret&&(!password||(await secretFor(password,s.secret.salt)).value!==s.secret.value))fail('비밀번호가 맞지 않아요.')
+  }
+  if(['ready','start'].includes(op)&&s.settings&&p.expectedSettings&&Object.keys(s.settings).some(k=>s.settings[k]!==p.expectedSettings[k]))fail('방 설정이 변경됐어요. 다시 확인해주세요.')
+  const host=user?.id===0
+  let changed=false
+  if(s.stage==='room'&&host&&(op==='edit'||op==='start')){
+   const cfg=op==='edit'?await configure(s):s
+   const people=[...s.players.map(x=>x.uid),...s.watch]
+   if(!(await Promise.all(people.map(async id=>(await catalog(id)).some(b=>b.id===cfg.source)))).every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
+   if(op==='edit'){
+    Object.assign(s,cfg);for(const x of s.players)x.ready=x.id===0
+    changed=true
+   }
+  }
+  if(op==='kick'){
+   if(!host||s.stage!=='room')fail('대기실 방장만 내보낼 수 있어요.')
+   if(p.kind==='watcher'){
+    const id=s.watch.find(k=>s.watchInfo[k]?.id===p.target&&s.watchInfo[k].visit===p.visit)
+    if(!id)fail('관전자가 변경됐어요.')
+    s.watch=s.watch.filter(k=>k!==id);delete s.watchInfo[id];changed=true
+   }else if(!s.players.some(x=>x.id===p.target&&x.id>0&&x.visit===p.visit))fail('참가자가 변경됐어요.')
+  }
+  if(op==='chat'&&user&&s.stage==='room'){
+   const body=String(p.body??'').trim()
+   if(!body||body.length>160)fail('160자 이내로 입력해주세요.')
+   s.chat??=[]
+   const last=s.chat.at(-1)
+   if(last?.sender===user.visit&&now-Date.parse(last.at)/1000<.5)fail('잠시 후 보내주세요.')
+   s.chat=[...s.chat.slice(-29),{id:(last?.id||0)+1,sender:user.visit,kind:'text',body,at:new Date().toISOString()}];changed=true
+  }
+  if(!changed)changed=transition(s,uid,who?.name,op,p,now)
+  if(joining&&!user){
+   const added=s.players.find(x=>x.uid===uid)
+   if(added)Object.assign(added,who)
+   else if(!s.watchInfo[uid])s.watchInfo[uid]={name:who.name,id:crypto.randomUUID(),visit:crypto.randomUUID()}
+  }
+  if((s.stage==='room'||s.stage==='playing'&&s.watch.length)&&(changed||(s.stage==='room'||s.watch.includes(uid))&&now-(s.seen[uid]||0)>8)){
+   s.seen[uid]=now;changed=true
+   for(const k of s.watch)if(s.seen[k]&&now-s.seen[k]>35)s.watch=s.watch.filter(id=>id!==k)
+   for(const k of Object.keys(s.seen))if(!s.watch.includes(k)&&!s.players.some(x=>x.uid===k)){delete s.seen[k];delete s.watchInfo[k]}
+  }
+  if(changed){
    const saved=await rpc('dragon_save',{rid:p.id,rev:row.version,doc:s})
    if(!saved)continue
    if(op==='leave')return {left:true}
@@ -221,4 +302,5 @@ export async function dragon(db,uid,p,rpc){
  }
  fail('응답이 몰렸어요. 다시 눌러주세요.')
 }
+
 export {deck,transition,show,member,fresh,raidHP}
