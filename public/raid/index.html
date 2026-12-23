@@ -812,7 +812,7 @@ function result(){
   label(ranks[v.id],x,197,13,700,v.id===me?gold:white,'center',306/S.players.length)
  }
  box(16,215,368,448,22,gr(215,448,'#29375c','#1a2442'),'#53628a')
- label('딜량 순위',34,240,19,800,white,'left')
+ label('기여도',34,240,19,800,white,'left')
  label('합동 피해  +'+fmt(bonus)+'  별도',365,240,13,650,gold,'right')
  const gap=min(50,236/max(1,rows.length)),top=rows[0]?.damage||1
  rows.forEach((row,i)=>{
