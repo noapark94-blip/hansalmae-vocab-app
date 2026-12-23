@@ -42,7 +42,7 @@ const themes={
  solo:['병아리 대축제','개인전 · 가장 많은 정답에 도전해요','./images/battle/festival.webp'],
  castle:['캐슬 배틀','팀전 · 함께 상대의 성을 무너뜨려요','./images/battle/citadel-v1.webp'],
  dragon:['드래곤 레이드','협동 · 각자 다른 단어로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp'],
- zombie:['좀비 디펜스','2~4인 협동 · 단어를 맞혀 성벽을 지켜요','./zombie/gate.webp']
+ zombie:['좀비 디펜스','1인 도전 · 2~4인 협동 · 단어를 맞혀 성벽을 지켜요','./zombie/gate.webp']
 };
 function gameBanner(){
  const [name,info,img]=themes[selectedGame];
@@ -182,7 +182,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=294':'./raid/index.html?v=292';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=295':'./raid/index.html?v=292';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -496,7 +496,7 @@ function castleResults(me,place,tied,total){
    '<div class="cb-panorama">'+field+fireworks+'</div>'+comparison+awards+'</section>'+
    (state.forfeit?'<div class="cb-stopped">출제된 문제 '+total+'개 · 대전 중단으로 보상 없음</div>':'<div class="cb-personal">'+art(me)+'<div><b>'+esc(me?.name)+' · 개인 '+(place?(tied?'공동 ':'')+place+'위':'순위 없음')+'</b><small>정답 '+score+'/'+total+' · '+Math.round(score/Math.max(total,1)*100)+'% · '+((me?.ms||0)/1000).toFixed(1)+'초</small></div></div>');
 }
-function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,ready=balanced&&members.length>=2&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
+function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,soloZ=room.settings.game==="zombie"&&room.capacity===1,ready=balanced&&members.length>=(soloZ?1:2)&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':soloZ?'혼자 도전할 준비가 됐어요':members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
 function farmScoreboard(members){return '<div class="br-farm-scoreboard" aria-label="'+(members.length===2?'대전 점수':'대전 현황')+'">'+(room.round===room.settings.count-1?'<strong>FINAL ROUND</strong>':members.length===2?'<strong>'+members[0].score+' <small>:</small> '+members[1].score+'</strong>':'<strong>'+members.length+'명 대전</strong>')+'</div>';}
 function players(){
  if(castleMode())return '<aside class="br-players cb-live">'+castleBoard()+'</aside>';
@@ -800,7 +800,7 @@ function polishCreateForm(){
   const panel=document.createElement(fold?'details':'div');panel.className='br-choice-panel'+(fold?' is-folded':'');field.append(panel);
   let summary;if(fold){summary=document.createElement('summary');panel.append(summary);panel.addEventListener('toggle',()=>{if(panel.open)form.querySelectorAll('details').forEach(other=>{if(other!==panel)other.open=false;});});}
   const choices=document.createElement('div');choices.className='br-choice-buttons '+(id==='brCapacity'?'is-capacity':id==='brSource'?'is-source':id==='brStart'||id==='brEnd'?'is-days':'');choices.setAttribute('role','group');choices.setAttribute('aria-labelledby',caption.id);panel.append(choices);
-  const draw=()=>{choices.replaceChildren();for(const opt of select.options){if(id==='brCapacity'&&+opt.value>4&&$('brGame').value==='zombie')continue;const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'&&$('brGame').value!=='zombie'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
+  const draw=()=>{choices.replaceChildren();for(const opt of select.options){if(id==='brCapacity'&&($('brGame').value==='zombie'?+opt.value>4:+opt.value===1))continue;const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'&&$('brGame').value!=='zombie'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
   if(id==='brStart'||id==='brEnd'){
    summary.setAttribute('aria-haspopup','dialog');
    summary.addEventListener('click',e=>{e.preventDefault();
@@ -828,7 +828,7 @@ async function createForm(editing=null){
  const rematch=editing?.status==='finished';
  catalog=await api('Catalog');
  const heading=editing?(rematch?'조건 변경 후 다시하기':'방 설정'):'새 대전방 만들기';
- sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option><option value="zombie">좀비</option></select></label><label>난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
+ sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option><option value="zombie">좀비</option></select></label><label>난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
  if(editing){
    const form=$('brCreateForm');
    form.dataset.roomId=editing.id;
@@ -872,7 +872,9 @@ async function createForm(editing=null){
    const desired=initial&&editing?editing.settings.count:+count.value
    count.value=Array.from(count.options).some(o=>+o.value===desired)?desired:z?5:kind==='dragon'?20:10
    $('brCountLabel').textContent=z?'웨이브 수':'문제 수'
-   for(const o of cap.options)o.disabled=(z&&+o.value>4)||+o.value<(editing?.members.filter(m=>!m.left).length||2)
+   const minSize=Math.max(z?1:2,editing?.members.filter(m=>!m.left).length||0)
+   for(const o of cap.options)o.disabled=(z&&+o.value>4)||+o.value<minSize
+   if(+cap.value<minSize)cap.value=String(minSize)
    if(z&&+cap.value>4)cap.value='4'
    cap._drawChoices();count._drawChoices()
    $('brSeconds').parentElement.hidden=z
@@ -893,9 +895,10 @@ async function createForm(editing=null){
   }
   a._drawChoices();b._drawChoices()
   
-  note.textContent=all?'무한 생존 · 이 단어장 전체 고정 ('+days.length+'일치) · 소진 후 오답 우선':days.length<5?'5일치 이상인 단어장을 선택해주세요.':'최소 5일치 · 정답 즉시 다음 문제 · 오답은 2초 재정비'
+  note.textContent=all?'무한 생존 · 이 단어장 전체 고정 ('+days.length+'일치) · 소진 후 오답 우선':days.length<5?'5일치 이상인 단어장을 선택해주세요.':'최소 5일치 · 정답 즉시 다음 문제 · 오답은 '+(cap.value==='1'?1:2)+'초 재정비'
+  if(cap.value==='1')note.textContent='1인 도전 · '+note.textContent
  }
- for(const el of [mode,count,$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
+ for(const el of [mode,cap,count,$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
  updateZombie()
  $('brCreateForm').onsubmit=e=>{e.preventDefault();if(!busy)$('brCreateForm').querySelector('[data-br="save"]').click();};}
 async function join(id,password){accept(await api('Join',{id,password}));epoch++;closeModal();window.scrollTo(0,0);}
@@ -998,6 +1001,8 @@ function init(){if(root||!$('mainApp'))return;const style=document.createElement
 .br-root .br-wait-layout .br-stage.br-raid-stage:after,.br-raid-stage .br-grass-tuft,.br-raid-stage .br-farm-flower{display:none}
 .br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie{background-image:linear-gradient(0deg,#111934bd,#1119340a),url('./zombie/gate.webp');background-size:cover;background-position:center}
 .br-root .br-stage.br-raid-stage.br-zombie:before{content:"좀비 디펜스"}
+.br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie.br-seats-1{grid-template-columns:minmax(0,1fr);justify-items:center}
+.br-root .br-raid-stage.br-seats-1 .br-podium{width:120px}
 .br-create-sheet #brCount+.br-choice-panel .br-choice-buttons{display:flex;flex-wrap:wrap}
 .br-create-sheet #brCount+.br-choice-panel .br-choice{flex:1;padding-inline:3px;min-width:42px}
 .br-create-sheet .br-choice-field[hidden],.br-create-sheet #brDays[hidden]{display:none!important}

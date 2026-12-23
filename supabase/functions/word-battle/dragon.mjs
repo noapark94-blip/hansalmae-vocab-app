@@ -206,7 +206,7 @@ function transition(s,uid,name,op,p,now){
   if(op==='kick'&&!user.id&&Number.isInteger(p.target)&&p.target>0){s.players=s.players.filter(v=>v.id!==p.target);return true}
   if(op==='ready'){user.ready=!!p.ready;return true}
   if(op==='start'&&!user.id){
-   if(s.players.length<2||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
+   if(s.players.length<(s.settings?.game==='zombie'&&s.size===1?1:2)||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
    if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now);else start(s,now+3.5);return true
   }
  }
@@ -243,7 +243,7 @@ export async function dragon(db,uid,p,rpc){
   let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
   const isZ=old?old.settings.game==='zombie':p.game==='zombie'
   if(!isZ&&![20,30].includes(N))fail('드래곤 레이드는 20문제 또는 30문제로 설정해주세요.')
-  if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
+  if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(isZ?1:2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
   if(isZ)zombie.validate(book,fromDay,toDay,N,size)

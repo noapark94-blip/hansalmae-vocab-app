@@ -51,7 +51,7 @@ Deno.serve(async req=>{
   }
   else if(action==='zombieRanking'){
    const seats=Number(p.seats),book=str(p.source);
-   if(![2,3,4].includes(seats)||!book||book.length>80)throw Error('단어장과 인원을 확인해주세요.');
+   if(![1,2,3,4].includes(seats)||!book||book.length>80)throw Error('단어장과 인원을 확인해주세요.');
    const books=await rpc('battle_room_catalog',{p_actor:actor});
    if(!books.some((b:any)=>String(b.id)===book))throw Error('단어장을 선택할 수 없습니다.');
    result=await rpc('zombie_ladder',{actor,book_id:book,seats,party:p.party===true,weekly:p.weekly===true,focus:null});

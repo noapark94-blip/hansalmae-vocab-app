@@ -54,7 +54,7 @@
   return '<img class="hsm-ranking-emblem" alt="" style="animation-delay:-'+i*.32+'s" src="'+esc(img)+'">';
  }
  for(const el of [root,detail])el.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.getAttribute('src')!==fallback)e.target.src=fallback},true);
- const kind=()=>party?'파티':'개인',period=()=>weekly?'주간':'역대';
+ const kind=()=>seats===1?(party?'웨이브':'정답 수'):party?'파티':'개인',period=()=>weekly?'주간':'역대';
  function openRow(r){
   if(!r||owner!==who())return;
   const stats=[['클리어 웨이브',r.waves],[party?'총 정답':'정답 수',r.correct],['정답률',r.accuracy+'%']];
@@ -63,11 +63,11 @@
  }
  function row(r,i){
   const rank=r.rank,crown=rank===1?'<svg class="ranking-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>':'';
-  return '<div role="button" tabindex="0" data-row="'+i+'" class="ranking-item'+(rank<=3?' top-three':'')+(rank===1?' ranking-first':'')+(r.mine?' ranking-self':'')+'"><div class="ranking-medal">'+crown+'<span class="ranking-position ranking-position-'+rank+'">'+rank+'</span></div><div class="hsm-ranking-emblem-wrap">'+avatar(r.members[0])+'</div><div class="ranking-info"><div class="ranking-name">'+esc(r.name)+(r.mine?'<span class="ranking-me">'+(party?'우리':'나')+'</span>':'')+'</div><div class="ranking-level-title">'+(party?'총 정답 '+r.correct+'개':r.waves+' 웨이브 클리어')+'</div><div class="ranking-detail">정답률 '+r.accuracy+'%</div></div><div class="ranking-point"><strong>'+r.score+'</strong><span>'+(party?'웨이브':'정답')+'</span></div></div>';
+  return '<div role="button" tabindex="0" data-row="'+i+'" class="ranking-item'+(rank<=3?' top-three':'')+(rank===1?' ranking-first':'')+(r.mine?' ranking-self':'')+'"><div class="ranking-medal">'+crown+'<span class="ranking-position ranking-position-'+rank+'">'+rank+'</span></div><div class="hsm-ranking-emblem-wrap">'+avatar(r.members[0])+'</div><div class="ranking-info"><div class="ranking-name">'+esc(r.name)+(r.mine?'<span class="ranking-me">'+(party&&seats!==1?'우리':'나')+'</span>':'')+'</div><div class="ranking-level-title">'+(party?'총 정답 '+r.correct+'개':r.waves+' 웨이브 클리어')+'</div><div class="ranking-detail">정답률 '+r.accuracy+'%</div></div><div class="ranking-point"><strong>'+r.score+'</strong><span>'+(party?'웨이브':'정답')+'</span></div></div>';
  }
  function controls(){
   const tabs=books.length<=3?'<div class="ranking-tabs">'+books.map((b,i)=>button('book',i,b.title.replace(/단어\s*DB$/i,''),b.id===source,'ranking-tab')).join('')+'</div>':'<select aria-label="단어장" id="zrBook">'+books.map((b,i)=>'<option value="'+i+'" '+(b.id===source?'selected':'')+'>'+esc(b.title)+'</option>').join('')+'</select>';
-  root.innerHTML='<article><b>무한 웨이브</b><small>끝없이 몰려오는 좀비에 도전하세요!</small></article>'+tabs+'<div id="zrFilters">'+button('party',0,'개인',!party)+button('party',1,'파티',party)+'<i></i>'+button('week',1,'주간',weekly)+button('week',0,'역대',!weekly)+'<select id="zrSeats" aria-label="참가 인원">'+[2,3,4].map(n=>'<option value="'+n+'" '+(n===seats?'selected':'')+'>'+n+'인</option>').join('')+'</select></div><p>'+(party?'전원이 참여한 최고 클리어 웨이브':'한 판 최다 정답 수')+' · 동점 시 '+(party?'파티 전체 ':'')+'정답률 순'+(weekly?'<br>매주 월요일 0시 기준 (한국 시간)':'')+'</p><div id="zrList" class="ranking-list" aria-live="polite">순위를 불러오는 중…</div>';
+  root.innerHTML='<article><b>무한 웨이브</b><small>끝없이 몰려오는 좀비에 도전하세요!</small></article>'+tabs+'<div id="zrFilters">'+button('party',0,seats===1?'정답 수':'개인',!party)+button('party',1,seats===1?'웨이브':'파티',party)+'<i></i>'+button('week',1,'주간',weekly)+button('week',0,'역대',!weekly)+'<select id="zrSeats" aria-label="참가 인원">'+[1,2,3,4].map(n=>'<option value="'+n+'" '+(n===seats?'selected':'')+'>'+n+'인</option>').join('')+'</select></div><p>'+(party?(seats===1?'최고 클리어 웨이브':'전원이 참여한 최고 클리어 웨이브'):'한 판 최다 정답 수')+' · 동점 시 '+(party&&seats!==1?'파티 전체 ':'')+'정답률 순'+(weekly?'<br>매주 월요일 0시 기준 (한국 시간)':'')+'</p><div id="zrList" class="ranking-list" aria-live="polite">순위를 불러오는 중…</div>';
  }
  async function load(reset=false){
   const key=++request,account=who();
@@ -85,7 +85,7 @@
    }
    controls();
    const data=await window.hsmZombieRanking_({source,seats,party,weekly});if(!valid())return;
-   rows=data;$('#zrList').innerHTML=rows.length?rows.map(row).join(''):'<div class="ranking-empty">아직 '+seats+'인 '+kind()+' 기록이 없어요.<br>무한 웨이브에 도전해 보세요!</div>';
+   rows=seats===1?data.map(r=>({...r,name:r.members[0].name})):data;$('#zrList').innerHTML=rows.length?rows.map(row).join(''):'<div class="ranking-empty">아직 '+seats+'인 '+kind()+' 기록이 없어요.<br>무한 웨이브에 도전해 보세요!</div>';
    ok=true;
   }catch(e){
    if(valid())(root.querySelector('#zrList')||root).innerHTML='<p>순위를 불러오지 못했어요.</p><button data-retry="1">다시 시도</button>';

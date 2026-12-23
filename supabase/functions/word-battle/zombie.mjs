@@ -6,7 +6,7 @@ function shuffle(a){
  return a
 }
 export function validate(book,start,end,N,size){
- if(!book||![0,3,5,7].includes(N)||size<2||size>4)fail('좀비 디펜스 설정을 확인해주세요.')
+ if(!book||![0,3,5,7].includes(N)||size<1||size>4)fail('좀비 디펜스 설정을 확인해주세요.')
  const days=book.days
  if(!days.length||!days.includes(start)||!days.includes(end))fail('단어장 범위를 확인해주세요.')
  if(!N&&(start!==days[0]||end!==days.at(-1)))fail('무한 웨이브는 단어장 하나의 전체 범위로만 시작할 수 있어요.')
@@ -63,10 +63,11 @@ const emit=(z,type,data={})=>z.ev.push({time:z.time,type,...data})
 function wave(s){
  let z=s.z,w=z.w,n=live(s).length
  let pool=w<1?'0':w<2?'0001':w<3?'0000102':w<5?'00001023':w<10?'0000010122356':'0001010223563'
- z.types=Array.from({length:Math.round((10+2*w)*n/4)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
+ z.solo=s.size===1
+ z.types=Array.from({length:z.solo?5+2*w:Math.round((10+2*w)*n/4)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
  if(w%5===4||s.N===w+1){z.types.push(4);if(w===14)z.types.push(4)}
- z.speed=(1+.09*w)*[.82,1,1.14,1.3][s.level]
- z.gap=Math.max(1.2,3.1-.12*w)/[.85,1,1.1,1.2][s.level]
+ z.speed=(z.solo?.8:1)*(1+.09*w)*[.82,1,1.14,1.3][s.level]
+ z.gap=(z.solo?.96:1)*Math.max(1.2,3.1-.12*w)/[.85,1,1.1,1.2][s.level]
  z.phase='fight';z.begin=z.time;z.sent=0;z.total=z.types.length;z.rem=z.total;z.B=[];z.bossMax=z.bossHp=0;z.n=n;z.clear=null
  for(let v of s.players){v.pick=null;v.offer=[]}
 }
@@ -80,7 +81,7 @@ export function begin(s,pool,now){
  wave(s)
 }
 function spawn(z,k){
- let life=[1,1,2,3,Math.max(3,Math.round((z.w<9?10:z.w<14?18:z.w<19?14:26+Math.floor((z.w-19)/5)*3)*z.n/4)),1,2][k]
+ let life=[1,1,2,3,z.solo?5+Math.floor(z.w/5)*2:Math.max(3,Math.round((z.w<9?10:z.w<14?18:z.w<19?14:26+Math.floor((z.w-19)/5)*3)*z.n/4)),1,2][k]
  let lane=k===4?(z.w===14?(z.bossMax?3:1):2):[1,3,0,4,2][z.id%5]
  z.B.push({k,id:z.id++,lane,h:life,m:life,d:0,walk:0,slow:0,hit:-4,next:z.time+3.4})
  if(k===4){z.bossMax+=life;z.bossHp+=life;emit(z,'boss')}
@@ -116,7 +117,7 @@ function answer(s,p,index,pool,scoreOnly=false){
  emit(z,'combo',{i:p.i,combo})
  for(let j=0;j<({3:1,5:2,7:3,10:5})[combo];j++)strike(z,target(z),p)
  }
- z.mana+=6+has(5)
+ z.mana+=(6+has(5))*(z.solo?2:1)
  if(z.mana>=100){
  z.mana-=100;let kind=z.ult++%4;emit(z,'ult',{kind})
  if(!kind)z.freeze=z.time+4
@@ -164,6 +165,7 @@ export function step(s,user,op,arg,now,pool){
  if(z.time-z.clear>=2){
  z.cleared=z.w+1
  if(s.N===z.cleared){finish(s);return true}
+ if(z.solo)z.hp=Math.min(100,z.hp+10)
  z.phase='rest';z.begin=z.time;dirty=true
  for(let v of s.players)v.offer=shuffle(z.cleared%5?[0,1,2,3,4,5]:[6,7,8]).slice(0,3)
  }
@@ -172,7 +174,7 @@ export function step(s,user,op,arg,now,pool){
  z.ev=z.ev.filter(e=>z.time-e.time<2)
  if(user&&!user.out&&arg.wave===z.w){
  if(op==='pick'&&z.phase==='rest'&&user.pick==null&&user.offer.includes(arg.skill)){pick(user,arg.skill);dirty=true}
- if(op==='answer'&&arg.turn===user.n&&Number.isInteger(arg.index)&&arg.index>=0&&arg.index<4&&z.phase==='fight'&&z.time-user.at>=(user.ok?.12:2)){
+ if(op==='answer'&&arg.turn===user.n&&Number.isInteger(arg.index)&&arg.index>=0&&arg.index<4&&z.phase==='fight'&&z.time-user.at>=(user.ok?.12:z.solo?1:2)){
  // A concurrent answer can arrive after the last kill. Grade the open
  // turn once, without another attack, charge, heal or extra kill.
  if(z.rem===0){

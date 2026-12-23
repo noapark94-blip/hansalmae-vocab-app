@@ -362,7 +362,7 @@ function finisher(p){
  spark(200+v*cos(a),219+v*sin(a)*.62,3+R(i)*6,f,a)
  }
  c.globalAlpha=1;end()
- for(let i=0;i<4;i++)shot(xs[i],307,200,215,p*1.35,i)
+ for(let i=0;i<4;i++)shot(xs.length===4?xs[i]:xs[Math.floor(i*xs.length/4)]+(i-1.5)*6,307,200,215,p*1.35,i)
  if(p<1){add();glow(200,215,94*s,f);end();if(!Z)star(200,215,34*s,p*5,gold)}
  if(Z&&p>.77&&p<1.59){
  add();c.globalAlpha=clip((1.59-p)*3)
@@ -391,7 +391,7 @@ function hero(i,x,y,size,hop=0,tilt=0){
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 function header(){
  box(0,0,400,61,0,'#11162e');box(0,59,400,2,0,accent())
- box(16,16,51,27,9,Z?'#196365':'#803846');txt('협동전',41,30,14,white)
+ box(16,16,51,27,9,Z?'#196365':'#803846');txt(game.z.solo?'1인전':'협동전',41,30,14,white)
  txt(title(),78,31,23,white,'left')
  
 }
@@ -418,6 +418,7 @@ function wrapLabel(value,x,y,width,size,weight,color,align){
  label(str.slice(cut).trim(),x,y+8.5,13,weight,color,align,width)
 }
 let panelKey='',visibleTurn=-1,queued=null,submittedAt=0
+function recovery(){return game.z.solo?1:2}
 function quiz(){
  const q=S.q,sel=S.answers[0]?.i,done=sel!=null,correct=done&&sel===q[5],age=S.elapsed,press=done?sin(PI*clip(age/.22)):0
  visibleTurn=r
@@ -430,9 +431,9 @@ function quiz(){
  label(r+1,93,456,17,800)
  label('정답 '+S.good+'개',132,456,13,650,'#516496','left')
  box(282,444,92,25,9,done?'#fff0ed':'#eff3fc')
- label(done?'재정비 '+max(0,2-age).toFixed(1)+'초':queued?'제출 대기':'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
+ label(done?'재정비 '+max(0,recovery()-age).toFixed(1)+'초':queued?'제출 대기':'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
  box(23,476,354,5,3,'#e8ecf4')
- if(done)box(23,476,354*clip(age/2),5,3,'#e77b6e')
+ if(done)box(23,476,354*clip(age/recovery()),5,3,'#e77b6e')
  const rev=game.settings.mode==='mixed'?r%2===1:game.reverse
  label(done?'오답  ·  정답 '+('ABCD'[q[5]]):rev?'한글 → 영어':'영어 → 한글',200,495,11.5,600,done?'#b83944':'#737f94')
  wrapLabel(q[0],200,520,338,25,820,'#182647','center')
@@ -521,19 +522,19 @@ function finishRun(a,w,P,kills){
  txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 웨이브 경신!':'도전 종료',200,175,34,gold,'center',ink,4)
  txt(w+'웨이브 돌파    ·    '+(game.win?'남은 성벽 '+game.hp+'%':(w+1)+'웨이브에서 성벽 붕괴'),200,211,16,white)
  P.forEach((p,i)=>{hero(i,xs[i],295,66,4*abs(sin(t*3+i)));txt(names[i]+'  '+p.g+'개',xs[i],315,14,white)})
- txt('팀 정답  '+P.reduce((v,p)=>v+p.g,0)+'개     ·     좀비  '+kills+'마리 처치',200,351,17,ice)
+ txt((game.z.solo?'정답  ':'팀 정답  ')+P.reduce((v,p)=>v+p.g,0)+'개     ·     좀비  '+kills+'마리 처치',200,351,17,ice)
  box(19,376,362,210,19,gr(375,211,'#30375d','#151d38'),'#63719e')
  let who=P[me]
  if(game.N){
- txt('우리 팀의 전투 기록',200,409,21,gold)
+ txt(game.z.solo?'1인 전투 기록':'우리 팀의 전투 기록',200,409,21,gold)
  P.forEach((p,i)=>{let y=448+i*36;txt(names[i]+(p.out?' · 퇴장':''),45,y,16,white,'left');txt(p.g+' / '+p.n+' 정답',352,y,16,ice,'right')})
- txt('합동 필살기  '+game.z.ult+'회',200,633,21,white)
+ txt((game.z.solo?'필살기  ':'합동 필살기  ')+game.z.ult+'회',200,633,21,white)
  }else{
- txt('주간 파티 랭킹',37,403,20,white,'left');txt(P.length+'인 · 같은 단어장',363,403,14,'#b9c5ed','right')
- if(!board.length)txt('전원 참여한 파티 기록이 아직 없어요',200,495,16,white)
+ txt(game.z.solo?'주간 1인 랭킹':'주간 파티 랭킹',37,403,20,white,'left');txt(P.length+'인 · 같은 단어장',363,403,14,'#b9c5ed','right')
+ if(!board.length)txt(game.z.solo?'첫 기록에 도전하세요':'전원 참여한 파티 기록이 아직 없어요',200,495,16,white)
  board.forEach((p,i)=>{let y=442+i*38,f=p.mine?gold:white
  if(f===gold)box(29,y-17,342,33,10,'#eab24e24','#fbc56188')
- txt((p.rank||i+1)+'위',44,y,16,f,'left');txt(p.name,103,y,17,f,'left');txt(p.score+' 웨이브',354,y,17,f,'right')})
+ txt((p.rank||i+1)+'위',44,y,16,f,'left');txt(game.z.solo?p.name.replace(/ 팀$/,''):p.name,103,y,17,f,'left');txt(p.score+' 웨이브',354,y,17,f,'right')})
  txt(me<0?'관전 종료':'생존 엠블럼',200,607,16,white)
  ;if(me>=0)[10,20,30,50].forEach((n,i)=>{c.save();let on=badges.includes(n);c.globalAlpha=on?1:.43;crest(57+i*95,650,.62,[ice,gold,'#e58bff',red][i],n);txt(on?'획득':'미달성',57+i*95,681,14,on?gold:white);end()})
  }
@@ -578,7 +579,7 @@ function unit(b,ef,freeze){
 }
 function party(P,hurt,ultFx){
  wall()
- for(let p of P){let i=p.i,x=xs[i],y=347,dt=t-p.at,ok=dt<1.2&&p.ok,err=!p.ok&&dt<2,jump=ok?sin(PI*clip(dt/.45)):0
+ for(let p of P){let i=p.i,x=xs[i],y=347,dt=t-p.at,ok=dt<1.2&&p.ok,err=!p.ok&&dt<recovery(),jump=ok?sin(PI*clip(dt/.45)):0
  if(ok||ultFx){add();seal(x,335,40,colors[i],t*2,.32,ultFx?.88:span(dt,0,.1,.42,.91));end()}
  hero(i,x,y,75,jump*15+hurt*5,-jump*.12+hurt*.13+.029*sin(t*2.2+i))
  if(ok&&dt<.65)burst(x,y-33,dt*1.58,colors[i],13,.69)
@@ -624,14 +625,14 @@ function upgrade(w,a,P){
  for(let i=0;i<4;i++)spark(-149+((dt*106+84*i)%299),i%2?-44:44,4+2*sin(t*6+i),white,t)}
  end()}
  if(choice>=0)tapFX(348,202+choice*102,(t-pickTime)*2.5)
- txt('우리 팀의 선택',21,487,17,white,'left');txt(P.filter(p=>p.pick!=null).length+' / '+P.filter(p=>!p.out).length,378,487,15,ice,'right')
+ txt(game.z.solo?'선택한 능력 · 성벽 10% 회복':'우리 팀의 선택',21,487,17,white,'left');txt(P.filter(p=>p.pick!=null).length+' / '+P.filter(p=>!p.out).length,378,487,15,ice,'right')
  for(let i=0;i<P.length;i++){let x=xs[i],k=P[i].pick,age=k==null?-1:i===me?t-pickTime:1,f=swatch[k]
  box(x-43,513,86,134,14,gr(513,134,'#303e62','#1a2646'),age>0?f:'#455373',1.2)
  if(age>0)glow(x,562,47,f+'58')
  hero(i,x-4,588,62,age>0?sin(clip(age*2.8)*PI)*10:0)
  if(age>0){emblem(x+22,535,k,.59*E(age*5));burst(x,553,age*1.9,f,14,.66)}
  txt(names[i],x,601,14,white);txt(age>0?titleOf(k,P[i].skills.filter(v=>v===k).length):P[i].out?'퇴장':'선택 중',x,628,13,age>0?f:'#acbbd7')}
- txt(w%5===4?'전설 능력   ·   생존 기록 '+(w+1)+'웨이브':'다음 웨이브   ·   좀비 '+(Math.round((12+2*w)*P.filter(p=>!p.out).length/4)+((w+2)%5===0||game.N===w+2?w===13?2:1:0))+'마리   ·   속도 +'+(w+1)*9+'%',200,688,16,gold)
+ txt(w%5===4?'전설 능력   ·   생존 기록 '+(w+1)+'웨이브':'다음 웨이브   ·   좀비 '+((game.z.solo?7+2*w:Math.round((12+2*w)*P.filter(p=>!p.out).length/4))+((w+2)%5===0||game.N===w+2?w===13?2:1:0))+'마리   ·   속도 +'+(w+1)*9+'%',200,688,16,gold)
  txt('다음 웨이브까지  '+max(0,Math.ceil(5-a))+'초',200,731,19,white);bar(41,755,318,9,1-a/5,mint)
 }
 function magic(ef,freeze,buff,ultFx,combo){
@@ -643,7 +644,7 @@ function magic(ef,freeze,buff,ultFx,combo){
  c.save();c.globalAlpha=alpha;add()
  seal(200,230,110*E(p*2.3),f,t*1.56,.58,alpha);seal(200,270,160*E(p*2.3),f,-t*1.4,.21,alpha)
  glow(200,230,113,f+'96');end()
- for(let i=0;i<4;i++)shot(xs[i],301,200,224,p*1.7,i)
+ for(let i=0;i<4;i++)shot(xs.length===4?xs[i]:xs[Math.floor(i*xs.length/4)]+(i-1.5)*6,301,200,224,p*1.7,i)
  burst(200,226,p-.52,f,48,1.85)
  if(j===2)for(let k=0;k<20;k++){let x=400*R(k+32),y=363-184*((p*.76+R(k))%1);glow(x,y,19,'#62ffbfaa');line(x-5,y,x+5,y,mint,3);line(x,y-5,x,y+5,mint,3)}
  end()
@@ -702,7 +703,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  bar(22,87,356,11,boss?h/cap:count/(z.total),boss?'#ff5c65':'#abed65')
  let msg='',col=ice
  if(combo?.combo===10){msg=''+names[combo.i]+' 10연속 정답  ·  메테오!';col=gold}
- else if(ultFx){msg='합동 필살기  ·  '+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
+ else if(ultFx){msg=(game.z.solo?'필살기  ·  ':'합동 필살기  ·  ')+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
  else if(last('boss')){msg=(w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕')+' 등장!  집중 공격';col='#ff9579'}
  else if(a<1.98)msg=['일반 좀비  ·  한 번에 처치','질주 좀비  ·  속도 +9%','방패 좀비  ·  두 번 공격','탱커 3타  ·  자폭 좀비 주의','중간 보스 출현'][w]||(game.N?'성벽 수비   ·   ':'무한 생존   ·   ')+(w+1)+'웨이브'
  else if(!count)msg='웨이브 수비 성공!'
@@ -718,15 +719,15 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  txt('관전 중',200,493,24,gold)
  P.forEach((p,i)=>{txt(names[i],62,562+51*i,18,white,'left');txt(p.g+' / '+p.n+' 정답',329,562+51*i,18,ice,'right')})
  }else{
- let p=P[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<2,sel=done?p.sel:null
+ let p=P[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<recovery(),sel=done?p.sel:null
  r=p.n-(done?1:0)+(answering?1:0)
  S={good:p.g,q:done?game.previous:answering?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
  quiz()
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
- if(count===0&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(0,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt('우리 팀 정답  '+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ if(count===0&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(0,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
- box(189,11,116,36,10,'#1c2947','#445778');txt('팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
+ box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
 }
 const accent=()=>ice,title=()=>"좀비 디펜스"
 let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=false,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
@@ -864,7 +865,7 @@ el.addEventListener('pointerdown',e=>{
  return
  }
  let index=floor((y-542)/60)
- if(x<20||x>380||index<0||index>=4||y-542-index*60>52||!z.rem||!p.ok&&t-p.at<2)return
+ if(x<20||x>380||index<0||index>=4||y-542-index*60>52||!z.rem||!p.ok&&t-p.at<recovery())return
  if(answering){
   if(!queued&&visibleTurn===p.n+1&&performance.now()-submittedAt>=150)queued={index,wave:z.w,turn:visibleTurn,prompt:game.next[0]}
  }else if(visibleTurn===p.n)submit(index)
