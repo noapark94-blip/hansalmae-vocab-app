@@ -488,7 +488,7 @@ function quiz(){
  label(r+1,93,456,17,800)
  label('정답 '+S.good+'개',132,456,13,650,'#516496','left')
  box(282,444,92,25,9,done?'#fff0ed':'#eff3fc')
- label(done?'재정비 '+max(0,recovery()-age).toFixed(1)+'초':queued?'제출 대기':'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
+ label(done?'재정비 '+max(0,recovery()-age).toFixed(1)+'초':queued?'판정 중':'웨이브 '+(game.z.w+1),328,457,13,750,done?'#bd3c41':'#43548a')
  box(23,476,354,5,3,'#e8ecf4')
  if(done)box(23,476,354*clip(age/recovery()),5,3,'#e77b6e')
  const rev=game.settings.mode==='mixed'?r%2===1:game.reverse
@@ -714,6 +714,18 @@ function magic(ef,freeze,buff,ultFx,combo){
  burst(x,257,(v-.085*j-.44)*1.4,gold,17,1.3)}
  add();seal(200,258,137,gold,t*2,.28,span(v,0,.3,1.1,1.69));end();burst(200,215,(v-.45)*.91,gold,60,2.1)
  }}
+function paintQuestion(z,B){
+ let p=game.players[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<recovery(),sel=done?p.sel:null
+ const ahead=game.ahead||[]
+ // Do not offer questions beyond the remaining hits at the end of a wave.
+ const hits=z.rem+B.reduce((sum,b)=>sum+max(0,b.h-1),0)
+ const offset=answering?min(1+min(buffered.length,ahead.length),max(0,hits-1)):0
+ r=p.n-(done?1:0)+offset
+ queued=inFlight?.turn===r?inFlight:buffered.find(b=>b.turn===r)||null
+ S={good:p.g,q:done?game.previous:offset>1?ahead[offset-2]:offset===1?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
+ quiz()
+ return {done,dt,sel}
+}
 function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const z=game.z
  if(stage==='rest'){scene();upgrade(w,a,P);return}
@@ -728,6 +740,16 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  }
  for(let b of sorted)unit(b,ef,freeze)
  party(P,hit,ultFx)
+ // Begin charging immediately. Only the server can trigger the hit or award points.
+ if(me>=0&&answering){
+  const dt=(performance.now()-lastTap)/1000,x=xs[me],y=303
+  add();glow(x,y,20+5*sin(dt*14),'#85ddff85')
+  for(let i=0;i<3;i++){
+   const a=dt*6+i*PI*2/3
+   spark(x+19*cos(a),y+13*sin(a),3,ice,a)
+  }
+  end()
+ }
  for(let e of ef){
  let dt=t-e.time,b=B.find(b=>b.id===e.id);if(!b||dt>1)continue
  let [x,y,k]=pos(b),delay=b.k===4?.46:.26;y-=k*43
@@ -776,15 +798,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  txt('관전 중',200,493,24,gold)
  P.forEach((p,i)=>{txt(names[i],62,562+51*i,18,white,'left');txt(p.g+' / '+p.n+' 정답',329,562+51*i,18,ice,'right')})
  }else{
- let p=P[me],dt=t-p.at,done=p.at>0&&!p.ok&&dt<recovery(),sel=done?p.sel:null
- const ahead=game.ahead||[]
- // Do not offer questions beyond the remaining hits at the end of a wave.
- const hits=z.rem+B.reduce((sum,b)=>sum+max(0,b.h-1),0)
- const offset=answering?min(1+min(buffered.length,ahead.length),max(0,hits-1)):0
- r=p.n-(done?1:0)+offset
- queued=inFlight?.turn===r?inFlight:buffered.find(b=>b.turn===r)||null
- S={good:p.g,q:done?game.previous:offset>1?ahead[offset-2]:offset===1?game.next:game.q,start:p.at,limit:10,answers:{0:{i:sel}},elapsed:dt,lock:null}
- quiz()
+ const {done,dt,sel}=paintQuestion(z,z.B)
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
  if(!z.rem&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+P.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
@@ -838,11 +852,23 @@ async function request(op,args={}){
  if(/종료된 방|만료된 방|참여 중인 방|로그인/.test(feedback)){stopped=true;setTimeout(leaveNow,1100)}
  }finally{if(op==='poll')loadingPoll=false;else{
  pending=answering=false;inFlight=null
- const saved=buffered.shift();queued=null
- if(accepted&&op==='answer'&&saved&&!stopped&&!exitPrompt&&game.stage==='playing'&&game.z.phase==='fight'&&game.z.rem&&game.z.w===saved.wave&&game.players[me]?.ok&&game.players[me].n===saved.turn&&game.q.every((v,i)=>v===saved.question[i])){
-   submit(saved.index)
- }else buffered.length=0
+ queued=null
+ if(accepted&&op==='answer')drainAnswers()
+ else buffered.length=0
  }}
+}
+// Keep already tapped answers through wrong-answer cooldown. Revalidate each
+// question before sending it. Never carry inputs into a different wave.
+function drainAnswers(){
+ const saved=buffered[0],p=game.players[me]
+ if(!saved||pending)return
+ if(stopped||exitPrompt||game.stage!=='playing'||game.z.phase!=='fight'||!game.z.rem||game.z.w!==saved.wave||p.n!==saved.turn||!game.q.every((v,i)=>v===saved.question[i])){
+  buffered.length=0
+  return
+ }
+ if(!p.ok&&game.z.time+(performance.now()-readyAt)/1000-p.at<recovery())return
+ buffered.shift()
+ submit(saved.index)
 }
 // Keep the original canvas on fast devices. Adapt only after sustained
 // frame misses and use a longer recovery window to avoid oscillation.
@@ -864,10 +890,13 @@ function adaptCanvas(gap){
  panelKey=""
  el.width=compact?min(baseWidth,me<0?500:600):baseWidth;el.height=el.width*2
 }
+const walking=new Map()
+let lastWave=-1
 function frameLoop(ms){
  if(stopped)return
  requestAnimationFrame(frameLoop)
  if(document.hidden)return
+ if(buffered.length&&!pending)drainAnswers()
  if(!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
  }
@@ -883,7 +912,9 @@ function frameLoop(ms){
  else {c.save();c.beginPath();c.rect(0,0,400,427);c.clip()}
  box(0,0,400,partial?427:800,0,ink)
  // Keep the visual clock moving on slow links, while hits and turns stay server-owned.
- t=clock=max(min(clock,z.time+.35),z.time+max(0,min(1.6,age)));u=0
+ const ageNow=max(0,age)
+ // Keep the animation clock monotonic when a delayed snapshot arrives.
+ t=clock=max(clock,z.time+min(3,ageNow));u=0
  names=game.players.map(p=>p.name.slice(0,4));xs=names.length===4?[57,152,248,343]:names.map((_,i)=>200+96*(i-(names.length-1)/2))
  if(!loaded||remaining>0){
  if(loaded){
@@ -899,9 +930,23 @@ function frameLoop(ms){
  board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
  }else{
+ if(lastWave!==z.w){walking.clear();lastWave=z.w}
+ for(const id of walking.keys())if(!z.B.some(b=>b.id===id))walking.delete(id)
  let B=z.B.map(b=>{
- let step=b.h&&z.time>=z.freeze?max(0,t-z.time)*z.speed*(z.time<b.slow?.5:1):0
- return {...b,d:min(1,b.d+step/[6.1,3.9,6.8,7.2,8,4.9,7][b.k]),walk:b.walk+step}
+ // Integrate freeze and slow separately. Ease network corrections instead
+ // of stepping backwards on the next snapshot. Never change server state.
+ const from=max(z.time,z.freeze||0),until=min(t,z.time+3)
+ const slow=max(0,min(until,b.slow||0)-from)
+ const step=b.h?max(0,until-from-slow*.5)*z.speed:0
+ const prev=walking.get(b.id),travel=[6.1,3.9,6.8,7.2,8,4.9,7][b.k]
+ let walk=b.walk+step,d=min(1,b.d+step/travel)
+ if(prev&&gap<300&&b.h&&t>=z.freeze&&b.d<1){
+  const limit=max(.001,gap/1000)*z.speed*1.6
+  walk=max(prev.walk,min(walk,prev.walk+limit))
+  d=max(prev.d,min(d,prev.d+limit/travel))
+ }
+ walking.set(b.id,{walk,d})
+ return {...b,d,walk}
  })
  show(z.phase,z.w,t-z.begin,z.hp,z.mana,z.ult,game.players,B,z.ev,z.kills,z.freeze,z.buff)
  }
@@ -946,6 +991,8 @@ el.addEventListener('pointerdown',e=>{
   const question=buffered.length?game.ahead?.[buffered.length-1]:game.next
   if(question)buffered.push({index,wave:z.w,turn:visibleTurn,question})
  }else submit(index)
+ // Paint the new question in this input task, even if the scene misses a frame.
+ paintQuestion(z,z.B)
 })
 // A slow avatar must not delay the first playable question.
 game.players.forEach(async(p,i)=>{
