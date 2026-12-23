@@ -58,7 +58,7 @@ function deal(s,p,pool){
  const opts=shuffle([target,...wrong(row,pool,rev?'korToEng':'engToKor',shuffle)])
  if(opts.length!==4)fail('단어장에 서로 다른 뜻이 부족해요.')
  p.serial++
- return [k,[rev?row.meaning:row.word,...opts,opts.indexOf(target)],rev]
+ return [k,[rev?row.meaning:row.word,...opts,opts.indexOf(target)],rev,[Math.random(),Math.random()]]
 }
 const emit=(z,type,data={})=>z.ev.push({time:z.time,type,...data})
 function wave(s){
@@ -102,6 +102,7 @@ function preload(s,p,pool){
  while(p.ahead.length<2)p.ahead.push(deal(s,p,pool))
 }
 function answer(s,p,index,pool,scoreOnly=false){
+ const [extra,splash]=p.card[3]??[Math.random(),Math.random()]
  const z=s.z,b=target(z),ok=p.card[1][5]===index
  p.n++;p.at=z.time;p.sel=index;p.ok=ok
  p.previous=ok?null:p.card[1]
@@ -117,8 +118,8 @@ function answer(s,p,index,pool,scoreOnly=false){
  if(has(1)){b.slow=z.time+1+has(1);if(has(1)>=3)for(let x of z.B)x.slow=z.time+1.6}
  strike(z,b,p,1+([3,4].includes(b.k)?has(4):0))
  if(has(3)&&p.g%5===0)z.hp=Math.min(100,z.hp+2*has(3))
- if(Math.random()<.15*has(0))strike(z,target(z),p,has(0)>=3?2:1)
- if(Math.random()<.24*has(2))strike(z,z.B.find(x=>x.h&&Math.abs(x.lane-b.lane)<2&&x!==b),p)
+ if(extra<.15*has(0))strike(z,target(z),p,has(0)>=3?2:1)
+ if(splash<.24*has(2))strike(z,z.B.find(x=>x.h&&Math.abs(x.lane-b.lane)<2&&x!==b),p)
  let combo=p.combo%10||10
  if([3,5,7,10].includes(combo)){
  emit(z,'combo',{i:p.i,combo})
@@ -203,5 +204,7 @@ export function view(s,uid){
  const me=s.players.find(v=>v.uid===uid),z=s.z
  if(!z)return {}
  const {types,...combat}=z
- return {z:combat,offer:me?.offer||[],q:me?.card[1].slice(0,5),next:me?.next[1].slice(0,5),ahead:me?.ahead?.map(c=>c[1].slice(0,5))||[],reverse:me?.card[2],previous:me?.previous,record:me?.record||0,badges:me?.badges||[]}
+ // Only the player gets their own attack rolls, independent of the answer.
+ const rolls=me?[me.card,me.next,...(me.ahead||[])].map(c=>c?.[3]??null):[]
+ return {z:combat,rolls,offer:me?.offer||[],q:me?.card[1].slice(0,5),next:me?.next[1].slice(0,5),ahead:me?.ahead?.map(c=>c[1].slice(0,5))||[],reverse:me?.card[2],previous:me?.previous,record:me?.record||0,badges:me?.badges||[]}
 }
