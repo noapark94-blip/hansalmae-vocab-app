@@ -42,7 +42,7 @@ const html=fs.readFileSync('public/index.html','utf8');
 const dom=new JSDOM(['feedback','questionNumber','scoreText','progressBar','questionType','questionText','choices'].map(id=>'<div id="'+id+'"></div>').join(''),{runScripts:'outside-only'});
 const w=dom.window;
 w.eval(fs.readFileSync('public/quiz-choices.js','utf8'));
-Object.assign(w,{questions:[{type:'engToKor',data:rows[0]}],score:0,allWords:rows,currentIndex:0,currentTestContext:{},shuffleArray:same,setTimeout:()=>0,wrongAnswers:[]});
+Object.assign(w,{answered:false,freeTestStopped:false,questions:[{type:'engToKor',data:rows[0]}],score:0,allWords:rows,currentIndex:0,currentTestContext:{},shuffleArray:same,setTimeout:()=>0,wrongAnswers:[]});
 w.eval(html.slice(html.indexOf('    function showQuestion()'),html.indexOf('    async function stopFreeTest()')));
 w.showQuestion();
 const button=w.document.querySelector('.choice');
@@ -53,7 +53,16 @@ assert(button.classList.contains('correct'));
 const answer=w.questions[0].submittedAnswer;
 assert.equal(answer,rows[0].meaning);
 assert.equal(gradeEvidence([{word:rows[0].word,answer,type:'engToKor'}],rows).score,100);
-w.questions[0].type='korToEng'; w.showQuestion();
+// Re-entering the same question during feedback must not reset grading.
+w.showQuestion();
+assert.equal(w.document.querySelectorAll('.choice:enabled').length,0);
+w.selectAnswer(button,answer);
+assert.equal(w.score,1);
+assert.equal(w.wrongAnswers.length,0);
+assert.equal(w.questions[0].submittedAnswer,answer);
+// Start a fresh question to exercise the reverse direction.
+w.questions.push({type:'korToEng',data:rows[0]});
+w.currentIndex++; w.answered=false; w.showQuestion();
 assert.equal(w.document.getElementById('questionText').textContent,'불가능한');
 dom.window.close();
 console.log('PASS quiz labels, distractors, battle choices and original grading keys');
