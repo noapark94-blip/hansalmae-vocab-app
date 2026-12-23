@@ -15,15 +15,17 @@ function txt(s,x,y,z=15,f=white,al='center',stroke='',w=3){c.font=z+'px BattleJu
 const halos=new Map()
 function glow(x,y,r,f){
  if(!(r>0))return
- if(r<=70){
-  let sprite=halos.get(f)
+ if(r<=190){
+  const key=r<=70?f:f+'large'
+  let sprite=halos.get(key)
   if(!sprite){
-   sprite=document.createElement('canvas');sprite.width=sprite.height=96
-   const ctx=sprite.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48)
+   sprite=document.createElement('canvas');const dim=r<=70?96:256
+   sprite.width=sprite.height=dim
+   const ctx=sprite.getContext('2d'),g=ctx.createRadialGradient(dim/2,dim/2,0,dim/2,dim/2,dim/2)
    g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00')
-   ctx.fillStyle=g;ctx.fillRect(0,0,96,96)
+   ctx.fillStyle=g;ctx.fillRect(0,0,dim,dim)
    if(halos.size>=64)halos.delete(halos.keys().next().value)
-   halos.set(f,sprite)
+   halos.set(key,sprite)
   }
   c.drawImage(sprite,x-r,y-r,r*2,r*2);return
  }
@@ -41,13 +43,17 @@ function scene(){
  let y=Z?172:184
  let w=Z?425:491,h=Z?274:282
  if(!backdrop||backdrop.width!==el.width){
-  backdrop=document.createElement('canvas');backdrop.width=el.width;backdrop.height=Math.ceil(el.width*.84)
+  backdrop=document.createElement('canvas');backdrop.width=el.width;backdrop.height=Math.ceil(el.width*409/400)
   const bg=backdrop.getContext('2d'),scale=el.width/400
   bg.scale(scale,scale);bg.drawImage(world,0,519,900,603,200-w/2,y-.38*h,w,h)
+  const main=c
+  try{
+   c=bg
+   box(0,307,400,102,0,gr(307,38,'#10132600','#10152f'))
+   box(0,54,400,70,0,gr(54,70,'#10142ca0','#12162b00'))
+  }finally{c=main}
  }
  c.drawImage(backdrop,0,0,400,backdrop.height*400/el.width)
- box(0,307,400,102,0,gr(307,38,'#10132600','#10152f'))
- box(0,54,400,70,0,gr(54,70,'#10142ca0','#12162b00'))
  if(Z){
  glow(200+dx,171,33,'#78daff80')
  for(let k=0;k<4;k++)glow(145+40*k+16*sin(t*.7+k),179+4*k,49,'#8abefa30')
@@ -231,7 +237,27 @@ function ground(b,elapsed){
 const shoes=[
 // heel x, heel y, top, halfwidth, centre at knee
  [132,673,538,65,179],[672,674,570,61,671],[851,662,587,52,881],[1313,647,544,60,1346],[1813,682,598,45,1843]]
+// Reuse the same rounded limb texture at the exact angle and length.
+const segments=new Map()
 function segment(x,y,X,Y,width,color){
+ const length=Math.hypot(X-x,Y-y),size=min(256,max(16,Math.round(length/8)*8)),key=color+':'+width+':'+size
+ let tile=segments.get(key)
+ if(!tile){
+  const main=c,canvas=document.createElement('canvas')
+  const scale=.65,pad=width+7
+  canvas.width=Math.ceil(2*pad*scale);canvas.height=Math.ceil((size+2*pad)*scale)
+  try{
+   c=canvas.getContext('2d');c.scale(scale,scale);c.translate(pad,pad)
+   c.lineJoin=c.lineCap='round';paintSegment(0,0,0,size,width,color)
+  }finally{c=main}
+  tile={canvas,pad,scale};segments.set(key,tile)
+ }
+ const {canvas,pad,scale}=tile
+ at(x,y,-Math.atan2(X-x,Y-y))
+ c.drawImage(canvas,-pad,-pad,canvas.width/scale,length+2*pad)
+ end()
+}
+function paintSegment(x,y,X,Y,width,color){
  at(x,y,-Math.atan2(X-x,Y-y))
  const l=Math.hypot(X-x,Y-y)
  let g=c.createLinearGradient(-width,0,width,0)
@@ -243,7 +269,7 @@ function segment(x,y,X,Y,width,color){
 function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
  let [cx,base,L,H,hip,mid,foot,arm,ax,ay]=rigs[kind]
  let period=stepTime[kind],time=walk?walk.elapsed:t
- let phase=(time+(walk?walk.b.age*6:0))/period+i*.377,step=floor(phase),q=phase-step,run=kind===1,big=kind===3,royal=kind===4
+ let phase=(time+(walk?(walk.b.age||0)*6:0))/period+i*.377,step=floor(phase),q=phase-step,run=kind===1,big=kind===3,royal=kind===4
  let a=phase*PI,v=sin(a),stride=walk?1:.48
  let bounce=([35,53,26,37,19][kind]*(.22-sin(PI*q)**2)+13*sin(2*PI*q))*stride
  let tilt=sin(a-.44)*[.099,.10,.058,.073,.043][kind]
@@ -306,7 +332,31 @@ function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
  limb(U,kind+'arm',arm,ax,ay,(.055*v+.027*cos(a))+liftArm*[.38,.24,-.13,.48,-.32,.2,.32][style]-punch*.21,1.02+.019*cos(a)+punch*(style===2?.21:.06),1.02+.017*cos(a)+punch*.12)
  end();end()
 }
-function wall(){
+// Small, bounded canvas layers. Rebuild only on content, font or DPI changes.
+const hudLayers=new Map()
+function layer(id,key,x,y,w,h,paint){
+ const scale=el.width/400
+ let tile=hudLayers.get(id)
+ if(!tile||tile.scale!==scale){
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale)
+  tile={canvas,g:canvas.getContext('2d'),scale}
+  hudLayers.set(id,tile)
+ }
+ const {canvas,g}=tile
+ if(tile.key!==key){
+  const main=c
+  try{
+   c=g;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height)
+   c.setTransform(scale,0,0,scale,-x*scale,-y*scale)
+   c.lineJoin=c.lineCap='round'
+   paint();tile.key=key
+  }finally{c=main}
+ }
+ c.drawImage(canvas,x,y,canvas.width/scale,canvas.height/scale)
+}
+function wall(){layer('wall',xs.length,-10,324,420,75,paintWall)}
+function paintWall(){
  box(-10,339,420,60,0,gr(339,45,'#645880','#191933'))
  for(let x of xs){
  oval(x,346,42,11,'#090b21')
@@ -630,13 +680,22 @@ const ashCtx=ashLayer.getContext('2d'),fallen=new Map(),damageSeen=new Map()
  }
  g.putImageData(pixels,0,0)
 }
+// Recycle the transparent snapshots after a simultaneous kill.
+const ashPool=[]
+function releaseAsh(id){
+ const src=fallen.get(id)
+ if(!src)return
+ if(ashPool.length<12)ashPool.push(src)
+ fallen.delete(id)
+}
 function dissolve(b,kind,p){
  let src=fallen.get(b.id)
  if(!src){
-  src=document.createElement('canvas');src.width=256;src.height=288
+  src=ashPool.pop()
+  if(!src){src=document.createElement('canvas');src.width=256;src.height=288}
   const main=c
   try{
-   c=src.getContext('2d');c.setTransform(2,0,0,2,128,264)
+   c=src.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,256,288);c.setTransform(2,0,0,2,128,264)
    zombie(0,0,1,b.id,kind)
   }finally{c=main}
   fallen.set(b.id,src)
@@ -650,7 +709,7 @@ function dissolve(b,kind,p){
  c.drawImage(ashLayer,-64,-132,128,144)
  const royal=b.k===4,wide=royal||b.k===3?64:43
  c.save()
- for(let i=0;i<(compact?16:32);i++){
+ for(let i=0;i<32;i++){
   const n=b.id*53+i,start=.04+R(n+2)*.63,f=(p-start)/.33
   if(f<=0||f>=1)continue
   const x=wide*(R(n+13)-.5)+f*(12+26*R(n+31))+sin(6*f+n)*4
@@ -698,30 +757,6 @@ function strikeTrail(b,x,y,pose){
  end()
 }
 
-// Keep movement at display cadence. Reuse only the distant limb pose for a
-// second frame in crowds. Near, attacking and hit enemies stay full rate.
-const poses=new Map()
-function drawWalker(b,kind,pose){
- const draw=()=>zombie(0,0,1,b.id,kind,b.d<1?{elapsed:b.walk,b:{...b,age:0}}:null,pose)
- if(!b.cachedPose||b.k===4||pose.lift||pose.slam||t-b.hit<.4)return draw()
- let item=poses.get(b.id)
- if(!item){
-  if(poses.size>=32)return draw()
-  const canvas=document.createElement('canvas')
-  canvas.width=320;canvas.height=320
-  item={canvas,g:canvas.getContext('2d'),at:-10}
-  poses.set(b.id,item)
- }
- if(t-item.at>=.029){
-  const main=c
-  try{
-   c=item.g;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,320,320)
-   c.setTransform(2,0,0,2,160,276);c.lineJoin=c.lineCap='round'
-   draw();item.at=t
-  }finally{c=main}
- }
- c.drawImage(item.canvas,-80,-138,160,160)
-}
 function unit(b,ef,freeze){
  let [x,y,k]=pos(b),j=b.k,kind=[0,1,2,3,4,1,0][j],i=b.id
  let delay=ef.some(e=>e.id===i&&e.instant&&e.time===b.hit)?.055:j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.72:.59)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
@@ -741,7 +776,7 @@ function unit(b,ef,freeze){
  if(j>=5||j===4)glow(x,y-42*k,61*k,j===5?'#ff431eae':j===4?'#ffac2f99':'#b657ffd4')
  c.save();c.globalAlpha=(1-dead)*(.64+clip(b.d*3)*.36)
  at(x,y-dead*16-hit*4,(i%2?1:-1)*(.69*dead+.09*hit),k*(1-dead*.36))
- drawWalker(b,kind,pose)
+ zombie(0,0,1,b.id,kind,b.d<1?{elapsed:b.walk,b}:null,pose)
  if(j===5){oval(6,-48,13,13,'#361123',red,2);line(10,-61,15,-69,gold,3);spark(15,-69,7,gold,t*4);txt('!',6,-48,19,red)}
  if(j===6){seal(0,0,49,'#c891ff',t*3,.33,.95);path('M-19 -72L0 -123L14 -72Z','#6338aa','#d9c3ff',2);spark(-2,-90,7,gold,t)}
  if(t<freeze||t<b.slow){glow(0,-40,52,'#5eefffcc');spark(0,-30,15,white,t);path('M-20 0L-28 -34L-8 -16L-2 -53L9 -24L24 -35L21 0Z','#69ddff8a','#c8ffff',1)}
@@ -1005,9 +1040,9 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const byId=new Map(B.map(b=>[b.id,b]))
  if(stage==='rest'){scene();upgrade(w,a,P);return}
  for(const b of B){
-  if(b.h)fallen.delete(b.id)
+  if(b.h&&fallen.size)releaseAsh(b.id)
  }
- for(const key of fallen.keys())if(!byId.has(key))fallen.delete(key)
+ for(const key of fallen.keys())if(!byId.has(key))releaseAsh(key)
  for(const e of ef)if(e.type==='hurt'&&damageSeen.get(e.id)?.stamp!==e.time){
   const prev=damageSeen.get(e.id)
   if(prev&&e.time-prev.stamp<1)continue
@@ -1046,9 +1081,9 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
   if(!effects.has(e.id))effects.set(e.id,[])
   effects.get(e.id).push(e)
  }
- for(const id of poses.keys())if(!byId.has(id)||!byId.get(id).h)poses.delete(id)
+
  for(const b of sorted){
-  b.cachedPose=sorted.length>=7&&b.h&&b.d<.77
+
   unit(b,effects.get(b.id)||[],freeze)
  }
  party(P,hit,ultFx,impact)
@@ -1080,7 +1115,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  end()
  if(hp<50)for(let j=0;j<5;j++){at(8+j*96,340);path('M0 0L5 9L0 14L7 24L3 36M0 14L-6 18',null,'#0b1025',2);end()}
  if(hit||hp<=30){c.save();c.globalAlpha=hit*.61+(hp<=30?.35+.14*sin(5*t):0);box(0,65,400,322,0,gr(65,322,'#ff341755','#ff443300','#ff3319'));end()}
- header()
+ layer('top',game.z.solo,0,0,400,62,header)
  
  let count=max(0,z.rem-ef.filter(e=>e.local&&e.dead).length)+B.filter(b=>!b.h&&t-b.dead<(b.k===4?.46:.26)&&!effects.get(b.id)?.some(e=>e.instant&&e.dead)).length
  let h=boss?boss.h+ef.filter(e=>e.id===boss.id&&!e.instant&&e.num&&t-e.time<.46).reduce((s,e)=>s+e.num,0):0
@@ -1088,10 +1123,12 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(boss&&w===14){
  cap=z.bossMax;h=z.bossHp-ef.filter(e=>e.local&&e.k===4).reduce((n,e)=>n+e.num,0)+ef.filter(e=>e.k===4&&!e.instant&&e.num&&t-e.time<.46).reduce((v,e)=>v+e.num,0)
  }
+ layer('wave',[w,count,z.total,h,cap,!!boss].join('/'),10,64,380,42,()=>{
  box(12,65,376,39,12,'#101531ed','#ffffff38')
  txt((boss?(w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕'):'남은 좀비')+'   ·   WAVE '+(w+1)+(game.N?' / '+game.N:'   ∞'),25,77,14,white,'left')
  txt(boss?h+' / '+cap+' HP':count+' / '+(z.total)+'마리',375,77,14,white,'right')
  bar(22,87,356,11,boss?h/cap:count/(z.total),boss?'#ff5c65':'#abed65')
+ })
  let msg='',col=ice
  if(combo?.combo===10&&t-combo.time<1.8&&P[combo.i].at<=combo.time){msg=''+names[combo.i]+' '+(P[combo.i].combo||10)+'연속 정답  ·  메테오!';col=gold}
  else if(ultFx&&t-ultFx.time<1.8){msg=(game.z.solo?'필살기  ·  ':'합동 필살기  ·  ')+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
@@ -1103,20 +1140,24 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  else if(hp<=30){msg='위험!  성벽 내구도 '+hp+'%';col='#ff877e'}
  else if(last('shot')&&t-last('shot').time<.9)msg=names[last('shot').i]+'  ·  '+(last('shot').dead?'좀비 처치':'공격 성공')
  if(msg)ribbon(msg,124,col,.88)
+ layer('hp',hp,0,388,400,40,()=>{
  box(0,389,400,38,0,'#121831')
  txt('성벽 내구도',18,407,15,white,'left');bar(102,399,224,14,hp/100,hp<=30?red:ice);txt(hp+'%',380,407,15,white,'right')
+ })
  if(me>=0&&!exitPrompt)end()
  if(me<0){
  txt('관전 중',200,493,24,gold)
  P.forEach((p,i)=>{txt(names[i],62,562+51*i,18,white,'left');txt(p.g+' / '+p.n+' 정답',329,562+51*i,18,ice,'right')})
  }else{
- const {done,dt,sel}=paintQuestion(z,z.B)
+ const {done,dt,sel}=!count&&game.players[me].ok?{done:false}:paintQuestion(z,z.B)
  
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
  if(!count&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(z.rem?'마지막 공격 확인 중':w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+game.players.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
+ layer('charge',energy,188,10,118,38,()=>{
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
+ })
 }
 const accent=()=>ice,title=()=>"좀비 디펜스"
 let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=false,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
@@ -1187,18 +1228,18 @@ function drainAnswers(){
 }
 // Keep the original canvas on fast devices. Adapt only after sustained
 // frame misses and use a longer recovery window to avoid oscillation.
-let warmKind=0,pressure=0,stable=0,compact=false
+let nextDraw=0,warmKind=0,pressure=0,stable=0,compact=false
 const baseWidth=min(900,max(600,Math.round(el.clientWidth*min(devicePixelRatio||2,2.25)/4)*4))
 el.width=baseWidth;el.height=baseWidth*2
 function adaptCanvas(gap){
  if(gap<=0||gap>500)return
  if(!compact){
-  pressure=gap>40?pressure+1:max(0,pressure-.18)
-  if(pressure<4)return
+  pressure=gap>25?pressure+1:max(0,pressure-.25)
+  if(pressure<8)return
   compact=true
  }else{
-  stable=gap<=40?stable+gap:0
-  if(stable<16000)return
+  stable=gap<21?stable+gap:max(0,stable-300)
+  if(stable<4500||game.z.B.length>5)return
   compact=false
  }
  pressure=stable=0
@@ -1216,8 +1257,12 @@ function frameLoop(ms){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
  }
  const gap=ms-lastFrame
- if(gap<(compact||me<0||game.stage==="result"?30:15)&&lastTap<=lastFrame)return
- if(lastFrame>0)adaptCanvas(gap)
+ // Keep combat responsive even if the backing store is reduced. Carry the
+ // fractional deadline on 90/120 Hz displays rather than halving their rate.
+ const interval=game.stage==='result'?1000/30:1000/60
+ if(lastFrame>0&&ms+.8<nextDraw&&lastTap<=lastFrame)return
+ nextDraw=lastFrame<=0||ms-nextDraw>=interval-.8||ms+.8<nextDraw?ms+interval:nextDraw+interval
+ if(lastFrame>0&&game.stage==='playing'&&loaded&&game.z.phase==='fight'&&gap>=14)adaptCanvas(gap)
  lastFrame=ms
  const scale=el.width/400
  c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round';Z=1
@@ -1251,7 +1296,7 @@ function frameLoop(ms){
  board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
  }else{
- if(lastWave!==z.w){walking.clear();poses.clear();fallen.clear();damageSeen.clear();lastWave=z.w}
+ if(lastWave!==z.w){walking.clear();for(const id of fallen.keys())releaseAsh(id);damageSeen.clear();lastWave=z.w}
  const ids=new Set(z.B.map(b=>b.id))
  for(const id of walking.keys())if(!ids.has(id))walking.delete(id)
  let B=z.B.map(b=>{
@@ -1334,7 +1379,7 @@ game.players.forEach(async(p,i)=>{
  try{heroes[i]=await portrait(p.image)}
  catch{heroes[i]=await portrait(null).catch(()=>null)}
 })
-Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear()})
+Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear();hudLayers.clear()})
 Promise.all([world,U].map(img=>img.decode().catch(()=>{if(!img.naturalWidth)throw Error('image')}))).then(()=>loaded=true).catch(()=>{feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.'})
 requestAnimationFrame(frameLoop)
 </script>
