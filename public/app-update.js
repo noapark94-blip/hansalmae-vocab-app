@@ -205,7 +205,7 @@
 
   document.addEventListener('input',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.closest('#hsmSchoolVocabTeacherPanel,#hsmSchoolContentTeacherPanel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
   document.addEventListener('change',function(e){if(/teacher\.html/i.test(location.pathname)&&e.target.closest('.panel') && !e.target.closest('#hsmSchoolVocabTeacherPanel,#hsmSchoolContentTeacherPanel') && !e.target.matches('input[type=search]') && !/search|filter/i.test(e.target.id||''))window.hsmTeacherDirty_=true;});
-  window.addEventListener('beforeunload',function(e){if(window.hsmTeacherDirty_||document.querySelector('[data-school-draft]')){e.preventDefault();e.returnValue='';}});
+  window.addEventListener('beforeunload',function(e){if(window.hsmTeacherLogoutConfirmed_)return;if(window.hsmTeacherDirty_||document.querySelector('[data-school-draft]')){e.preventDefault();e.returnValue='';}});
   function start() {
     showAppliedMessage();
     registerServiceWorker();

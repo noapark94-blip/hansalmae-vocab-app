@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <script src="./app-dialogs.js?v=20261223-283"></script>
-  <script defer src="./winter-snow.js?v=20261223-283"></script>
+  <script src="./app-dialogs.js?v=20261223-284"></script>
+  <script defer src="./winter-snow.js?v=20261223-284"></script>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261223-283">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-chick-32.png?v=20261223-284">
   <title>시엔 선생님 시험 관리</title>
   <meta name="description" content="시엔입시전문학원 선생님용 단어시험 출제 및 학생 응시 현황 관리">
   <link rel="canonical" href="https://noapark94-blip.github.io/hansalmae-vocab-app/teacher.html">
@@ -1229,9 +1229,9 @@
 
 </style>
 <link rel="stylesheet" href="./ui-icons.css?v=1">
-<link rel="stylesheet" href="./teacher-modern.css?v=20261223-283">
-  <link rel="stylesheet" href="./app-dialogs.css?v=20261223-283">
-<link rel="stylesheet" href="./teacher-workspace.css?v=20261223-283">
+<link rel="stylesheet" href="./teacher-modern.css?v=20261223-284">
+  <link rel="stylesheet" href="./app-dialogs.css?v=20261223-284">
+<link rel="stylesheet" href="./teacher-workspace.css?v=20261223-284">
 </head>
 <body class="hsm-teacher-workspace">
   <main class="app">
@@ -1542,8 +1542,8 @@ protect	보호하다"></textarea>
     </div>
   </div>
 
-  <script src="./config.js?v=20261223-283"></script>
-  <script src="./app-update.js?v=20261223-283"></script>
+  <script src="./config.js?v=20261223-284"></script>
+  <script src="./app-update.js?v=20261223-284"></script>
   <script>
     const API_URL =
       window.HANSALMAE_CONFIG && window.HANSALMAE_CONFIG.apiUrl;
@@ -2109,6 +2109,7 @@ protect	보호하다"></textarea>
       $('#title').value = '';
       $('#directWordsText').value = '';
       clearAllStudents();
+      window.hsmTeacherDirty_ = false;
     }
 
     async function loadExamList() {
@@ -2448,11 +2449,13 @@ protect	보호하다"></textarea>
     }
 
     async function cancelExam(examId, title) {
-      const ok = (await HSMDialog.confirm(
-        `"${title || '이 시험'}"의 출제를 취소하시겠습니까?\n\n` +
-        '학생 시험 목록과 읽지 않은 알림에서 즉시 사라집니다.\n' +
-        '이미 제출된 시험 결과는 보존됩니다.'
-      ));
+      const ok = await HSMDialog.confirm({
+        title: '시험 출제를 취소할까요?',
+        message: `"${title || '이 시험'}"이 학생 시험 목록과 읽지 않은 알림에서 사라집니다. 이미 제출된 시험 결과는 보존됩니다.`,
+        action: '출제 취소하기',
+        cancel: '돌아가기',
+        danger: true
+      });
 
       if (!ok) return;
 
@@ -2734,8 +2737,16 @@ protect	보호하다"></textarea>
     }
 
     async function teacherLogout() {
-      const ok = (await HSMDialog.confirm('선생님 페이지에서 로그아웃할까요?'));
+      const dirty = window.hsmTeacherDirty_ || document.querySelector('[data-school-draft]');
+      const ok = await HSMDialog.confirm({
+        title: '선생님 페이지에서 로그아웃할까요?',
+        message: dirty ? '저장하지 않은 내용이 사라집니다.' : '다시 이용하려면 선생님 로그인이 필요합니다.',
+        action: dirty ? '저장하지 않고 로그아웃' : '로그아웃',
+        cancel: dirty ? '계속 작성하기' : '취소',
+        danger: !!dirty
+      });
       if (!ok) return;
+      window.hsmTeacherLogoutConfirmed_ = true;
 
       try {
         sessionStorage.clear();
@@ -2743,7 +2754,7 @@ protect	보호하다"></textarea>
         localStorage.removeItem('adminAuthenticated');
       } catch (ignore) {}
 
-      window.location.href = './index.html';
+      window.location.replace('./index.html');
     }
 
 
@@ -2855,13 +2866,13 @@ protect	보호하다"></textarea>
         .replaceAll("'", '&#039;');
     }
   </script>
-  <script src="./ui-icons.js?v=20261223-283"></script>
-<script src="./teacher-exam-live.js?v=20261223-283"></script>
-<link rel="stylesheet" href="./teacher-settings.css?v=20261223-283">
-<script src="./teacher-settings.js?v=20261223-283"></script>
-<link rel="stylesheet" href="./teacher-records.css?v=20261223-283">
-<script src="./teacher-records.js?v=20261223-283"></script>
-<script src="./teacher-enrollment.js?v=20261223-283"></script>
+  <script src="./ui-icons.js?v=20261223-284"></script>
+<script src="./teacher-exam-live.js?v=20261223-284"></script>
+<link rel="stylesheet" href="./teacher-settings.css?v=20261223-284">
+<script src="./teacher-settings.js?v=20261223-284"></script>
+<link rel="stylesheet" href="./teacher-records.css?v=20261223-284">
+<script src="./teacher-records.js?v=20261223-284"></script>
+<script src="./teacher-enrollment.js?v=20261223-284"></script>
 </body>
 </html>
 
