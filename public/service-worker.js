@@ -1,4 +1,4 @@
-const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261223-290';
+const BUILD_VERSION = new URL(self.location.href).searchParams.get('v') || '20261223-291';
 const CACHE_NAME = 'hansalmae-supabase-build-' + BUILD_VERSION;
 const versioned = function (path) {
   return path + '?v=' + encodeURIComponent(BUILD_VERSION);
@@ -45,6 +45,7 @@ const REQUIRED_ASSETS = [
   versioned('./exam-visuals.css'),
   versioned('./battle-chat.js'),
   versioned('./friend-battle.js'),
+  versioned('./zombie-ranking.js'),
   versioned('./friend-battle.css'),
   versioned('./app-dialogs.js'),
   versioned('./app-dialogs.css'),

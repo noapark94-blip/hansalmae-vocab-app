@@ -203,6 +203,7 @@
   setInterval(()=>{const account=who();if(account!==owner){owner=account;revision++;home=null;game=null;window.HSMBattleChat?.reset();searchResult=null;lastRewardSync='',lastIntroGame='';signature='';closeModal();root.classList.add('hidden');lastPoll=0;updateBadge();}refresh();tick();},500);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastPoll=0;refresh(true);}});
  }
+ window.hsmZombieRanking_=p=>p?api('zombieRanking',p):api('roomCatalog');
  window.hsmOpenFriendBattle_=open;
  window.hsmBattleInProgress_=()=>!!(active()&&live())||busy;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

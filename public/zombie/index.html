@@ -477,7 +477,7 @@ function finishRun(a,w,P,kills){
  glow(200,106,165,'#fb943955')
  for(let j=0;j<57;j++)spark(R(j)*400,800-(R(j+8)*800+t*28)%800,1+R(j)*3,gold,t+j)
  crest(200,98,1.25,gold,w)
- txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 기록 경신!':'생존 종료',200,175,34,gold,'center',ink,4)
+ txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 웨이브 경신!':'생존 종료',200,175,34,gold,'center',ink,4)
  txt(w+'웨이브 돌파    ·    '+(game.win?'남은 성벽 '+game.hp+'%':(w+1)+'웨이브에서 성벽 붕괴'),200,211,16,white)
  P.forEach((p,i)=>{hero(i,xs[i],295,66,4*abs(sin(t*3+i)));txt(names[i]+'  '+p.g+'개',xs[i],315,14,white)})
  txt('팀 정답  '+P.reduce((v,p)=>v+p.g,0)+'개     ·     좀비  '+kills+'마리 처치',200,351,17,ice)
@@ -488,10 +488,11 @@ function finishRun(a,w,P,kills){
  P.forEach((p,i)=>{let y=448+i*36;txt(names[i]+(p.out?' · 퇴장':''),45,y,16,white,'left');txt(p.g+' / '+p.n+' 정답',352,y,16,ice,'right')})
  txt('합동 필살기  '+game.z.ult+'회',200,633,21,white)
  }else{
- txt('주간 생존 랭킹',37,403,20,white,'left');txt('이번 주 TOP 4',363,403,14,'#b9c5ed','right')
+ txt('주간 파티 랭킹',37,403,20,white,'left');txt(P.length+'인 · 같은 단어장',363,403,14,'#b9c5ed','right')
+ if(!board.length)txt('전원 참여한 파티 기록이 아직 없어요',200,495,16,white)
  board.forEach((p,i)=>{let y=442+i*38,f=p.mine?gold:white
  if(f===gold)box(29,y-17,342,33,10,'#eab24e24','#fbc56188')
- txt((i+1)+'위',44,y,16,f,'left');txt(p.name,103,y,17,f,'left');txt(p.score+' 웨이브',354,y,17,f,'right')})
+ txt((p.rank||i+1)+'위',44,y,16,f,'left');txt(p.name,103,y,17,f,'left');txt(p.score+' 웨이브',354,y,17,f,'right')})
  txt(me<0?'관전 종료':'생존 엠블럼',200,607,16,white)
  ;if(me>=0)[10,20,30,50].forEach((n,i)=>{c.save();let on=badges.includes(n);c.globalAlpha=on?1:.43;crest(57+i*95,650,.62,[ice,gold,'#e58bff',red][i],n);txt(on?'획득':'미달성',57+i*95,681,14,on?gold:white);end()})
  }
