@@ -240,7 +240,7 @@ function segment(x,y,X,Y,width,color){
  line(-width*.7,0,-width*.7,l*.8,'#fff3dc38',6)
  end()
 }
-function zombie(x,y,k,i,kind=i%5,walk=null){
+function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
  let [cx,base,L,H,hip,mid,foot,arm,ax,ay]=rigs[kind]
  let period=stepTime[kind],time=walk?walk.elapsed:t
  let phase=(time+(walk?walk.b.age*6:0))/period+i*.377,step=floor(phase),q=phase-step,run=kind===1,big=kind===3,royal=kind===4
@@ -248,6 +248,10 @@ function zombie(x,y,k,i,kind=i%5,walk=null){
  let bounce=([35,53,26,37,19][kind]*(.22-sin(PI*q)**2)+13*sin(2*PI*q))*stride
  let tilt=sin(a-.44)*[.099,.10,.058,.073,.043][kind]
  let sway=-sin(a+.19)*[36,27,26,42,23][kind]*stride
+ const liftArm=pose?.lift||0,punch=pose?.slam||0,style=pose?.k??kind
+ const lean=punch*[.18,.29,.09,.19,.08,.25,.11][style]-liftArm*.1
+ tilt+=lean*(style===2?-1:1)
+ bounce+=punch*[47,68,29,78,16,58,32][style]-liftArm*[21,38,14,40,33,20,35][style]
  if(royal){at(x,y-3,0,k);add();seal(0,0,59,'#d08aff',t*1.6,.26,.81);end();end()}
  at(x,y,0,k)
  oval(0,0,31,5,'#08102b60')
@@ -299,7 +303,7 @@ function zombie(x,y,k,i,kind=i%5,walk=null){
  if(kind==0)torso=[0,0,H,0,H,426,128,426,112,488,0,488]
  if(kind==2)torso=[793,434,814,373,814,0,H,0,H,533,978,533,981,593,921,535,793,535]
  limb(U,kind+'body',torso,cx,hip)
- limb(U,kind+'arm',arm,ax,ay,(.055*v+.027*cos(a)),1.02+.019*cos(a),1.02+.017*cos(a))
+ limb(U,kind+'arm',arm,ax,ay,(.055*v+.027*cos(a))+liftArm*[.38,.24,-.13,.48,-.32,.2,.32][style]-punch*.21,1.02+.019*cos(a)+punch*(style===2?.21:.06),1.02+.017*cos(a)+punch*.12)
  end();end()
 }
 function wall(){
@@ -612,33 +616,136 @@ function pos(b){
  if(b.k===4){y=243+44*d;k=.95+.42*d}
  return [x,y,k]
 }
+// Reuse one noise field and one composite surface for every dissolving silhouette.
+const ashField=document.createElement('canvas'),ashLayer=document.createElement('canvas')
+ashField.width=128;ashField.height=288
+ashLayer.width=256;ashLayer.height=288
+const ashCtx=ashLayer.getContext('2d'),fallen=new Map(),damageSeen=new Map()
+{
+ const g=ashField.getContext('2d'),pixels=g.createImageData(128,288)
+ for(let y=0;y<288;y++)for(let x=0;x<128;x++){
+  const edge=y-144+sin(x*.17)*4+sin(x*.47+y*.13)*3+(R(x+128*y)-.5)*25
+  pixels.data[(y*128+x)*4+3]=255*smooth((edge+6)/12)
+ }
+ g.putImageData(pixels,0,0)
+}
+function dissolve(b,kind,p){
+ let src=fallen.get(b.id)
+ if(!src){
+  src=document.createElement('canvas');src.width=256;src.height=288
+  const main=c
+  try{
+   c=src.getContext('2d');c.setTransform(2,0,0,2,128,264)
+   zombie(0,0,1,b.id,kind)
+  }finally{c=main}
+  fallen.set(b.id,src)
+ }
+ const y=149-181*p,g=ashCtx
+ g.globalCompositeOperation='copy';g.drawImage(src,0,0)
+ g.globalCompositeOperation='source-atop';g.fillStyle='rgba(26,12,40,'+min(.9,p*1.6)+')';g.fillRect(0,0,256,288)
+ g.fillStyle='#ffab5d99';g.fillRect(0,2*y-12,256,25)
+ g.globalCompositeOperation='destination-out';g.drawImage(ashField,0,2*y-288,256,576)
+ g.globalCompositeOperation='source-over'
+ c.drawImage(ashLayer,-64,-132,128,144)
+ const royal=b.k===4,wide=royal||b.k===3?64:43
+ c.save()
+ for(let i=0;i<(compact?16:32);i++){
+  const n=b.id*53+i,start=.04+R(n+2)*.63,f=(p-start)/.33
+  if(f<=0||f>=1)continue
+  const x=wide*(R(n+13)-.5)+f*(12+26*R(n+31))+sin(6*f+n)*4
+  const Y=-5-start*135-f*(18+R(n+5)*38)
+  c.globalAlpha=sin(PI*f)
+  c.fillStyle=i%3===0?(royal?'#e7bcff':'#ffc37a'):i%3===1?'#33243f':'#806978'
+  const d=(1.4+R(n+19)*2.2)*(1-f*.7)
+  c.fillRect(x,Y,d,d*1.45)
+  if(i%6===0)glow(x,Y,6,royal?'#ce7affbb':'#ff792aaa')
+ }
+ end()
+}
+// The server owns damage. Anticipate contact, then play the impact exactly once.
+function attackPose(b,freeze){
+ const k=b.k
+ const age=t-(damageSeen.get(b.id)?.at??-10)
+ const reach=max(0,1-b.d)*[6.1,3.9,6.8,7.2,8,4.9,7][k]/game.z.speed
+ const wind=[.34,.22,.4,.53,.6,.38,.48][k]
+ const until=max(b.next-t,reach)
+ const lift=age<.52?1-smooth(age/.14):b.h&&t>=freeze?smooth(1-until/wind):0
+ const slam=span(age,0,.12,.17,k===3?.54:.44)
+ return {lift,slam,age,k}
+}
+function strikeTrail(b,x,y,pose){
+ const {k,age}=pose
+ if(age<0||age>.48)return
+ const p=clip(age/.16),fade=1-smooth((age-.13)/.35)
+ const tx=xs.reduce((a,v)=>abs(v-x)<abs(a-x)?v:a),ty=314
+ const f=['#ffa076','#ff5a52','#82d9ff','#ffb35c','#e19cff','#ff742b','#87ffbd'][k]
+ c.save();c.globalAlpha=fade
+ if(k===4||k===6){
+  const X=mix(x,tx,p),Y=mix(y-68,ty,p)-37*sin(PI*p)
+  glow(X,Y,24,f+'bb');spark(X,Y,9,white,age*14)
+  line(mix(x,tx,p*.76),mix(y-68,ty,p*.76)-30*sin(PI*p*.76),X,Y,f,3)
+ }else if(k===2||k===3||k===5){
+  if(k!==5)line(x,y-30,mix(x,tx,p),mix(y-30,ty,p),f+'88',6)
+  if(age>.08)oval(tx,ty+12,9+age*102,4+age*41,null,f,3*fade+.1)
+ }else{
+  for(let j=-1;j<=1;j++){
+   c.beginPath();c.moveTo(x-15+j*6,y-37)
+   c.quadraticCurveTo(mix(x,tx,p*.5)+21+j*6,y-7,mix(x,tx,p)+j*6,mix(y-37,ty,p))
+   c.lineWidth=k===1?2:3;c.strokeStyle=f;c.stroke()
+  }
+ }
+ end()
+}
+
 function unit(b,ef,freeze){
  let [x,y,k]=pos(b),j=b.k,kind=[0,1,2,3,4,1,0][j],i=b.id
- let delay=ef.some(e=>e.id===i&&e.instant&&e.time===b.hit)?.055:j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.71:.36)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
+ let delay=ef.some(e=>e.id===i&&e.instant&&e.time===b.hit)?.055:j===4?.46:.26,elapsed=t-b.dead,dead=b.h?0:clip((elapsed-delay)/(j===4?.72:.59)),hit=span(t-b.hit,delay-.06,delay+.02,delay+.09,delay+.3)
  if(dead>=1)return
+ const pose=attackPose(b,freeze)
+ if(dead>0){
+  at(x,y-5*dead,.035*dead,k)
+  dissolve(b,kind,dead);end()
+  if(j===5)strikeTrail(b,x,y,pose)
+  return
+ }
+ const thrust=pose.slam*[7,16,12,11,4,11,6][j]-pose.lift*4
+ y+=thrust;k*=1+thrust*.006
  if(j===4){let f=b.m>=25?'#ff5423':b.m>=18?'#6aefff':'#ce87ff'
  add();glow(x,y-77*k,95*k,f+'77');seal(x,y-68*k,63*k,f,-t*.63,1,.64);end()
  add();seal(x,y,60*k,gold,t*.83,.26,.79);end()}
  if(j>=5||j===4)glow(x,y-42*k,61*k,j===5?'#ff431eae':j===4?'#ffac2f99':'#b657ffd4')
  c.save();c.globalAlpha=(1-dead)*(.64+clip(b.d*3)*.36)
  at(x,y-dead*16-hit*4,(i%2?1:-1)*(.69*dead+.09*hit),k*(1-dead*.36))
- zombie(0,0,1,i,kind,b.d<1?{elapsed:b.walk,b:{...b,age:0}}:null)
+ zombie(0,0,1,i,kind,b.d<1?{elapsed:b.walk,b:{...b,age:0}}:null,pose)
  if(j===5){oval(6,-48,13,13,'#361123',red,2);line(10,-61,15,-69,gold,3);spark(15,-69,7,gold,t*4);txt('!',6,-48,19,red)}
  if(j===6){seal(0,0,49,'#c891ff',t*3,.33,.95);path('M-19 -72L0 -123L14 -72Z','#6338aa','#d9c3ff',2);spark(-2,-90,7,gold,t)}
  if(t<freeze||t<b.slow){glow(0,-40,52,'#5eefffcc');spark(0,-30,15,white,t);path('M-20 0L-28 -34L-8 -16L-2 -53L9 -24L24 -35L21 0Z','#69ddff8a','#c8ffff',1)}
  if(j===2&&b.h===1&&t-b.hit>.26){path('M3 -56L15 -41L10 -36L22 -21',null,'#f9d278',2);burst(18,-36,(t-b.hit-.26)*1.9,gold,12,.52)}
  if(hit){add();glow(0,-44,42*hit,'#ffddb7');end()}
  end();end()
+ strikeTrail(b,x,y,pose)
  if(j&&j!==4&&!dead&&b.front){
  let f=[white,red,ice,'#ffbc80',gold,'#ff8976','#d5afff'][j]
  let h=b.h+ef.filter(e=>e.id===i&&!e.instant&&e.num&&t-e.time<delay).reduce((v,e)=>v+e.num,0)
  if(h>0){at(x,y+5-31*smooth((b.d-.68)/.24),0,min(1,.77+b.d*.58));let wd=j===6?54:43;box(-wd/2,-7,wd,15,6,'#0b1028ed',f);txt(et[j]+' '+h,0,1,11.8,f);end()}}
 }
-function party(P,hurt,ultFx){
+function party(P,hurt,ultFx,impact=null){
  wall()
  for(let p of P){let i=p.i,x=xs[i],y=347,dt=t-p.at,ok=dt<1.2&&p.ok,err=!p.ok&&dt<recovery(),jump=ok?sin(PI*clip(dt/.45)):0
  if(ok||ultFx){add();seal(x,335,40,colors[i],t*2,.32,ultFx?.88:span(dt,0,.1,.42,.91));end()}
- hero(i,x,y,75,jump*15+hurt*5,-jump*.12+hurt*.13+.029*sin(t*2.2+i))
+ const age=impact?t-impact.time:9,near=impact&&impact.slot===i
+ const recoil=span(age,.055,.14,.18,.45)*(near?1:.28)
+ const side=impact&&impact.x>x?-1:1
+ hero(i,x+side*recoil*8,y+recoil*6,75,jump*15+recoil*3,-jump*.12+side*recoil*.20+.029*sin(t*2.2+i))
+ if(near&&age<.72){
+  const a=clip((age-.08)/.64)
+  if(a>0){
+   glow(x,y-36,43,'#ff472e77')
+   burst(x,y-34,a*1.9,'#ff613b',12,.57)
+   c.save();c.globalAlpha=1-smooth((a-.4)/.6)
+   txt('−'+impact.n+'%',x+24,y-53-24*E(a),17,'#ffab91','center','#541820',3);end()
+  }
+ }
  if(ok&&dt<.65)burst(x,y-33,dt*1.58,colors[i],13,.69)
  if(ok&&p.combo>1){let s=span(dt,0,.1,.82,1.12);c.save();c.globalAlpha=s;txt(p.combo+'연속',x,271-6*E(dt),14,gold,'center','#201535',3);end()}
  box(x-40,356,80,27,9,ok?'#12604b':err?'#93364c':'#313859',i===me?gold:'#8492b6',i===me?2:1)
@@ -828,7 +935,26 @@ function paintQuestion(z,B){
 function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const z=game.z
  if(stage==='rest'){scene();upgrade(w,a,P);return}
- let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=last('hurt'),hit=hurt?clip(1-(t-hurt.time)*2.7):0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
+ for(const b of B){
+  if(b.h)fallen.delete(b.id)
+ }
+ for(const key of fallen.keys())if(!B.some(b=>b.id===key))fallen.delete(key)
+ for(const e of ef)if(e.type==='hurt'&&damageSeen.get(e.id)?.stamp!==e.time){
+  const prev=damageSeen.get(e.id)
+  if(prev&&e.time-prev.stamp<1)continue
+  const b=B.find(v=>v.id===e.id)
+  if(!b)continue
+  const x=pos(b)[0],slot=xs.indexOf(xs.reduce((a,v)=>abs(v-x)<abs(a-x)?v:a))
+  damageSeen.set(e.id,{stamp:e.time,at:t,x,slot,n:e.n})
+ }
+ const strikes=[]
+ for(const [id,v] of damageSeen){
+  if(!B.some(b=>b.id===id))damageSeen.delete(id)
+  else if(t-v.at<.75)strikes.push(v)
+ }
+ const recent=strikes.sort((a,b)=>a.at-b.at).at(-1)
+ const impact=recent?{...recent,time:recent.at,n:strikes.filter(v=>abs(v.at-recent.at)<.04).reduce((n,v)=>n+v.n,0)}:null
+ let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=last('hurt'),hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
  c.save();c.translate(hit*sin(t*78)*3,hit*cos(t*63)*2);scene();aura(w,a)
  let sorted=B.slice().sort((a,b)=>a.d-b.d)
  let labels=[]
@@ -838,7 +964,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(b.front)labels.push([x,y])
  }
  for(let b of sorted)unit(b,ef,freeze)
- party(P,hit,ultFx)
+ party(P,hit,ultFx,impact)
  // Begin charging immediately. Only the server can trigger the hit or award points.
  if(me>=0&&answering&&!pendingGood()){
   const dt=(performance.now()-lastTap)/1000,x=xs[me],y=303
@@ -858,10 +984,10 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  line(px(i),py(i),px(i+1),py(i+1),gold,5);line(px(i),py(i),px(i+1),py(i+1),white,2)}end()}
  if(e.type==='shot')shot(xs[e.i],305,x,y,dt/delay,e.i)
  if(e.num&&!ef.some(o=>o.id===e.id&&o.time===e.time&&o.left<e.left)){
- burst(x,y,(dt-delay)*1.88,e.i<0?gold:colors[e.i],18,.88*k)
+ burst(x,y,(dt-delay)*2.5,e.i<0?gold:colors[e.i],e.dead?7:14,(e.dead?.48:.79)*k)
  if(dt>delay&&dt<delay+.51&&(b.k===4||ef.filter(z=>z.time===e.time&&z.num)[0]===e)){let s=dt-delay;c.save();c.globalAlpha=1-smooth((s-.27)*4)
  txt(e.dead?(b.k===4?'좀비왕 처치!':'처치'):b.k===2?'방패 파괴':'−'+e.num,x,y-37*s,16,e.dead?gold:white,'center',ink,3);end()}}
- if(e.type==='hurt')burst(x,300,dt*1.72,'#ff8439',21,1.21)
+
  }
  magic(ef,freeze,buff,ultFx,combo)
  end()
@@ -1015,7 +1141,13 @@ function frameLoop(ms){
  // Keep the visual clock moving on slow links, while hits and turns stay server-owned.
  const ageNow=max(0,age)
  // Keep the animation clock monotonic when a delayed snapshot arrives.
- t=clock=max(clock,z.time+min(3,ageNow));u=0
+ const targetTime=z.time+min(3,ageNow)
+ const dtFrame=min(.1,max(0,gap/1000))
+ // Ease small network jitter instead of stopping on every late poll.
+ if(remaining>0)clock=0
+ else if(targetTime-clock>.38||gap>350)clock=max(clock,targetTime)
+ else if(ageNow<3)clock=max(clock,min(z.time+3,clock+dtFrame*(1+max(-.22,min(.32,(targetTime-clock-dtFrame)*3)))))
+ t=clock;u=0
  names=game.players.map(p=>p.name.slice(0,4));xs=names.length===4?[57,152,248,343]:names.map((_,i)=>200+96*(i-(names.length-1)/2))
  if(!loaded||remaining>0){
  if(loaded){
@@ -1031,7 +1163,7 @@ function frameLoop(ms){
  board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
  }else{
- if(lastWave!==z.w){walking.clear();lastWave=z.w}
+ if(lastWave!==z.w){walking.clear();fallen.clear();damageSeen.clear();lastWave=z.w}
  for(const id of walking.keys())if(!z.B.some(b=>b.id===id))walking.delete(id)
  let B=z.B.map(b=>{
  // Integrate freeze and slow separately. Ease network corrections instead
@@ -1102,6 +1234,7 @@ game.players.forEach(async(p,i)=>{
  try{heroes[i]=await portrait(p.image)}
  catch{heroes[i]=await portrait(null).catch(()=>null)}
 })
-Promise.all([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard'),world.decode(),U.decode()]).then(()=>loaded=true).catch(()=>feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.')
+Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear()})
+Promise.all([world,U].map(img=>img.decode().catch(()=>{if(!img.naturalWidth)throw Error('image')}))).then(()=>loaded=true).catch(()=>{feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.'})
 requestAnimationFrame(frameLoop)
 </script>
