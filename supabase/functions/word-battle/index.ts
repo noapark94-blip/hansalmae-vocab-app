@@ -41,6 +41,14 @@ Deno.serve(async req=>{
   const raw=await req.text();if(raw.length>12000)throw new Error('요청이 너무 큽니다.');
   const body=JSON.parse(raw);const actor=await student(str(body.token));const action=str(body.action),p=body.payload||{};let result;
   if(action==='roomDragon')result=await dragon(admin,actor,p,rpc);
+  else if(action==='roomLobby'&&p.includeRaids===true){
+   const [base,raids]=await Promise.all([
+    rpc('battle_room_play',{p_actor:actor,p_action:'lobby',p_id:null,p_payload:{protocol:p.protocol}}),
+    dragon(admin,actor,{op:'list'},rpc).catch((e:Error)=>{console.error('Raid list',e.message);return null})
+   ]);
+   if(base.error)throw new Error(base.error);
+   result={...base,raids:raids||[],raidUnavailable:raids===null};
+  }
   else if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
   else if(action==='roomCreate'||action==='roomEdit'||action==='roomEditRematch'){
    if(str(p.title).length>40||str(p.password).length>32)throw new Error('방 이름은 40자, 비밀번호는 32자까지 입력해주세요.');
