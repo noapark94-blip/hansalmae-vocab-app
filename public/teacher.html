@@ -2912,7 +2912,12 @@ async function render(op='list',id){
  add(detail,'p',(row.mode==='zombie'?'최근 제출 간격':'기록된 응답 시간')+' (ms) · '+(e.ms||[]).map((x,i)=>(i+1)+'번 '+(x??'미측정')).join(' / '));
  for(const [action,title] of [['clear','정상 처리'],['exclude','랭킹 제외']]){
  if(row.decision===action)continue;
- add(card,'button',title).onclick=()=>{if(confirm(row.name+' 학생의 이 기록을 '+title+'할까요? 시험 점수와 경험치는 유지됩니다.'))render(action,row.id)}
+ add(card,'button',title).onclick=()=>{
+  card.querySelector('aside')?.remove();
+  const ask=add(card,'aside',row.name+' 학생의 이 기록을 '+title+'할까요? 시험 점수와 경험치는 유지됩니다.');
+  add(ask,'button','취소').onclick=()=>ask.remove();
+  add(ask,'button','확인').onclick=()=>render(action,row.id)
+ }
  }
  }
  next.disabled=rows.length<=30;prev.disabled=page===0;dlg.querySelector('small').textContent=(page+1)+'쪽';output.scrollTop=0;
