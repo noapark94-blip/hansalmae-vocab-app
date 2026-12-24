@@ -746,6 +746,12 @@ function aura(w,a){
 function pos(b,d=b.d){
  let x=200+(b.lane-2)*(39+39*d),y=187+99*d+(b.lane%2?5:0),k=(.46+.48*d)*[1,.95,1.03,1.21,1.49,1,1.04][b.k]
  if(b.k===4){y=243+44*d;k=.95+.42*d}
+ if(b.enter<1){
+  const far=1-b.enter
+  y-=far*(b.k===4?18:11)
+  x+=(200-x)*far*.1
+  k*=1-far*.19
+ }
  return [x,y,k]
 }
 // Reuse the noise field. Each active dissolve owns its composite until the next frame.
@@ -1012,11 +1018,31 @@ function magic(ef,freeze,buff,ultFx,combo){
   const fire=spellTile('fire',54,74,()=>{line(22,52,48,5,'#ff892988',6);glow(22,52,21,'#ff5719');oval(22,52,4,5,gold)})
   for(let j=0;j<15;j++)c.drawImage(fire,R(j)*420-32,55+((t*1.8+R(30+j))%1)*187,54,74)
  }
- if(combo?.combo===10){
+ if(combo?.combo===10&&t-combo.time<1.7){
+ const rock=spellTile('meteor',102,129,()=>{
+  const trail=c.createLinearGradient(30,98,78,4)
+  trail.addColorStop(0,'#fff3a1');trail.addColorStop(.35,'#ff8c23');trail.addColorStop(1,'#fc412000')
+  path('M17 94Q28 61 79 2L57 53L86 21L42 103Z',trail)
+  path('M25 91L63 34L43 79L56 65L38 99Z','#fff8c3dd')
+  glow(30,98,29,'#ff6024')
+  path('M18 96L26 86L37 87L43 96L39 106L28 111L19 105Z','#8a2819','#ffcb61',2)
+  path('M19 96L28 99L35 93L37 88M28 99L29 109M33 95L42 98',null,'#fff294',1.8)
+  path('M20 101Q28 114 41 102Q33 118 20 106Z','#fffbe3')
+  line(10,88,28,56,'#ffae56bb',2);line(49,92,69,54,'#ffdb76',1.5)
+ })
  let v=t-combo.time;for(let j=0;j<7;j++){let fall=clip((v-.085*j)*2.3),x=35+55*j+96*(1-fall),y=74+182*fall
- if(fall>0&&fall<1){line(x,y,x+25,y-49,'#ff951899',16);glow(x,y,35,'#ff8020');oval(x,y,8,10,gold);spark(x,y,13,white,t*7)}
- burst(x,257,(v-.085*j-.44)*1.4,gold,17,1.3)}
- add();seal(200,258,137,gold,t*2,.28,span(v,0,.3,1.1,1.69));end();burst(200,215,(v-.45)*.91,gold,60,2.1)
+ if(fall>0&&fall<1){
+  const scale=.67+.33*fall
+  c.drawImage(rock,x-30*scale,y-98*scale,102*scale,129*scale)
+  spark(x-5,y+7,6+2*sin(t*26+j),white,t*7)
+ }
+ const shock=(v-.085*j-.44)*3
+ if(shock>=0&&shock<1){
+  c.save();c.globalAlpha=1-shock
+  oval(x,257,12+36*E(shock),4+9*E(shock),null,'#ffbe53',2.6-2*shock);end()
+ }
+ burst(x,257,(v-.085*j-.44)*1.4,gold,12,1.3)}
+ add();seal(200,258,137,gold,t*2,.28,span(v,0,.3,1.1,1.69));end();burst(200,215,(v-.45)*.91,gold,48,2.1)
  }}
 // Use plain Korean labels for quizzes. The stored value is always the answer key.
 function cleanWord(value) {
@@ -1225,7 +1251,22 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
 
  for(const b of sorted){
 
-  unit(b,effects.get(b.id)||[],freeze)
+  if(b.enter<1){
+   // A target struck on spawn must be visible before the arrow lands.
+   if(b.hit>=0)b.enter=max(b.enter,smooth((t-b.hit)/.21))
+   const [x,y,k]=pos(b)
+   const haze=spellTile('mist',104,34,()=>{
+    const g=c.createRadialGradient(52,17,0,52,17,51)
+    g.addColorStop(0,'#c2ceef91');g.addColorStop(1,'#a6b6e200')
+    at(52,17,0,1,.32);c.fillStyle=g;c.translate(-52,-17);c.fillRect(0,-35,104,104);end()
+   })
+   c.save();c.globalAlpha=.12+.88*b.enter
+   unit(b,effects.get(b.id)||[],freeze)
+   c.globalAlpha=.78*sin(PI*b.enter)
+   const width=100*k*(1+b.enter)
+   c.drawImage(haze,x-width/2,y-22*k,width,30*k)
+   end()
+  }else unit(b,effects.get(b.id)||[],freeze)
  }
  party(P,hit,ultFx,impact)
  // Begin charging immediately. Only the server can trigger the hit or award points.
@@ -1377,6 +1418,7 @@ async function request(op,args={}){
  accepted=true
  if(op==='poll'&&answering&&next.players[me]?.n>game.players[me]?.n)return
  reconcile(next)
+ if(next.stage==='result')exitPrompt=false
  latest=max(ticket,latest);game=next;readyAt=performance.now();feedback=''
  if(op!=='poll')pollAt=readyAt+290
  }catch(e){
@@ -1494,8 +1536,11 @@ function frameLoop(ms){
   walk=max(prev.walk,min(walk,prev.walk+limit))
   d=max(prev.d,min(d,prev.d+limit/travel))
  }
- walking.set(b.id,{walk,d,ice:prev?.ice})
- return {...b,d,walk}
+ // Age from first sight, even when a poll delivers several enemies together.
+ const seen=prev?.seen??(b.d>.32?t-1:t)
+ walking.set(b.id,{walk,d,ice:prev?.ice,seen})
+ const enter=smooth((t-seen)/(b.k===4?.52:.38))
+ return {...b,d,walk,enter}
  })
  let frame=z,events=z.ev,players=game.players
  if(previews.size&&me>=0){
@@ -1511,13 +1556,22 @@ function frameLoop(ms){
  show(z.phase,z.w,t-z.begin,frame.hp,frame.mana,frame.ult,players,B,events,z.kills,frame.freeze,frame.buff)
  }
  if(game.stage!=='result'){
- if(z.phase!=='rest')layer('leave',true,310,7,84,43,()=>{box(312,9,80,39,11,'#1d2e4b');txt('나가기',352,30,16,ice)})
+ if(z.phase!=='rest'||!game.N){
+  const save=!game.N&&me>=0&&!game.players[me].out&&game.players[me].n>0
+  layer('leave',save,310,7,84,43,()=>{box(312,9,80,39,11,'#1d2e4b');txt(save?'기록 종료':'나가기',352,30,16,ice)})
+ }
  if(feedback||age>3) {box(14,105,372,38,10,ink);fit(feedback||'다시 연결 중',200,124,350,32,gold,14)}
  }
  if(exitPrompt){
  panelKey='';visibleTurn=-1;box(0,0,400,800,0,'#060822bf');box(27,311,346,163,19,'#243055',gold)
- txt('전투에서 나갈까요?',200,352,23)
- for(let i=0;i<2;i++){box(46+i*160,393,146,56,12,i?gold:'#435381');txt(i?'나가기':'계속하기',119+i*160,421,20,i?ink:white)}
+ const save=!game.N&&me>=0&&!game.players[me].out&&game.players[me].n>0
+ const waves=z.phase==='fight'&&!z.rem?z.w+1:z.cleared
+ txt(save?'기록을 남기고 나갈까요?':'전투에서 나갈까요?',200,save?337:352,22)
+ if(save){
+  txt(waves+'웨이브 돌파  ·  내 정답 '+game.players[me].g+'개',200,360,16,ice)
+  txt(z.solo?'중도 종료 시 추가 보상은 없어요':game.players.filter(p=>!p.out).length===2?'두 명 중 한 명이 나가면 도전이 종료돼요':'남은 팀원은 계속 플레이해요',200,380,14,white)
+ }
+ for(let i=0;i<2;i++){box(46+i*160,393,146,56,12,i?gold:'#435381');txt(i?(save?'저장 후 종료':'나가기'):'계속하기',119+i*160,421,20,i?ink:white)}
  }
 }
 window.raidExit=()=>{if(game.stage==='result')leaveNow();else exitPrompt=!exitPrompt}
@@ -1530,9 +1584,9 @@ el.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||stopped)return
  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}catch{}
  const rect=el.getBoundingClientRect(),x=400*(e.clientX-rect.left)/rect.width,y=800*(e.clientY-rect.top)/rect.height,z=game.z,p=game.players[me]
- if(exitPrompt){if(y>=393&&y<=449){exitPrompt=false;if(x>200){pending=true;request('leave')}}return}
+ if(exitPrompt){if(pending)return;if(y>=393&&y<=449){exitPrompt=false;if(x>200){pending=true;request('leave')}}return}
  if(game.stage==='result'){if(y>720)leaveNow();return}
- if(z.phase!=='rest'&&x>308&&y<58){exitPrompt=true;return}
+ if((z.phase!=='rest'||!game.N)&&x>308&&y<58){exitPrompt=true;return}
  if((pending&&!answering)||!loaded||!p||p.out||game.serverTime+(performance.now()-readyAt)/1000<game.start)return
  if(z.phase==='rest'){
  let i=floor((y-152)/102)
