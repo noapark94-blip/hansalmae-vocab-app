@@ -12,12 +12,13 @@ function plan(level,phase,turn){
 }
 function defense(s){
  const alive=live(s),n=alive.length,phase=s.boss/s.total
- const need=!s.mode&&phase<=.7&&n>=2?Math.ceil(2*n/3):0
+ const need=!s.mode&&phase<=.7?(s.level>=2?n:Math.ceil(2*n/3)):0
  const times=alive.map(p=>s.answers[p.id]).filter(a=>a?.ok).map(a=>a.when).sort((a,b)=>a-b)
  return {need,times,blocked:need>0&&times.length>=need,...plan(s.level,phase,s.turn)}
 }
 function raidHP(level,N,n,endless=false){
- if(endless)return Math.round(raidHP(level,20,n)*1.1)
+ if(n===1)return [1400,2000,2500,3100][level]
+ if(endless)return Math.round(raidHP(level,20,n)*1.32)
  // HP per player per question. Columns correspond to 2–8 active players.
  // Calibrated separately for the two supported lengths. Preserve legacy rooms.
  const per=N===20?[
@@ -40,7 +41,7 @@ function raidHP(level,N,n,endless=false){
 }
 function raidExtra(n){return [0,0,25,55,100,140,180,225,270][n]||0}
 function raidLoss(level,N,n,good,phase,endless){
- const scale=[.62,.94,1.26,1.60][level]*10/N*(endless?1.1:1)
+ const scale=[.62,.94,1.26,1.60][level]*10/N*(endless?1.32:1)
  const power=phase>.7?10:phase>.4?16:23
  let raw=power*(1-good/n)+(good?0:6)
  if(phase<=.15)raw+=9
@@ -117,9 +118,9 @@ function resolveRound(s,now){
  a.extra=all?Math.min(raidExtra(n),available):0
  a.hit=Math.min(a.hit,available-a.extra)
  s.boss-=a.hit+a.extra
- if(s.boss&&!all&&!blocked)a.loss=Math.min(s.hp,raidLoss(s.level,s.N,n,good,a.phase,s.settings?.endless))
+ if(s.boss&&good<n&&!blocked)a.loss=Math.min(s.hp,raidLoss(s.level,s.N,n,good,a.phase,s.settings?.endless))
  if(a.loss&&['combo','inferno'].includes(a.guard.kind))a.loss=Math.min(s.hp,Math.ceil(a.loss*1.15))
- a.combo=a.guard.kind==='combo'&&!all&&s.boss>0
+ a.combo=a.guard.kind==='combo'&&good<n&&s.boss>0
  a.blocked=blocked
  s.hp=Math.max(0,s.hp+a.heal-a.loss)
  let left=live(s).length
@@ -129,8 +130,9 @@ function resolveRound(s,now){
  }
  a.after=s.hp;a.afterBoss=s.boss;a.remaining=s.army.length
  s.lock=Math.max(now+.4,s.start+1.45);s.log.push(a)
- s.end=s.hp===0||left<2||(!s.mode&&s.boss===0)||(!s.settings?.endless&&s.turn+1===s.N)
- if(s.end)s.win=s.hp>0&&left>=2&&(s.mode===1||s.boss===0)
+ const minimum=s.size===1?1:2
+ s.end=s.hp===0||left<minimum||(!s.mode&&s.boss===0)||(!s.settings?.endless&&s.turn+1===s.N)
+ if(s.end)s.win=s.hp>0&&left>=minimum&&(s.mode===1||s.boss===0)
 }
 function advance(s,now){
  if(s.stage!=='playing')return
@@ -251,7 +253,7 @@ function transition(s,uid,name,op,p,now){
   if(op==='kick'&&!user.id&&Number.isInteger(p.target)&&p.target>0){s.players=s.players.filter(v=>v.id!==p.target);return true}
   if(op==='ready'){user.ready=!!p.ready;return true}
   if(op==='start'&&!user.id){
-   if(s.players.length<(s.settings?.game==='zombie'&&s.size===1?1:2)||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
+   if(s.players.length<(s.size===1?1:2)||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail(s.size===1?'준비 완료 후 시작해주세요.':'두 명 이상 모두 준비해야 해요.')
    if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now)
    else{
     s.entry={deadline:now+40,ready:{}}
@@ -294,7 +296,7 @@ export async function dragon(db,uid,p,rpc){
   const isZ=old?old.settings.game==='zombie':p.game==='zombie'
   // Keep the 20-round combat baseline independent of actual turns played.
   if(!isZ)N=20
-  if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(isZ?1:2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
+  if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(1,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
   if(isZ)zombie.validate(book,fromDay,toDay,N,size)

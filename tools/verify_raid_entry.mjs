@@ -22,3 +22,22 @@ for(let n=2;n<=8;n++){
  for(let i=0;i<n;i++){assert.equal(show(s,'u'+i,120).q,null);assert.equal(show(s,'u'+i,121).q.length,5)}
  console.log('PASS',n)
 }
+{
+ const s={...fresh(0,2,1,20,10),settings:{game:'dragon',endless:true},pool:Array.from({length:15},(_,i)=>({word:'w'+i,meaning:'뜻'+i}))}
+ s.players.push(member(s,'host','solo'))
+ s.watch.push('viewer')
+ assert.throws(()=>transition(s,'guest','','join',{},99))
+ transition(s,'host','','start',{},100)
+ transition(s,'viewer','','poll',{screenReady:true},101)
+ assert(s.entry)
+ transition(s,'host','','poll',{screenReady:true},102)
+ assert.equal(s.start,105.5)
+ assert.equal(show(s,'host',105).q,null)
+ assert.equal(show(s,'host',106).q.length,5)
+ for(let i=0;i<3;i++){
+  transition(s,'host','','poll',{},s.start+11)
+  transition(s,'host','','poll',{},s.lock+10)
+ }
+ assert(s.players[0].out&&!s.win&&s.stage==='result')
+ console.log('PASS solo entry and inactivity')
+}

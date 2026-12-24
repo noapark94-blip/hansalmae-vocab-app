@@ -41,7 +41,7 @@ const themes={
  all:['단어 대전','개인전부터 협동까지','./images/battle-faceoff-cien-v3.webp'],
  solo:['병아리 대축제','개인전 · 가장 많은 정답에 도전해요','./images/battle/festival.webp'],
  castle:['캐슬 배틀','팀전 · 함께 상대의 성을 무너뜨려요','./images/battle/citadel-v1.webp'],
- dragon:['드래곤 레이드','협동 · 각자 다른 단어로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp'],
+ dragon:['드래곤 레이드','1인 도전 · 2~8인 협동으로 화염룡 이그니를 쓰러뜨려요','./raid/world.webp'],
  zombie:['좀비 디펜스','1인 도전 · 2~4인 협동 · 단어를 맞혀 성벽을 지켜요','./zombie/gate.webp']
 };
 function gameBanner(){
@@ -253,7 +253,7 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(zombie&&!combat.N&&combat.me>=0)window.hsmZombiePlayed_?.();if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=311':'./raid/index.html?v=310';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=311':'./raid/index.html?v=312';frame.allow='autoplay';
  dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -677,7 +677,7 @@ function castleResults(me,place,tied,total){
    '<div class="cb-panorama">'+field+fireworks+'</div>'+comparison+awards+'</section>'+
    (state.forfeit?'<div class="cb-stopped">출제된 문제 '+total+'개 · 대전 중단으로 보상 없음</div>':'<div class="cb-personal">'+art(me)+'<div><b>'+esc(me?.name)+' · 개인 '+(place?(tied?'공동 ':'')+place+'위':'순위 없음')+'</b><small>정답 '+score+'/'+total+' · '+Math.round(score/Math.max(total,1)*100)+'% · '+((me?.ms||0)/1000).toFixed(1)+'초</small></div></div>');
 }
-function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,soloZ=room.settings.game==="zombie"&&room.capacity===1,ready=balanced&&members.length>=(soloZ?1:2)&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':soloZ?'혼자 도전할 준비가 됐어요':members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
+function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,soloRaid=isRaid(room)&&room.capacity===1,ready=balanced&&members.length>=(soloRaid?1:2)&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':soloRaid?(me?.ready?'혼자 도전할 준비가 됐어요':'준비 완료 후 시작해주세요'):members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.settings.game==='dragon'&&room.settings.level>=2?'강공격은 전원이 맞혀야 막아요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
 function farmScoreboard(members){return '<div class="br-farm-scoreboard" aria-label="'+(members.length===2?'대전 점수':'대전 현황')+'">'+(room.round===room.settings.count-1?'<strong>FINAL ROUND</strong>':members.length===2?'<strong>'+members[0].score+' <small>:</small> '+members[1].score+'</strong>':'<strong>'+members.length+'명 대전</strong>')+'</div>';}
 function players(){
  if(castleMode())return '<aside class="br-players cb-live">'+castleBoard()+'</aside>';
@@ -982,7 +982,7 @@ function polishCreateForm(){
   const panel=document.createElement(fold?'details':'div');panel.className='br-choice-panel'+(fold?' is-folded':'');field.append(panel);
   let summary;if(fold){summary=document.createElement('summary');panel.append(summary);panel.addEventListener('toggle',()=>{if(panel.open)form.querySelectorAll('details').forEach(other=>{if(other!==panel)other.open=false;});});}
   const choices=document.createElement('div');choices.className='br-choice-buttons '+(id==='brCapacity'?'is-capacity':id==='brSource'?'is-source':id==='brStart'||id==='brEnd'?'is-days':'');choices.setAttribute('role','group');choices.setAttribute('aria-labelledby',caption.id);panel.append(choices);
-  const draw=()=>{choices.replaceChildren();for(const opt of select.options){if(id==='brCapacity'&&($('brGame').value==='zombie'?+opt.value>4:+opt.value===1))continue;const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'&&$('brGame').value!=='zombie'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
+  const draw=()=>{choices.replaceChildren();for(const opt of select.options){if(id==='brCapacity'&&($('brGame').value==='zombie'?+opt.value>4:$('brGame').value!=='dragon'&&+opt.value===1))continue;const b=document.createElement('button');b.type='button';b.disabled=opt.disabled;b.textContent=clean(opt.textContent)+(id==='brCount'&&$('brGame').value!=='zombie'?'문제':'');b.className='br-choice'+(opt.selected?' is-selected':'');b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));draw();if(fold){panel.open=false;summary.focus();}};choices.append(b);}if(summary)summary.textContent=clean(select.selectedOptions[0]?.textContent||'선택');};
   if(id==='brStart'||id==='brEnd'){
    summary.setAttribute('aria-haspopup','dialog');
    summary.addEventListener('click',e=>{e.preventDefault();
@@ -1055,10 +1055,11 @@ async function createForm(editing=null){
    count.value=Array.from(count.options).some(o=>+o.value===desired)?desired:z?5:kind==='dragon'?0:10
    count.parentElement.hidden=kind==='dragon'
    $('brCountLabel').textContent=z?'웨이브 수':'문제 수'
-   const minSize=Math.max(z?1:2,editing?.members.filter(m=>!m.left).length||0)
+   const minSize=Math.max(kind==='normal'?2:1,editing?.members.filter(m=>!m.left).length||0)
    for(const o of cap.options)o.disabled=(z&&+o.value>4)||+o.value<minSize
    if(+cap.value<minSize)cap.value=String(minSize)
    if(z&&+cap.value>4)cap.value='4'
+   cap.parentElement.classList.toggle('br-dragon-cap',kind==='dragon')
    cap._drawChoices();count._drawChoices()
    $('brSeconds').parentElement.hidden=z
    prior=kind
@@ -1069,7 +1070,9 @@ async function createForm(editing=null){
   note.textContent=normalNote
   if(kind==='dragon'){
    const lv=+$('brLevel').value
-   note.textContent='문제 수 제한 없이 화염룡 또는 팀 체력이 0이 될 때까지 진행해요. 승리하고 정답률 50% 이상이면 기본 '+[100,160,240,360][lv]+' XP · '+[6,10,16,24][lv]+' P의 70~130%를 개인 피해량에 따라 받아요.'
+   const solo=cap.value==='1'
+   const rule=solo?'1인 도전 · 정답 하나로 방어해요. 합동 필살기는 없어요.':lv>=2?'강공격은 전원이 맞혀야 막아요.':'강공격은 참가자의 3분의 2 이상이 맞혀야 막아요.'
+   note.textContent=rule+' 문제 수 제한 없이 진행해요. 승리하고 정답률 50% 이상이면 '+(solo?'':'기본 ')+[100,160,240,360][lv]+' XP · '+[6,10,16,24][lv]+' P'+(solo?'를 받아요.':'의 70~130%를 개인 피해량에 따라 받아요.')
   }
   if(!z)return
   let a=$('brStart'),b=$('brEnd')
@@ -1200,6 +1203,7 @@ function init(){if(root||!$('mainApp'))return;const style=document.createElement
 .br-root .br-stage.br-raid-stage.br-zombie:before{content:"좀비 디펜스"}
 .br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie.br-seats-1{grid-template-columns:minmax(0,1fr);justify-items:center}
 .br-root .br-raid-stage.br-seats-1 .br-podium{width:120px}
+.br-create-sheet .br-dragon-cap .br-choice-buttons.is-capacity{grid-template-columns:repeat(4,minmax(0,1fr))}
 .br-create-sheet #brCount+.br-choice-panel .br-choice-buttons{display:flex;flex-wrap:wrap}
 .br-create-sheet #brCount+.br-choice-panel .br-choice{flex:1;padding-inline:3px;min-width:42px}
 .br-create-sheet .br-choice-field[hidden],.br-create-sheet #brDays[hidden]{display:none!important}
