@@ -1226,7 +1226,7 @@ function init(){if(root||!$('mainApp'))return;const style=document.createElement
 .br-root .br-wait-layout .br-stage.br-raid-stage:after,.br-raid-stage .br-grass-tuft,.br-raid-stage .br-farm-flower{display:none}
 .br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie{background-image:linear-gradient(0deg,#111934bd,#1119340a),url('./zombie/gate.webp');background-size:cover;background-position:center}
 .br-root .br-stage.br-raid-stage.br-zombie:before{content:"좀비 디펜스"}
-.br-root .br-wait-layout .br-stage.br-raid-stage.br-zombie.br-seats-1{grid-template-columns:minmax(0,1fr);justify-items:center}
+.br-root .br-wait-layout .br-stage.br-raid-stage.br-seats-1{grid-template-columns:minmax(0,1fr);justify-items:center}
 .br-root .br-raid-stage.br-seats-1 .br-podium{width:120px}
 .br-create-sheet .br-dragon-cap .br-choice-buttons.is-capacity{grid-template-columns:repeat(4,minmax(0,1fr))}
 .br-create-sheet #brCount+.br-choice-panel .br-choice-buttons{display:flex;flex-wrap:wrap}
