@@ -13,7 +13,7 @@ class Audio {
 }
 const sandbox={Audio,performance,window,document,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},caches:{open:async()=>({match:async()=>null,put:async()=>{}})},fetch:async u=>{fetches.push(u);return {ok:true,clone(){return this},arrayBuffer:async()=>new ArrayBuffer(1)}},Date,console};
 vm.runInNewContext(fs.readFileSync('public/battle-audio.js','utf8'),sandbox);const a=window.HSMBattleAudio,flush=()=>new Promise(r=>setImmediate(r));
-let r={id:'room',round:0,status:'waiting',me:'me',members:[{id:'me'}]};a.update(r,true);assert.equal(fetches.length,0);a.unlock();assert.equal(window.navigator.audioSession.type,'playback','iOS playback category set in gesture');await flush();assert.equal(fetches.length,6);assert(fetches.every(u=>u.includes('sound24/SFX/')));assert.equal(sources.length,0);
+let r={id:'room',round:0,status:'waiting',settings:{game:'solo'},me:'me',members:[{id:'me'}]};a.update(r,true);assert.equal(fetches.length,0);a.unlock();assert.equal(window.navigator.audioSession.type,'playback','iOS playback category set in gesture');await flush();assert.equal(fetches.length,6);assert(fetches.every(u=>u.includes('sound24/SFX/')));assert.equal(sources.length,0);
 r.status='playing';a.update(r,true);await flush();assert.equal(sources.filter(s=>s.loop).length,1);a.update(r,true);await flush();assert.equal(sources.length,1);
 r.revealUntil='future';r.choice='a';r.question={correctId:'a'};a.update(r,true);assert.equal(sources.length,2);a.update(r,true);assert.equal(sources.length,2,'no repeated poll sound');
 r={...r,round:1,revealUntil:null};a.update(r,true);r.revealUntil='future';r.choice='b';a.update(r,true);assert.equal(sources.length,3);
@@ -26,7 +26,18 @@ r.status='finished';a.update(r,true);assert(sources.at(-1).stopped);assert.equal
 r={...r,status:'playing',revealUntil:null,round:3};a.update(r,true);await flush();const interrupted=sources.at(-1);context.state='interrupted';context.onstatechange();assert(interrupted.stopped);
 context.state='running';context.onstatechange();await flush();assert.notEqual(sources.at(-1),interrupted);assert(sources.at(-1).loop);
 const before=resume;events.touchend({isTrusted:true,target:{closest:()=>true}});await flush();assert(resume>before);
-a.stop();delete window.navigator.audioSession;a.unlock();await flush();assert(resume>before,'unsupported audioSession does not block Android');
+a.stop();
+for(const game of ['solo','castle','dragon','zombie']){
+ const waiting={...r,id:game,settings:{game},status:'waiting',revealUntil:null};
+ const count=sources.length;
+ a.update(waiting,true);a.unlock();await flush();
+ assert.equal(sources.length,count,game+' waiting room must stay silent after unlock');
+ a.update({...waiting,status:'playing'},true);await flush();
+ assert.equal(sources.length,count+1);assert(sources.at(-1).loop);
+ a.update(waiting,true);await flush();assert(sources.at(-1).stopped,game+' return to waiting stops music');
+ a.stop();
+}
+delete window.navigator.audioSession;a.unlock();await flush();assert(resume>before,'unsupported audioSession does not block Android');
 assert(storage.has('hsmBattleAudio:v1'));assert(resume>0);console.log('PASS battle audio: gesture unlock, one loop, correct/wrong once, independent settings, visibility, finish stop, persistence');
 })().catch(e=>{console.error(e);process.exit(1)});
 

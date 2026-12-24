@@ -56,7 +56,7 @@ function update(r,visible,type,streak=0,fast=false){
  if(!visible||!r?.members?.some(m=>m.id===r.me&&!m.left)){if(mode)stop();return}
  const castle=r.settings?.game==='castle',m=castle?'Siege':'Sprint',playing=r.status==='playing';
  const same=previous===r.id&&round===r.round;
- scene(m,playing||!castle&&r.settings&&r.status==='waiting'?m:'');
+ scene(m,playing?m:'');
  previous=r.id;round=r.round;
  if(r.status==='finished'&&ending!==r.id){
  ending=r.id;
