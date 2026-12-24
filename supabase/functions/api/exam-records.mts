@@ -25,27 +25,32 @@ export function summarizeRecord(assignment: any, results: any[], exam: any, now=
     latestAt:latest?.submitted_at||null,attempts:sorted.length,passingScore:cutoff,
     grade:assignment.assigned_grade||recordGrade(assignment.profiles),gradeEstimated:!assignment.assigned_grade,
     overdue:['missing','failed','retake','progress'].includes(state)&&!!exam.ends_at&&Date.parse(exam.ends_at)<now,
-    retakeEligible:exam.status==='active'&&assignment.status==='completed'&&!!latest};
+    retakeEligible:assignment.profiles?.enabled!==false&&exam.status==='active'&&assignment.status==='completed'&&!!latest};
 }
 export async function examRecords(admin:any, action:string, payload:any={}) {
   if(action==='teacherRequestRecordRetakes') {
     const ids=Array.isArray(payload.userIds)?[...new Set(payload.userIds)]:[];
     if(!ids.length||ids.length>500) throw new Error('재시험 대상 학생을 선택해주세요.');
+    const {data:eligible,error:checkError}=await admin.from('exam_assignments').select('user_id,profiles!inner(enabled)').eq('exam_id',payload.examId).eq('status','completed').eq('profiles.enabled',true).in('user_id',ids);
+    if(checkError)throw checkError;
+    if(eligible.length!==ids.length)throw Error('대상 학생의 상태가 변경됐습니다. 새로고침 후 확인해주세요.');
     const {data,error}=await admin.rpc('request_exam_record_retakes',{p_exam_id:payload.examId,p_user_ids:ids,p_deadline:payload.deadline||null});
     if(error)throw error;
-    return data;
+    return {...data,message:data.count+"명에게 재시험을 지정했습니다."};
   }
   if(action==='teacherGetRecordHistory') {
     if(!payload.userId)throw new Error('학생을 선택해주세요.');
     const {data:student,error}=await admin.from('profiles').select('id,student_id,display_name,base_grade,base_year').eq('id',payload.userId).eq('role','student').single();
     if(error)throw error;
     const page=Math.max(0,Math.floor(Number(payload.page)||0));
-    let q=admin.from('test_results').select('id,teacher_exam_id,score,attempt,submitted_at,correct_count,question_count,raw_result,teacher_exams(title,passing_score)',{count:'exact'})
+    let q=admin.from('test_results').select('id,teacher_exam_id,score,points,attempt,submitted_at,correct_count,question_count,raw_result,teacher_exams(title,passing_score)',{count:'exact'})
       .eq('user_id',payload.userId).eq('test_kind','teacher');
     if(payload.examId)q=q.eq('teacher_exam_id',payload.examId);
     const {data,error:historyError,count}=await q.order('submitted_at',{ascending:false}).order('id').range(page*20,page*20+19);
     if(historyError)throw historyError;
-    return {success:true,student,results:data||[],hasMore:(page+1)*20<(count||0)};
+    const {data:logs,error:xpError}=data?.length?await admin.from('experience_logs').select('test_id,earned_xp').eq('user_id',payload.userId).in('test_id',data.map((x:any)=>x.id)):{data:[],error:null};
+    if(xpError)throw xpError;
+    return {success:true,student,results:(data||[]).map((r:any)=>({...r,xp:(logs||[]).find((l:any)=>l.test_id===r.id)?.earned_xp??0})),hasMore:(page+1)*20<(count||0)};
   }
   const grade=GRADES.includes(payload.grade)?payload.grade:'고1';
   const page=Math.max(0,Math.floor(Number(payload.page)||0));
@@ -61,7 +66,7 @@ export async function examRecords(admin:any, action:string, payload:any={}) {
   const ids=(exams||[]).map((e:any)=>e.id);
   const [students,assignments,results]=await Promise.all([
     allRecordRows(()=>admin.from('profiles').select('id,student_id,display_name,base_grade,base_year').eq('role','student').eq('enabled',true).order('id')),
-    ids.length?allRecordRows(()=>admin.from('exam_assignments').select('*,profiles(student_id,display_name,base_grade,base_year)').in('exam_id',ids).order('exam_id').order('user_id')):[],
+    ids.length?allRecordRows(()=>admin.from('exam_assignments').select('*,profiles(student_id,display_name,base_grade,base_year,enabled)').in('exam_id',ids).order('exam_id').order('user_id')):[],
     ids.length?allRecordRows(()=>admin.from('test_results').select('id,user_id,teacher_exam_id,score,attempt,submitted_at,raw_result->passingScore').eq('test_kind','teacher').in('teacher_exam_id',ids).order('id')):[]
   ]);
   const resultMap=new Map<string,any[]>();

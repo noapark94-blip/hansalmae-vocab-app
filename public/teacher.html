@@ -1232,6 +1232,7 @@
 <link rel="stylesheet" href="./teacher-modern.css?v=20261223-284">
   <link rel="stylesheet" href="./app-dialogs.css?v=20261223-284">
 <link rel="stylesheet" href="./teacher-workspace.css?v=20261223-284">
+<link rel="stylesheet" href="./teacher-hub.css?v=315">
 </head>
 <body class="hsm-teacher-workspace">
   <main class="app">
@@ -1239,11 +1240,28 @@
       <div class="brand">
         <img class="brand-mark" src="./icon-chick-192.png" alt="시엔보카 병아리">
         <div>
-          <h1>선생님 시험 관리</h1>
-          <p class="subtitle">단어시험을 만들고 학생별 응시 현황을 확인합니다.</p>
+          <h1>시엔보카 <small>선생님</small></h1>
+          <p class="subtitle">수업 관리</p>
         </div>
       </div>
 
+      <button type="button" class="outline-btn" id="quickNew">＋ 새 시험</button>
+      <nav class="tabs" aria-label="관리 메뉴">
+        <button class="tab-btn active" data-tab="homePanel">홈</button>
+        <button class="tab-btn" data-tab="createPanel">시험 만들기</button>
+        <button class="tab-btn" data-tab="listPanel">시험 관리</button>
+        <button class="tab-btn" data-tab="enrollmentPanel">학생 관리</button>
+        <button class="tab-btn" data-tab="recordsPanel">시험 기록</button>
+        <button class="tab-btn" data-tab="libraryPanel">교재 관리</button>
+        <button class="tab-btn" data-tab="morePanel">더보기</button>
+      </nav>
+    </header>
+    <section id="homePanel" class="panel active">
+      <div class="hub-head"><div><span id="hubDate"></span><h2>오늘의 수업</h2></div><button class="outline-btn" id="homeRefresh">새로고침</button></div>
+      <div id="homeBody" aria-live="polite">오늘의 수업을 불러오고 있어요.</div>
+    </section>
+    <section id="morePanel" class="panel"><article class="card"><h2>운영 및 설정</h2>
+      <p class="help">공정성 검토는 응답 기록을 바탕으로 선생님이 직접 판단합니다. 백업 파일에는 학생 정보가 포함됩니다.</p>
       <div class="topbar-actions">
         <button type="button" class="outline-btn" id="integrityOpen">공정성 검토</button>
         <button id="signupSettingsBtn" class="outline-btn" type="button">가입코드 설정</button>
@@ -1252,15 +1270,13 @@
         <button id="teacherLogoutBtn" class="ghost-btn" type="button">로그아웃</button>
       </div>
 
-      <nav class="tabs" aria-label="관리 메뉴">
-        <button class="tab-btn active" data-tab="createPanel">시험 만들기</button>
-        <button class="tab-btn" data-tab="listPanel">시험 목록</button>
-        <button class="tab-btn" data-tab="enrollmentPanel">학생 관리</button>
-        <button class="tab-btn" data-tab="recordsPanel">시험 기록</button>
-      </nav>
-    </header>
-
-    <section id="createPanel" class="panel active">
+    </article></section>
+    <section id="libraryPanel" class="panel"><div class="hub-head"><h2>교재 관리</h2></div><div class="hub-grid">
+      <button class="hub-box" data-book="수행평가 단어장"><b>수행평가 단어장 →</b><span>단어와 예문 등록 · 학생 배정</span></button>
+      <button class="hub-box" data-book="학교 내신 본문"><b>학교 내신 본문 →</b><span>문장과 해석 · 청크 배열 · 어형 지정</span></button></div></section>
+    <section id="createPanel" class="panel">
+      <div class="hub-tools"><select id="templates" aria-label="출제 설정"></select><button id="loadTemplate">불러오기</button><button id="saveTemplate">설정 저장</button><button id="removeTemplate">설정 삭제</button><button id="copyLast">최근 시험 복사</button></div>
+      <p class="help">저장한 출제 설정과 반은 선생님들이 함께 사용해요. 시험 복사 시 일정은 새로 설정되고 대상 학생은 직접 확인합니다.</p>
       <form id="examForm">
         <div class="grid">
           <div>
@@ -1410,7 +1426,8 @@ protect	보호하다"></textarea>
                   <input id="givePoint" type="checkbox" checked />
                   포인트 지급
                 </label>
-              </div>
+              </div><div id="rewardEstimate" class="hub-note"></div>
+              <details class="hub-help"><summary>지급 기준 보기</summary>첫 응시는 정답당 2 XP, 정답률 90% 이상은 10%, 만점은 20%를 추가합니다. 포인트는 지급 설정 시 정답당 1.5P로 합계의 소수점을 버립니다. 재시험은 최고 정답 수를 넘긴 만큼 1 XP씩 지급하고 포인트는 없습니다. 수행평가는 첫 응시 기본 경험치만 지급합니다.</details>
             </article>
           </div>
 
@@ -1436,6 +1453,8 @@ protect	보호하다"></textarea>
               </div>
 
               <div id="studentSelectSection">
+                <div class="hub-tools"><select id="groups" aria-label="저장된 반"></select><button type="button" id="useGroup">반 선택</button><button type="button" id="saveGroup">반 저장</button><button type="button" id="dropGroup">반 삭제</button></div>
+                <label class="hub-check"><input type="checkbox" id="onlySelected">선택한 학생만 보기</label>
                 <div class="student-toolbar">
                   <input id="studentSearch" type="search"
                     placeholder="학생 이름 또는 아이디 검색" />
@@ -1450,9 +1469,9 @@ protect	보호하다"></textarea>
                 </div>
               </div>
 
-              <button id="createBtn" class="primary-btn" type="submit">
+              <div class="hub-submit"><small id="createSummary"></small><button id="createBtn" class="primary-btn" type="submit">
                 시험 생성하기
-              </button>
+              </button></div>
             </article>
           </aside>
         </div>
@@ -1473,10 +1492,10 @@ protect	보호하다"></textarea>
           <h2 class="card-title" data-hsm-icon="list">생성한 시험</h2>
           <div class="exam-list-toolbar-actions">
             <button id="refreshExamsBtn" type="button" class="outline-btn">새로고침</button>
-            <button id="deleteAllExamsBtn" type="button" class="danger-btn">전체 삭제</button>
+            <details class="hub-delete"><summary>삭제 관리</summary><button id="deleteAllExamsBtn" type="button" class="danger-btn">전체 삭제</button></details>
           </div>
         </div>
-        <div id="examList" class="exam-list">
+        <div class="hub-tools"><input type="search" id="listQuery" aria-label="시험 제목 검색" placeholder="시험 제목 검색"><select id="listState" aria-label="진행 상태"><option>전체 상태</option><option>진행 중</option><option>예정</option><option>마감</option><option>취소</option></select><select id="listGrade" aria-label="대상 학년 필터"><option>전체 학년</option></select></div><div id="examList" class="exam-list">
           <div class="empty">시험 목록을 불러오는 중입니다.</div>
         </div>
       </article>
@@ -1499,7 +1518,7 @@ protect	보호하다"></textarea>
         <button id="closeModalBtn" class="close-btn" type="button" onclick="closeStatusModal()" aria-label="닫기">×</button>
       </div>
 
-      <div id="statusSummary" class="summary-grid"></div>
+      <div class="hub-tools"><input type="search" placeholder="이름 또는 아이디" aria-label="응시자 검색" id="statusQuery"><select id="statusFilter" aria-label="응시 상태"><option>전체</option><option>기준 미달</option><option>미응시</option><option>시험중</option><option>완료</option><option>재시험 대기</option></select></div><div id="statusSummary" class="summary-grid"></div>
 
       <div style="overflow:auto;">
         <table class="status-table">
@@ -1573,7 +1592,7 @@ protect	보호하다"></textarea>
         setLoading(true, '기본 정보를 불러오는 중입니다.');
         const result = await apiCall('teacherGetSetupData');
         setupData = result;
-        renderSetupData();
+        renderSetupData();Hub.start();
       } catch (error) {
         showToast(error.message, 'error');
       } finally {
@@ -1582,7 +1601,7 @@ protect	보호하다"></textarea>
     }
 
     function bindEvents() {
-      $$('.tab-btn').forEach((button) => {
+      $$('.tab-btn[data-tab]').filter(b=>!b.dataset.tab.startsWith('hsm')).forEach((button) => {
         button.addEventListener('click', () => openTab(button.dataset.tab));
       });
 
@@ -1783,6 +1802,7 @@ protect	보호하다"></textarea>
       const keyword = $('#studentSearch').value.trim().toLowerCase();
 
       const filtered = setupData.students.filter((student) => {
+        if ($('#onlySelected')?.checked && !selectedStudentIds.has(String(student.studentId))) return false;
         const searchable =
           `${student.studentName} ${student.studentId} ${student.grade}`.toLowerCase();
         return !keyword || searchable.includes(keyword);
@@ -1960,6 +1980,7 @@ protect	보호하다"></textarea>
       }
 
       $('#selectedCount').textContent = `${count}명 선택`;
+      window.Hub?.summary();
     }
 
     function selectAllVisibleStudents() {
@@ -2080,9 +2101,8 @@ protect	보호하다"></textarea>
         const payload = getPayload();
         validatePayload(payload);
 
-        const ok = (await HSMDialog.confirm(
-          `${payload.title}\n\n선택한 내용으로 시험을 생성할까요?`
-        ));
+        if($('#createBtn').disabled)return;$('#createBtn').disabled=true;
+        const ok=await Hub.confirmExam(payload);
         if (!ok) return;
 
         setLoading(true, '시험을 생성하는 중입니다.');
@@ -2096,7 +2116,7 @@ protect	보호하다"></textarea>
         );
 
         resetFormAfterCreate();
-        await loadExamList();
+        $('#listQuery').value='';$('#listState').selectedIndex=0;$('#listGrade').selectedIndex=0;
         openTab('listPanel');
       } catch (error) {
         showToast(error.message, 'error');
@@ -2107,6 +2127,7 @@ protect	보호하다"></textarea>
     }
 
     function resetFormAfterCreate() {
+      $('#onlySelected').checked=false;$('#studentSearch').value='';renderStudents();
       $('#title').value = '';
       $('#directWordsText').value = '';
       clearAllStudents();
@@ -2116,8 +2137,7 @@ protect	보호하다"></textarea>
     async function loadExamList() {
       try {
         setLoading(true, '시험 목록을 불러오는 중입니다.');
-        const result = await apiCall('teacherListExams');
-        renderExamList(result.exams || []);
+        await Hub.load();renderExamList(Hub.exams);
       } catch (error) {
         $('#examList').innerHTML =
           `<div class="empty">${escapeHtml(error.message)}</div>`;
@@ -2127,264 +2147,8 @@ protect	보호하다"></textarea>
       }
     }
 
-    function renderExamList(exams) {
-      if (!exams.length) {
-        $('#examList').innerHTML =
-          '<div class="empty">아직 생성된 시험이 없습니다.</div>';
-        return;
-      }
-
-      $('#examList').innerHTML = exams.map((exam) => {
-        const examId = String(exam['시험ID'] || '');
-        const title = String(exam['시험제목'] || '제목 없음');
-        const status = String(exam['상태'] || '공개');
-        const cancelled = status === '취소';
-        const deadlineDate = exam['마감일시']
-          ? new Date(exam['마감일시'])
-          : null;
-        const deadlineEnded =
-          !cancelled &&
-          deadlineDate &&
-          !Number.isNaN(deadlineDate.getTime()) &&
-          Date.now() > deadlineDate.getTime();
-        const displayStatus = cancelled
-          ? '취소'
-          : (deadlineEnded ? '마감 종료' : status);
-
-        return `
-          <article class="exam-card ${cancelled ? 'cancelled' : ''}">
-            <div class="exam-head">
-              <div>
-                <h3 class="exam-title">${escapeHtml(title)}</h3>
-                <div class="exam-id">${escapeHtml(examId)}</div>
-              </div>
-              <span class="status-pill ${cancelled ? 'cancelled-pill' : (deadlineEnded ? 'deadline-pill' : '')}">
-                ${escapeHtml(displayStatus)}
-              </span>
-            </div>
-
-            <div class="exam-info">
-              <div class="info-box">
-                <div class="info-label">출제 방식</div>
-                <div class="info-value">${escapeHtml(exam['출제방식'] || '-')}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">문제 수</div>
-                <div class="info-value">${escapeHtml(exam['문제수'] || 0)}개</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">기준 점수</div>
-                <div class="info-value">${escapeHtml(exam['기준점수'] || 80)}점</div>
-              </div>
-              <div class="info-box">
-                <div class="info-label">마감</div>
-                <div class="info-value">${escapeHtml(formatDate(exam['마감일시']))}</div>
-              </div>
-            </div>
-
-            <div class="exam-actions">
-              <button type="button" class="outline-btn detail-btn"
-                data-exam-id="${escapeHtml(examId)}">시험 내용</button>
-              <button type="button" class="outline-btn status-btn"
-                data-exam-id="${escapeHtml(examId)}">응시 현황</button>
-              <button type="button" class="danger-btn reminder-btn"
-                data-exam-id="${escapeHtml(examId)}"
-                ${cancelled ? 'disabled' : ''}>미완료 알림</button>
-
-              <div class="retake-menu-wrap">
-                <button type="button"
-                  class="outline-btn retake-menu-button"
-                  data-exam-id="${escapeHtml(examId)}"
-                  data-title="${escapeHtml(title)}"
-                  ${cancelled ? 'disabled' : ''}>
-                  재응시
-                </button>
-
-                <div class="retake-dropdown">
-                  <button type="button"
-                    class="retake-all-list-btn"
-                    data-exam-id="${escapeHtml(examId)}"
-                    data-title="${escapeHtml(title)}">
-                    전체 재응시
-                  </button>
-
-                  <button type="button"
-                    class="retake-below70-list-btn"
-                    data-exam-id="${escapeHtml(examId)}"
-                    data-title="${escapeHtml(title)}">
-                    70점 미만 재응시
-                  </button>
-
-                  <button type="button"
-                    class="retake-select-list-btn"
-                    data-exam-id="${escapeHtml(examId)}">
-                    학생 선택 재응시
-                  </button>
-                </div>
-              </div>
-
-              <button type="button" class="danger-btn cancel-btn"
-                data-exam-id="${escapeHtml(examId)}"
-                data-title="${escapeHtml(title)}"
-                ${cancelled ? 'disabled' : ''}>
-                ${cancelled ? '취소됨' : '출제 취소'}
-              </button>
-              <button type="button" class="danger-btn delete-btn"
-                data-exam-id="${escapeHtml(examId)}"
-                data-title="${escapeHtml(title)}">
-                목록에서 삭제
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      $$('.detail-btn').forEach((button) => {
-        button.addEventListener('click', () =>
-          showExamDetails(button.dataset.examId)
-        );
-      });
-
-      $$('.status-btn').forEach((button) => {
-        button.addEventListener('click', () =>
-          showExamStatus(button.dataset.examId)
-        );
-      });
-
-      $$('.reminder-btn').forEach((button) => {
-        button.addEventListener('click', () =>
-          sendReminder(button.dataset.examId)
-        );
-      });
-
-      $$('.retake-menu-wrap').forEach((wrap) => {
-        wrap.addEventListener('click', (event) => {
-          event.stopPropagation();
-        });
-      });
-
-      $$('.retake-menu-button').forEach((button) => {
-        button.addEventListener('click', (event) => {
-          event.stopPropagation();
-
-          const wrap = button.closest('.retake-menu-wrap');
-          const willOpen = !wrap.classList.contains('open');
-
-          closeAllRetakeMenus();
-
-          if (willOpen) {
-            wrap.classList.add('open');
-          }
-        });
-      });
-
-      $$('.retake-all-list-btn').forEach((button) => {
-        button.addEventListener('click', async (event) => {
-          event.stopPropagation();
-          closeAllRetakeMenus();
-          await requestRetakeAllFromList(
-            button.dataset.examId,
-            button.dataset.title
-          );
-        });
-      });
-
-      $$('.retake-below70-list-btn').forEach((button) => {
-        button.addEventListener('click', async (event) => {
-          event.stopPropagation();
-          closeAllRetakeMenus();
-          await requestRetakeBelow70FromList(
-            button.dataset.examId,
-            button.dataset.title
-          );
-        });
-      });
-
-      $$('.retake-select-list-btn').forEach((button) => {
-        button.addEventListener('click', async (event) => {
-          event.stopPropagation();
-          closeAllRetakeMenus();
-          await showExamStatus(button.dataset.examId);
-        });
-      });
-
-      $$('.cancel-btn').forEach((button) => {
-        button.addEventListener('click', () =>
-          cancelExam(button.dataset.examId, button.dataset.title)
-        );
-      });
-
-      $$('.delete-btn').forEach((button) => {
-        button.addEventListener('click', () =>
-          deleteExam(button.dataset.examId, button.dataset.title)
-        );
-      });
-    }
-
-
-    function closeAllRetakeMenus() {
-      $$('.retake-menu-wrap.open').forEach((wrap) => {
-        wrap.classList.remove('open');
-      });
-    }
-
-    async function requestRetakeAllFromList(examId, title) {
-      const ok = (await HSMDialog.confirm(
-        `'${title || '선택한 시험'}' 대상 학생 전체에게 재응시 알림을 보낼까요?\n\n` +
-        '기존 최고점과 응시 기록은 유지되며, 요청 후 72시간 동안 응시할 수 있습니다.'
-      ));
-
-      if (!ok) return;
-
-      try {
-        setLoading(true, '전체 재응시를 설정하는 중입니다.');
-
-        const result = await apiCall(
-          'teacherRequestRetakeAll',
-          examId
-        );
-
-        showToast(result.message, 'success');
-        await loadExamList();
-
-      } catch (error) {
-        showToast(error.message, 'error');
-
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function requestRetakeBelow70FromList(examId, title) {
-      const ok = (await HSMDialog.confirm(
-        `'${title || '선택한 시험'}'에서 최고점이 70점 미만인 학생에게\n` +
-        '재응시 알림을 보낼까요?\n\n' +
-        '70점 이상 학생과 미응시 학생은 제외됩니다.'
-      ));
-
-      if (!ok) return;
-
-      try {
-        setLoading(true, '70점 미만 학생을 처리하는 중입니다.');
-
-        const result = await apiCall(
-          'teacherRequestRetakeBelowScore',
-          examId,
-          70
-        );
-
-        showToast(result.message, 'success');
-        await loadExamList();
-
-      } catch (error) {
-        showToast(error.message, 'error');
-
-      } finally {
-        setLoading(false);
-      }
-    }
-
-
+    function renderExamList(exams) { Hub.list(exams); }
+    function closeAllRetakeMenus() {}
     async function showExamDetails(examId) {
       try {
         setLoading(true, '시험 내용을 불러오는 중입니다.');
@@ -2519,7 +2283,7 @@ protect	보호하다"></textarea>
     }
 
     async function showExamStatus(examId) {
-      currentStatusExamId = String(examId || '');
+      currentStatusExamId = String(examId || ''); $('#statusQuery').value='';$('#statusFilter').value='전체';
 
       try {
         setLoading(true, '응시 현황을 불러오는 중입니다.');
@@ -2534,176 +2298,8 @@ protect	보호하다"></textarea>
       }
     }
 
-    function renderStatusModal(result) {
-      const summaries = [
-        ['전체', result.totalCount || 0],
-        ['완료', result.completedCount || 0],
-        ['시험 중', result.inProgressCount || 0],
-        [
-          result.examDeadlineEnded ? '마감 미응시' : '미응시',
-          result.examDeadlineEnded
-            ? (result.deadlineMissedCount || 0)
-            : (result.notStartedCount || 0)
-        ]
-      ];
-
-      $('#statusSummary').innerHTML = summaries.map(([label, value]) => `
-        <div class="summary-item">
-          <div class="summary-number">${escapeHtml(value)}</div>
-          <div class="summary-label">${escapeHtml(label)}</div>
-        </div>
-      `).join('');
-
-      const students = result.students || [];
-
-      $('#statusTableBody').innerHTML = students.length
-        ? students.map((student) => {
-            const latestScore =
-              student['최근점수'] === '' || student['최근점수'] == null
-                ? '-'
-                : `${student['최근점수']}점`;
-
-            const bestScore =
-              student['최고점'] === '' || student['최고점'] == null
-                ? '-'
-                : `${student['최고점']}점`;
-
-            const correctText =
-              student['문제수'] === '' || student['문제수'] == null
-                ? '-'
-                : `${student['정답수'] || 0}/${student['문제수'] || 0}`;
-
-            return `
-              <tr>
-                <td><strong class="hsm-status-student">${student['장착엠블럼'] && student['장착엠블럼'].imagePath ? `<img class="hsm-teacher-emblem" src="${escapeHtml(student['장착엠블럼'].imagePath)}" alt="">` : ''}${escapeHtml(student['학생이름'] || '-')}</strong></td>
-                <td>${escapeHtml(student['학생ID'] || '-')}</td>
-                <td>${escapeHtml(student['학년'] || '미입력')}</td>
-                <td>
-                  ${
-                    student['마감종료']
-                      ? `<span class="status-deadline">${escapeHtml(student['표시상태'] || '미응시 · 마감 종료')}</span>`
-                      : student['재응시가능']
-                        ? `<span class="status-retake">재응시 대기</span>`
-                        : escapeHtml(student['표시상태'] || student['응시상태'] || '미응시')
-                  }
-                </td>
-                <td>${escapeHtml(student['응시회차'] || 0)}회</td>
-                <td>${escapeHtml(latestScore)}</td>
-                <td>${escapeHtml(bestScore)}</td>
-                <td>${escapeHtml(correctText)}</td>
-                <td>${escapeHtml(formatDateTime(student['완료일시']))}</td>
-                <td>
-                  ${
-                    student['응시상태'] === '완료' || student['마감종료']
-                      ? `<button type="button"
-                           class="mini-action-btn student-retake-btn"
-                           data-student-id="${escapeHtml(student['학생ID'] || '')}"
-                           data-student-name="${escapeHtml(student['학생이름'] || '')}">
-                           ${student['마감종료'] ? '재오픈' : '재응시'}
-                         </button>`
-                      : `<button type="button"
-                           class="mini-action-btn student-reminder-btn"
-                           data-student-id="${escapeHtml(student['학생ID'] || '')}"
-                           disabled>
-                           ${student['재응시가능']
-                             ? '재응시 대기'
-                             : (student['응시상태'] === '시험중' ? '시험 중' : '미응시')}
-                         </button>`
-                  }
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : '<tr><td colspan="10" style="text-align:center;color:#77778a;">대상 학생이 없습니다.</td></tr>';
-
-      $$('.student-retake-btn').forEach((button) => {
-        button.addEventListener('click', () => {
-          requestRetakeStudent(
-            button.dataset.studentId,
-            button.dataset.studentName
-          );
-        });
-      });
-    }
-
-    async function requestRetakeStudent(studentId, studentName) {
-      if (!currentStatusExamId || !studentId) return;
-
-      const ok = (await HSMDialog.confirm(
-        `${studentName || '선택한 학생'}에게 재응시 알림을 보낼까요?\n\n` +
-        '기존 최고점과 응시 기록은 유지됩니다.'
-      ));
-
-      if (!ok) return;
-
-      try {
-        setLoading(true, '재응시 알림을 보내는 중입니다.');
-        const result = await apiCall(
-          'teacherRequestRetakeStudent',
-          currentStatusExamId,
-          studentId
-        );
-        showToast(result.message, 'success');
-        await showExamStatus(currentStatusExamId);
-      } catch (error) {
-        showToast(error.message, 'error');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function requestRetakeAll() {
-      if (!currentStatusExamId) return;
-
-      const ok = (await HSMDialog.confirm(
-        '시험 대상 학생 전체에게 재응시 알림을 보낼까요?\n\n' +
-        '기존 최고점과 응시 기록은 유지됩니다.'
-      ));
-
-      if (!ok) return;
-
-      try {
-        setLoading(true, '전체 재응시를 설정하는 중입니다.');
-        const result = await apiCall(
-          'teacherRequestRetakeAll',
-          currentStatusExamId
-        );
-        showToast(result.message, 'success');
-        await showExamStatus(currentStatusExamId);
-      } catch (error) {
-        showToast(error.message, 'error');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function requestRetakeBelow70() {
-      if (!currentStatusExamId) return;
-
-      const ok = (await HSMDialog.confirm(
-        '최고점이 70점 미만인 학생에게 재응시 알림을 보낼까요?\n\n' +
-        '70점 이상 학생과 미응시 학생은 제외됩니다.'
-      ));
-
-      if (!ok) return;
-
-      try {
-        setLoading(true, '70점 미만 학생을 처리하는 중입니다.');
-        const result = await apiCall(
-          'teacherRequestRetakeBelowScore',
-          currentStatusExamId,
-          70
-        );
-        showToast(result.message, 'success');
-        await showExamStatus(currentStatusExamId);
-      } catch (error) {
-        showToast(error.message, 'error');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function sendReminder(examId, skipConfirm = false) {
+    function renderStatusModal(result) { Hub.status(result); }
+    async function sendReminder(examId, skipConfirm = false, confirmedIds = null) {
       if (!skipConfirm) {
         const ok = (await HSMDialog.confirm(
           '완료하지 않은 학생에게 앱 내부 알림을 다시 보낼까요?'
@@ -2713,7 +2309,7 @@ protect	보호하다"></textarea>
 
       try {
         setLoading(true, '알림을 생성하는 중입니다.');
-        const result = await apiCall('teacherSendReminder', examId);
+        const result = await apiCall('teacherSendReminder', examId, confirmedIds);
         showToast(result.message, 'success');
       } catch (error) {
         showToast(error.message, 'error');
@@ -2768,6 +2364,9 @@ protect	보호하다"></textarea>
         panel.classList.toggle('active', panel.id === panelId);
       });
 
+      window.scrollTo(0,0);
+      if(panelId==='homePanel')Hub.home();
+      if(panelId==='createPanel')Hub.estimate();
       if (panelId === 'enrollmentPanel') loadEnrollment();
       if (panelId === 'listPanel') {
         loadExamList();
@@ -2775,7 +2374,7 @@ protect	보호하다"></textarea>
     }
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
         if ($('#statusModal')?.classList.contains('show')) {
           closeStatusModal();
         }
@@ -2868,12 +2467,12 @@ protect	보호하다"></textarea>
     }
   </script>
   <script src="./ui-icons.js?v=20261223-284"></script>
-<script src="./teacher-exam-live.js?v=20261223-284"></script>
+<script src="./teacher-hub.js?v=315"></script><script src="./teacher-exam-live.js?v=315"></script>
 <link rel="stylesheet" href="./teacher-settings.css?v=20261223-284">
 <script src="./teacher-settings.js?v=20261223-284"></script>
 <link rel="stylesheet" href="./teacher-records.css?v=20261223-284">
-<script src="./teacher-records.js?v=20261223-284"></script>
-<script src="./teacher-enrollment.js?v=20261223-284"></script>
+<script src="./teacher-records.js?v=315"></script>
+<script src="./teacher-enrollment.js?v=315"></script>
 <style>
 #integrityDialog{border:0;padding:22px;border-radius:20px;width:min(650px,92vw);color:#19314d;max-height:90dvh}
 #integrityDialog::backdrop{background:#10294680}
@@ -2882,7 +2481,7 @@ protect	보호하다"></textarea>
 #integrityDialog button{background:#edf3fc;color:#164479;padding:8px 12px;border-radius:9px;margin:4px;border:0;cursor:pointer}
 #integrityDialog button:disabled{opacity:.4}#integrityDialog p{font-size:13px;line-height:1.6}
 </style><dialog id="integrityDialog" aria-label="공정성 검토"><button data-close style="float:right">닫기</button><h2>공정성 검토</h2>
-<p>40점부터 관찰, 60점부터 검토 알림, 80점부터 랭킹 반영 보류. 점수는 부정행위 확률이 아닙니다. 기기·연결 상태와 학생 설명을 확인하세요. 정상 처리하면 보류한 포인트가 복구됩니다. 좀비 팀 기록은 구성원 전원이 정상이어야 표시됩니다.</p>
+<p><b style="color:#167352">정상 처리</b> · <b style="color:#885e08">40점부터 관찰</b> · <b style="color:#ac5214">60점부터 검토 요청</b> · <b style="color:#ad2941">80점부터 랭킹 보류</b><br> 점수는 부정행위 확률이 아닙니다. 기기·연결 상태와 학생 설명을 확인하세요. 정상 처리하면 보류한 포인트가 복구됩니다. 좀비 팀 기록은 구성원 전원이 정상이어야 표시됩니다.</p>
 <section></section><button data-prev>이전</button><small></small><button data-next>다음</button><button data-reload>새로고침</button></dialog>
 <script>
 (()=>{
@@ -2893,7 +2492,7 @@ async function call(op,item){
  const r=await fetch(API_URL.replace(/\/api$/,'/vocab-review'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TEACHER_ADMIN_TOKEN,op,item,page})});
  if(!r.ok)throw Error();return r.json()
 }
-async function count(){try{const n=await call('count');btn.textContent='공정성 검토'+(n?' ('+n+')':'')}catch{btn.textContent='공정성 검토'}}
+async function count(){try{const n=await call('count');window.Hub?.review(n);btn.textContent='공정성 검토'+(n?' ('+n+')':'')}catch{btn.textContent='공정성 검토'}}
 function add(el,tag,s){const node=document.createElement(tag);node.textContent=s;el.append(node);return node}
 async function render(op='list',id){
  if(busy)return;busy=true;output.textContent='불러오는 중…';prev.disabled=next.disabled=true;
@@ -2906,7 +2505,9 @@ async function render(op='list',id){
  const card=add(output,'article','');
  add(card,'strong',row.name+' ('+row.student+') · '+modes[row.mode]+' · '+state+' '+row.risk+'점');
  add(card,'div',new Date(row.opened).toLocaleString('ko-KR')+' · 정답 '+e.good+'/'+e.n+' · 평균 '+(e.avg??'—')+'ms');
- add(card,'div',e.reasons.join(' / '));
+ card.dataset.risk=held||row.decision==='exclude'?'hold':row.decision==='clear'?'ok':row.risk>=60?'review':'watch';
+ add(card,'div',e.reasons.join(' · '));
+ add(card,'p',held?'현재 랭킹 반영이 보류되어 있어요. 해제 전 학생의 설명과 기기 상태를 확인하세요.':row.decision==='clear'?'정상 처리된 기록입니다.':row.decision==='exclude'?'랭킹에서 제외된 기록입니다.':row.risk>=60?'평소 풀이 속도와 비교하고 아래 응답 시간을 확인하세요.':'다음 시험에서도 같은 패턴이 반복되는지 관찰하세요.');
  if(row.mode==='free')add(card,'div','화면 이탈 문항 '+e.exits+'개 · 자동 클릭 차단 '+e.blocked+'회');
  const detail=add(card,'details','');add(detail,'summary','응답 시간 보기');
  add(detail,'p',(row.mode==='zombie'?'최근 제출 간격':'기록된 응답 시간')+' (ms) · '+(e.ms||[]).map((x,i)=>(i+1)+'번 '+(x??'미측정')).join(' / '));
@@ -2930,6 +2531,7 @@ dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.querySelector('[da
 count();setInterval(()=>{if(!document.hidden&&!dlg.open)count()},120000)
 })();
 </script>
+
 </body>
 </html>
 

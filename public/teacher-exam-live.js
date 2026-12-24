@@ -37,14 +37,15 @@
   }
   async function refresh(force) {
     var key = target();
-    var delay = key.indexOf('status:') === 0 ? 5000 : 10000;
+    var delay = key.indexOf('status:') === 0 ? 5000 : 15000;
+    if (teacher && document.querySelector('dialog[open]')) return;
     if (!key || busy || (key === lastKey && Date.now() - lastAt < (force ? 1000 : delay))) return;
     if (teacher && teacherApiInflight.size) return;
     busy = true; lastKey = key; lastAt = Date.now();
     try {
       if (teacher) {
         var result = key === 'list'
-          ? await apiCall('teacherListExams')
+          ? {exams: await Hub.load(true)}
           : await apiCall('teacherGetExamStatus', key.slice(7));
         if (target() !== key) return;
         // Preserve open menus and text selections during background refreshes.

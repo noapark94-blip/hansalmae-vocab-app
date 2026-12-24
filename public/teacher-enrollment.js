@@ -53,10 +53,17 @@ function showEnrollmentDetail(student) {
       ' · 재등록하면 같은 아이디로 로그인할 수 있습니다. 필요한 시험은 새로 배정해주세요.';
   close.onclick = () => enrollmentDetail.close();
   history.onclick = () => { enrollmentDetail.close(); window.showStudentExamHistory(student.id); };
+  const summary=document.createElement('div');summary.className='hub-profile';summary.textContent='학습 기록을 불러오는 중입니다.';
+  const reset=document.createElement('button');reset.type='button';reset.className='outline-btn';reset.textContent='비밀번호 초기화';
+  reset.onclick=()=>{enrollmentDetail.close();resetStudentPassword(student.student_id,student.display_name)};
+  if(!withdraw)reset.hidden=true;
+  enrollmentDetail.append(summary,reset);
+  enrollmentDetail.append(enrollmentDetail.querySelector('.enrollment-note'),change);
+  Hub.overview(student,summary).catch(e=>summary.textContent=e.message);
   change.textContent = action;
   change.onclick = () => {
     enrollmentDetail.querySelector('h2').textContent = label + ' 학생을 ' + action + '할까요?';
-    history.hidden = true;
+    history.hidden = true;reset.hidden=true;summary.hidden=true;
     close.textContent = '취소';
     change.textContent = action + ' 확정';
     change.onclick = async () => {

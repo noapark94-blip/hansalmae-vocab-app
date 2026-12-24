@@ -1969,6 +1969,85 @@ async function dispatch(
         }, { value: "혼합", label: "DB + 직접 입력" }],
       };
     }
+    case "teacherWorkspace": {
+      await requireStaff(args[0]);
+      const [exams,assigned,activity,prefs]=await Promise.all([
+        allRecordRows(()=>admin.from('teacher_exams').select('*,word_sets(name)').order('created_at',{ascending:false}).order('id')),
+        allRecordRows(()=>admin.from('exam_assignments').select('exam_id,status,attempt,highest_score,passing_score_snapshot,assigned_grade,retake_requested_at,profiles!inner(enabled,base_grade,base_year,display_name,student_id)').eq('profiles.enabled',true).order('exam_id').order('user_id')),
+        args[1]===true?[]:allRecordRows(()=>admin.from('test_results').select('user_id,question_count,correct_count,test_kind').gte('taken_at',new Date(koreaDateKey(new Date(Date.now()-6*86400000))+'T00:00:00+09:00').toISOString()).order('id')),
+        args[1]===true?{data:null,error:null}:admin.from('app_settings').select('key,value').like('key','voca315:%').order('key')
+      ]);
+      if(prefs.error)throw prefs.error;
+      const learners=new Map<string,{name:string,grade:string,count:number,questions:number,correct:number}>();
+      if(activity.length){
+        const roster=await allRecordRows(()=>admin.from('profiles').select('id,display_name,base_grade,base_year').eq('role','student').order('id'));
+        const directory=new Map(roster.map(x=>[x.id,x]));
+        for(const a of activity){
+          const p=directory.get(a.user_id);
+          const item=learners.get(a.user_id)||{name:p?.display_name||'이전 학생',grade:p?studentView(p).grade:'',count:0,questions:0,correct:0};
+          item.count++;item.questions+=Number(a.question_count||0);item.correct+=Number(a.correct_count||0);learners.set(a.user_id,item);
+        }
+      }
+      const rows=new Map<string,any[]>();
+      for(const a of assigned){
+        const list=rows.get(a.exam_id)||[];
+        list.push({id:a.profiles.student_id,name:a.profiles.display_name,grade:a.assigned_grade||studentView(a.profiles).grade,
+          status:a.status,score:a.highest_score,cut:a.passing_score_snapshot,waiting:!!a.retake_requested_at&&a.status==='assigned'});
+        rows.set(a.exam_id,list);
+      }
+      return {exams:exams.map(e=>({...legacyExamView(e),state:e.status,people:rows.get(e.id)||[]})),prefs:prefs.data,
+        week:{people:[...learners.values()],students:learners.size,count:activity.length,
+        questions:activity.reduce((n,a)=>n+Number(a.question_count||0),0),correct:activity.reduce((n,a)=>n+Number(a.correct_count||0),0)}};
+    }
+    case "teacherSavePreset": {
+      await requireStaff(args[0]);
+      const p:any=args[1]||{}, label=str(p.label).trim();
+      if(!['group','template'].includes(p.kind)||!label||label.length>36)throw Error('이름은 1~36자로 입력하세요.');
+      const key='voca315:'+p.kind+':'+label;
+      const value=p.kind==='group'?Array.from(new Set((p.ids||[]).map(str))):p.settings;
+      if(!p.remove&&(!value||JSON.stringify(value).length>60000))throw Error('저장할 내용을 확인하세요.');
+      const {error}=p.remove?await admin.from('app_settings').delete().eq('key',key):await admin.from('app_settings').upsert({key,value,updated_at:new Date().toISOString()});
+      if(error)throw error;
+      return {key,value};
+    }
+    case "teacherStudyOverview": {
+      await requireStaff(args[0]);
+      const id=str(args[1]);
+      const since=(n:number)=>new Date(koreaDateKey(new Date(Date.now()-(n-1)*86400000))+'T00:00:00+09:00').toISOString();
+      const month=koreaMonthStartIso(),day7=since(7),day30=since(30);
+      const [xp,seen,wrong,logs,missed]=await Promise.all([
+        admin.from('student_experience').select('level,total_xp,title').eq('user_id',id).maybeSingle(),
+        admin.from('student_daily_activity').select('last_seen_at').eq('user_id',id).order('last_seen_at',{ascending:false}).limit(1),
+        admin.from('wrong_words').select('word,meaning,wrong_count').eq('user_id',id).eq('mastered',false).order('wrong_count',{ascending:false}).order('last_wrong_at',{ascending:false}).limit(8),
+        allRecordRows(()=>admin.from('test_results').select('test_kind,taken_at,points,question_count,correct_count').eq('user_id',id).gte('taken_at',month<day30?month:day30).order('id')),
+        admin.from('exam_assignments').select('status,teacher_exams!inner(title,status,ends_at,starts_at)').eq('user_id',id).neq('status','completed').eq('teacher_exams.status','active')
+      ]);
+      for(const x of [xp,seen,wrong,missed])if(x.error)throw x.error;
+      const summarize=(since:string)=>{const rows=logs.filter(x=>Date.parse(x.taken_at)>=Date.parse(since));return {count:rows.length,
+        types:['free','teacher','school_assessment','battle'].map(t=>rows.filter(x=>x.test_kind===t).length),
+        questions:rows.reduce((n,x)=>n+Number(x.question_count||0),0),correct:rows.reduce((n,x)=>n+Number(x.correct_count||0),0)}};
+      return {xp:xp.data,seen:seen.data?.[0]?.last_seen_at,wrong:wrong.data,missed:missed.data,week:summarize(day7),month:summarize(day30),
+        points:logs.filter(x=>Date.parse(x.taken_at)>=Date.parse(month)).reduce((n,x)=>n+Number(x.points||0),0)};
+    }
+    case "teacherExtendDeadline": {
+      await requireStaff(args[0]);
+      const p:any=args[1]||{},end=new Date(p.deadline);
+      if(!(end.getTime()>Date.now()))throw Error('현재 시각 이후를 선택하세요.');
+      let query=admin.from('teacher_exams').update({ends_at:end.toISOString()}).eq('id',p.examId).eq('status','active').lt('ends_at',end.toISOString());
+      if(p.previous)query=query.eq('ends_at',p.previous);
+      const {data,error}=await query.select('id').maybeSingle();
+      if(error)throw error;if(!data)throw Error('마감일이 변경됐거나 연장할 수 없습니다. 새로고침 후 확인하세요.');
+      return {success:true};
+    }
+    case "teacherWordCounts": {
+      await requireStaff(args[0]);
+      const {data,error}=await admin.from('word_sets').select('id').eq('name',str(args[1])).eq('enabled',true).single();
+      if(error)throw error;
+      const rows=await allRecordRows(()=>admin.from('words').select('day').eq('word_set_id',data.id).order('id'));
+      const counts:Record<string,number>={};
+      for(const r of rows)counts[r.day]=(counts[r.day]||0)+1;
+      return counts;
+    }
     case "teacherGetExamRecords":
     case "teacherGetRecordHistory":
     case "teacherRequestRecordRetakes":
@@ -2001,13 +2080,14 @@ async function dispatch(
     case "teacherGetExamStatus": {
       await requireStaff(args[0]);
       const id = str(args[1]);
-      const [{ data: exam }, { data: assignments, error }] = await Promise.all([
+      const [{ data: exam,error:examErr }, { data: assignments, error }] = await Promise.all([
         admin.from("teacher_exams").select("ends_at").eq("id", id).single(),
         admin.from("exam_assignments").select(
-          "*,profiles(student_id,display_name,base_grade)",
-        ).eq("exam_id", id),
+          "*,profiles!inner(student_id,display_name,base_grade,base_year,enabled)",
+        ).eq("exam_id", id).eq("profiles.enabled",true),
       ]);
       if (error) throw error;
+      if(examErr)throw examErr;
       const users = (assignments ?? []).map((x: any) => x.user_id);
       const [{ data: results }, { data: equipped }] = await Promise.all([
         users.length
@@ -2047,8 +2127,9 @@ async function dispatch(
         const e: any = emblemMap.get(x.user_id);
         return {
           "학생ID": x.profiles?.student_id,
+          "uid":x.user_id,"enabled":x.profiles?.enabled,"cut":x.passing_score_snapshot,
           "학생이름": x.profiles?.display_name,
-          "학년": x.profiles?.base_grade,
+          "학년": x.assigned_grade||studentView(x.profiles||{}).grade,
           "장착엠블럼": e
             ? { emblemName: e.name, imagePath: e.image_path }
             : null,
@@ -2059,7 +2140,7 @@ async function dispatch(
               : "미응시 · 마감 종료")
             : status,
           "마감종료": missed,
-          "재응시가능": false,
+          "재응시가능": !!x.retake_requested_at && x.status==="assigned",
           "응시회차": x.attempt,
           "최고점": x.highest_score ?? "",
           "최근점수": latest?.score ?? "",
@@ -2126,12 +2207,15 @@ async function dispatch(
       await requireStaff(args[0]);
       const id = str(args[1]);
       const { data: exam, error: examError } = await admin.from("teacher_exams")
-        .select("title").eq("id", id).single();
+        .select("title,status,starts_at,ends_at").eq("id", id).single();
       if (examError) throw examError;
+      if(exam.status!=='active'||Date.parse(exam.starts_at)>Date.now()||Date.parse(exam.ends_at)<Date.now())throw Error('진행 중인 시험만 알림을 보낼 수 있습니다.');
       const { data, error: assignmentError } = await admin.from("exam_assignments")
-        .select("user_id").eq("exam_id", id).neq("status", "completed");
+        .select("user_id,profiles!inner(enabled,student_id)").eq("profiles.enabled",true).eq("exam_id", id).neq("status", "completed");
       if (assignmentError) throw assignmentError;
       const users = (data ?? []).map((x: any) => x.user_id);
+      if(Array.isArray(args[2])&&JSON.stringify((data||[]).map((x:any)=>x.profiles.student_id).sort())!==JSON.stringify([...args[2]].sort()))
+        throw Error('미완료 학생 명단이 바뀌었습니다. 새로고침 후 다시 확인하세요.');
       if (users.length) {
         const { error: notificationError } = await admin.from("notifications").insert(
           users.map((user_id) => ({
@@ -2537,18 +2621,12 @@ async function teacherCreate(args: unknown[]) {
     : { data: null };
   let words: any[] = [];
   if ((p.sourceType === "DB" || p.sourceType === "혼합") && set) {
-    const { data, error } = await admin.from("words").select(
-      "id,day,word,meaning,example,translation",
-    ).eq("word_set_id", set.id).gte("day", num(p.startDay)).lte(
-      "day",
-      num(p.endDay),
-    ).order("day").order("sort_order").limit(5000);
-    if (error) throw error;
-    words = data ?? [];
+    words = await allRecordRows(()=>admin.from("words").select("id,day,word,meaning,example,translation")
+      .eq("word_set_id",set.id).gte("day",num(p.startDay)).lte("day",num(p.endDay)).order("day").order("sort_order").order("id"));
   }
   if (p.sourceType === "직접입력" || p.sourceType === "혼합") {
     const direct = str(p.directWordsText).split(/\r?\n/).map((line: string) =>
-      line.split(/\t|,/).map(str)
+      line.split(line.includes("\t")?"\t":line.includes("|")?"|":",").map(v=>v.trim())
     ).filter((x: string[]) => x[0] && x[1]).map((x: string[]) => ({
       word: x[0],
       meaning: x[1],
@@ -2586,6 +2664,9 @@ async function teacherCreate(args: unknown[]) {
   if (!students?.length) {
     throw new Error("시험 대상 학생이 선택되지 않았습니다.");
   }
+  if(Array.isArray(p.confirmedIds)&&JSON.stringify(students.map((x:any)=>x.student_id).sort())!==JSON.stringify([...p.confirmedIds].sort()))
+    throw Error("학생 명단이 변경됐습니다. 새로고침 후 다시 확인해주세요.");
+  if(p.confirmedCount!=null&&questionCount!==p.confirmedCount)throw Error("문항 수가 변경됐습니다. 새로고침 후 확인해주세요.");
   const { data: exam, error } = await admin.from("teacher_exams").insert({
     title: str(p.title),
     source_type: str(p.sourceType ?? "DB"),
@@ -2702,30 +2783,15 @@ async function requestRetake(
 ) {
   await requireStaff(args[0]);
   const examId = str(args[1]);
-  let q = admin.from("exam_assignments").select(
-    "user_id,profiles!inner(student_id)",
-  ).eq("exam_id", examId);
-  if (studentIds?.length) q = q.in("profiles.student_id", studentIds);
-  if (below !== undefined) q = q.lt("highest_score", below);
-  const { data } = await q;
-  const users = (data ?? []).map((x: any) => x.user_id);
-  if (users.length) {
-    await admin.from("exam_assignments").update({
-      status: "assigned",
-      completed_at: null,
-      teacher_confirmed: false,
-    }).eq("exam_id", examId).in("user_id", users);
-    await admin.from("notifications").insert(
-      users.map((user_id) => ({
-        user_id,
-        exam_id: examId,
-        type: "retake",
-        title: "재시험이 요청되었습니다",
-        body: "시험을 다시 응시해주세요.",
-      })),
-    );
-  }
-  return { success: true, count: users.length };
+  const {data:e,error:examError}=await admin.from('teacher_exams').select('passing_score,status').eq('id',examId).single();
+  if(examError||e.status!=='active')throw Error('진행 가능한 시험인지 확인하세요.');
+  const {data,error}=await admin.from('exam_assignments').select('user_id,highest_score,passing_score_snapshot,profiles!inner(student_id,enabled)')
+    .eq('exam_id',examId).eq('status','completed').gt('attempt',0).eq('profiles.enabled',true);
+  if(error)throw error;
+  const users=(data||[]).filter((a:any)=>(!studentIds||studentIds.includes(a.profiles.student_id))&&
+    (below===undefined||a.highest_score!=null&&Number(a.highest_score)<Number(a.passing_score_snapshot??e.passing_score))).map((a:any)=>a.user_id);
+  const result=await examRecords(admin,'teacherRequestRecordRetakes',{examId,userIds:users});
+  return {success:true,count:result.count,message:result.count+'명에게 재시험을 지정했습니다.'};
 }
 
 Deno.serve(async (req) => {

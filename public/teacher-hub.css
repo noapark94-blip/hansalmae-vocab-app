@@ -1,0 +1,92 @@
+body.hsm-teacher-workspace{--ink:#192e50;--slate:#53667e;--line:#dce5ef;--blue:#284f99;background:#f3f6fa;color:var(--ink)}
+.hsm-teacher-workspace .app{max-width:1320px}
+.hsm-teacher-workspace .topbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:18px 22px;position:static}
+.hsm-teacher-workspace .topbar .brand{min-width:0}
+.hsm-teacher-workspace .brand h1 small{font-weight:600;font-size:14px;color:var(--slate)}
+.hsm-teacher-workspace .topbar .tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;gap:4px}
+.hsm-teacher-workspace .topbar .tabs .tab-btn{width:100%;padding:8px 4px;min-height:43px;font-size:14px;white-space:normal;word-break:keep-all;justify-content:center}
+.hsm-teacher-workspace .tabs .tab-btn:not([data-tab]),.hsm-teacher-workspace .tabs [data-tab^=hsm]{display:none!important}
+.hsm-teacher-workspace .topbar .tabs .tab-btn.active{background:var(--ink);color:white}
+.hsm-teacher-workspace #quickNew{width:auto;background:var(--blue);color:white;padding:10px 16px;min-height:42px}
+.hub-head,.hub-tools,.hub-check,.hub-week{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hub-head{justify-content:space-between;margin:14px 0}
+.hub-head h2,.hub-head h3,.hub-box b{margin:0;font-size:19px;color:var(--ink);letter-spacing:-.035em;overflow-wrap:anywhere}
+.hub-head h2{font-size:22px}
+.hub-head h3{flex:1;min-width:120px;font-size:17px}
+#hubDate,.hub-box span,.hub-exam p,.hub-modal p,.hub-help,.hub-check,.hub-submit small{color:var(--slate);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.hub-grid,.hub-stats,#listPanel #examList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hub-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hub-metric,.hub-box,.hub-exam,.hub-modal{min-width:0;background:white;border-radius:18px;border:1px solid var(--line);padding:20px;text-align:left;color:var(--ink);box-shadow:0 4px 14px #18375a04}
+.hub-metric{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;cursor:pointer}
+.hub-metric span:first-child{font-size:14px;font-weight:650;color:var(--slate);grid-column:1/-1}
+.hub-metric strong{font-size:28px;letter-spacing:-.04em}
+.hub-metric span:last-child{font-size:18px;color:var(--blue);border-radius:50%;background:#eef4ff;padding:3px 9px}
+.hub-metric:hover,button.hub-box:hover,.hub-tools button:hover{border-color:#7396cd}
+.hub-week{background:linear-gradient(110deg,#192f55,#294b74);border-radius:18px;color:white;padding:22px 26px;justify-content:space-between;margin:18px 0 26px;font-size:14px}
+.hub-week b{font-size:18px}.hub-week small,.hub-box span{display:block;margin-top:6px}.hub-week small{color:#c5d7ec}
+.hub-box{grid-column:1/-1}.hub-box span{line-height:1.8}button.hub-box{grid-column:auto;cursor:pointer}
+.hub-tools{margin:12px 0;gap:8px}.hub-tools input,.hub-tools select{flex:1 1 145px;min-width:0;max-width:100%;width:auto}
+.hub-btn,.hub-tools button,.hub-delete summary,.hub-exam summary,.hub-help summary{background:white;border:1px solid var(--line);border-radius:11px;color:var(--ink);padding:9px 13px;min-height:40px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;line-height:1.45}
+.hub-blue,.hub-tools .hub-blue{background:var(--blue);color:white}.hub-red,.hub-tools .hub-red,#enrollmentDetail button.primary-btn{color:#a52f3e;background:#fff2f3}
+.hub-exam .hub-head{margin-top:0;font-size:14px}.hub-exam p{margin:3px 0}.hub-exam p+.hub-head{margin:14px 0 4px}
+.hub-exam progress{display:block;width:100%;height:8px;accent-color:#188574}
+.hub-pill{color:#25528c;font-size:13px;font-weight:700;background:#ebf3ff;padding:6px 10px;border-radius:10px}
+.hub-exam summary,.hub-help summary{border:0;background:#f4f7fb}
+.hub-modal{width:min(94vw,510px);max-height:86dvh;overflow:auto;margin:auto;padding:18px 22px;line-height:1.6}
+.hub-modal::backdrop{background:#101e3855}.hub-modal [role=alert]{color:#a83239}
+.hub-check{padding:7px 0;cursor:pointer}.hub-check input{width:19px;height:19px;accent-color:var(--blue)}
+.hub-names,.hsm-dialog-message{max-height:36dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}
+.hub-note{padding:14px;background:#edf4fc;color:#1d4976;line-height:1.7;font-size:14px;border-radius:12px;margin:12px 0}
+.hub-profile h3{font-size:16px;margin:20px 0 8px}.hub-profile p{font-size:14px;line-height:1.6;margin:4px 0}
+.hub-profile table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
+.hub-profile table :is(td,th){padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);font-size:13px}
+#morePanel .topbar-actions{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin-top:18px}
+#morePanel .topbar-actions button{width:100%}
+#statusModal .modal{width:min(1180px,96vw);max-width:96vw;max-height:94dvh;overflow:auto}
+#statusModal .modal-head h2{font-size:17px;overflow-wrap:anywhere}
+#statusModal .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#statusModal .hub-btn{padding:7px;font-size:13px}
+#integrityDialog article[data-risk]{border-left:4px solid #7691b4;padding:14px;background:#f5f8fc;margin:12px 0;border-radius:10px}
+#integrityDialog [data-risk=hold]{border-left-color:#bf3953!important}
+#integrityDialog [data-risk=review]{border-left-color:#d97821!important}
+#integrityDialog [data-risk=watch]{border-left-color:#e6b323!important}
+#integrityDialog [data-risk=ok]{border-left-color:#218365!important}
+.hub-submit{background:#fff;padding-top:8px}.hub-submit small{display:block;text-align:center}
+#examForm .hub-submit #createBtn{margin-top:6px}
+#homePanel,#morePanel,#libraryPanel{margin-top:18px}
+@media(max-width:900px){
+ .hsm-teacher-workspace .app{width:calc(100% - 24px);padding:12px 0 90px}
+ .hsm-teacher-workspace .topbar{padding:12px;gap:10px}
+ .hsm-teacher-workspace .brand .subtitle{display:none}
+ .hsm-teacher-workspace .topbar .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hsm-teacher-workspace .topbar .tabs .tab-btn{font-size:13px;padding:6px 0;min-height:40px;gap:0;letter-spacing:-.04em}
+ .hsm-teacher-workspace .topbar .tab-btn svg,.hsm-teacher-workspace .topbar .tab-btn [aria-hidden=true]{display:none!important}
+ .hub-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .hub-metric,.hub-box,.hub-exam{padding:14px}
+ .hub-metric strong{font-size:23px}.hub-metric span:first-child{font-size:13px}
+ .hub-grid,#listPanel #examList{grid-template-columns:1fr}
+ .hub-week{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;font-size:13px}
+ .hub-week div:first-child{grid-column:1/-1}.hub-week b{font-size:16px}
+ .hub-head h2{font-size:19px}.hub-head h3{font-size:16px}
+ .hub-tools button,.hub-btn{padding:9px 10px;font-size:13px}
+ #createPanel.active .hub-submit{position:fixed;z-index:30;bottom:0;left:0;right:0;padding:7px 16px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #1e304415}
+ #createPanel.active{padding-bottom:92px}
+ #statusModal{padding:6px}
+ #statusModal .modal{padding:14px}
+ #statusModal .summary-grid{grid-template-columns:1fr 1fr}
+ #statusModal .status-table,#statusModal tbody{display:block;width:100%;min-width:0;max-width:100%}
+ #statusModal thead{display:none}
+ #statusModal .status-table tr{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+ #statusModal .status-table td{white-space:normal;min-width:0;width:auto;padding:2px 0;border:none;text-align:left;overflow-wrap:anywhere}
+ #statusModal .status-table td:nth-child(n+5)::before{content:attr(data-label) ' ';color:var(--slate)}
+ #statusModal .status-table td:nth-child(n+9){grid-column:1/-1}
+ #statusModal .status-table td:last-child{display:flex;gap:8px}
+ #statusModal .status-table td:last-child button{flex:1}
+}
+@media(max-width:420px){.hsm-teacher-workspace .brand h1{font-size:18px}.hsm-teacher-workspace .brand h1 small{font-size:12px}.hsm-teacher-workspace .brand-mark{width:32px;height:32px}.hsm-teacher-workspace #quickNew{padding:8px 10px;font-size:13px}.hsm-teacher-workspace .topbar .tabs .tab-btn{font-size:12px}.hub-profile table :is(td,th){padding:7px 2px;font-size:12px}}
+button.hub-week{width:100%;border:0;text-align:left;cursor:pointer;font-family:inherit}
+.hub-modal section{padding:10px 0;border-bottom:1px solid var(--line)}
+.hub-modal section p{margin:4px 0}
+#statusModal .status-table tr td[data-label=학생]{font-weight:750}
+#toast.show{pointer-events:none}
+@media(max-width:900px){#toast.show{bottom:112px;max-width:88vw;width:max-content;word-break:keep-all}.hub-tools input,.hub-tools select{font-size:16px}}
