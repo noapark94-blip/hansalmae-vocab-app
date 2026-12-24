@@ -199,6 +199,13 @@ function transition(s,uid,name,op,p,now){
   if(op==='join'&&s.stage==='room'&&s.players.length<s.size){s.players.push(member(s,uid,name));return true}
   fail('입장할 수 없는 방이에요.')
  }
+ if(op==='reaction'){
+  if(!user||user.out||s.entry||s.stage!=='playing'||s.end||!['👏','😄','😭','🔥','😛'].includes(p.body))return false
+  s.reactions??={}
+  if(now-(s.reactions[user.id]?.at??-Infinity)<3)return false
+  s.reactions[user.id]={body:p.body,at:now}
+  return true
+ }
  if(s.settings?.game==='zombie'&&s.stage==='playing'){
  if(op==='leave'){
  if(watch)s.watch=s.watch.filter(x=>x!==uid)

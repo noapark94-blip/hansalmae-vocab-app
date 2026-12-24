@@ -1043,7 +1043,7 @@ async function request(op,p={}){
  if(op==='leave'||info.stage==='closed'){goList();return}
  const end=Date.now()/1000,sample=info.serverTime-end+Math.min(.24,(end-begin)/2)
  delta=!S||Math.abs(delta-sample)>.4?sample:delta*.8+sample*.2
- S=info;me=S.me;host=me===0;state=S.stage;resolution()
+ S=info;parent.hsmRaidReactions?.(S);me=S.me;host=me===0;state=S.stage;resolution()
  for(const x of S.players)ranks[x.id]=x.name
  $('panel').hidden=true
  if(S.players.find(v=>v.id===me)?.out&&state!=='result'){goList();notice('참여가 종료됐어요.')}

@@ -592,7 +592,7 @@ function hero(i,x,y,size,hop=0,tilt=0){
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 function header(){
  box(0,0,400,61,0,'#11162e');box(0,59,400,2,0,accent())
- box(16,16,51,27,9,Z?'#196365':'#803846');txt(game.z.solo?'1인전':'협동전',41,30,14,white)
+ if(!parent.hsmRaidReactions||me<0||game.entry||game.stage!=='playing'){box(16,16,51,27,9,Z?'#196365':'#803846');txt(game.z.solo?'1인전':'협동전',41,30,14,white)}
  txt(title(),78,31,23,white,'left')
  
 }
@@ -609,10 +609,19 @@ function wrapLabel(value,x,y,width,size,weight,color,align){
  const str=String(value).trim()
  c.font=weight+' '+size+'px Pretendard, sans-serif'
  if(c.measureText(str).width<=width)return label(str,x,y,size,weight,color,align,width)
- const mid=Math.ceil(str.length/2),space=str.lastIndexOf(' ',mid+3)
- const cut=space>=mid-4&&space>0?space:mid
- label(str.slice(0,cut),x,y-8.5,13,weight,color,align,width)
- label(str.slice(cut).trim(),x,y+8.5,13,weight,color,align,width)
+ // Keep every sense, including numbered definitions. Fit up to three lines.
+ const prompt=align==='center'
+ c.font=weight+' 13px Pretendard, sans-serif'
+ const count=c.measureText(str).width<=width*2?2:3
+ const step=count===2?16:prompt?11:14
+ const font=count===2?13:prompt?10.5:12
+ let rest=str
+ for(let i=0;i<count;i++){
+  const mid=Math.ceil(rest.length/(count-i)),space=rest.lastIndexOf(' ',mid+2)
+  const cut=i===count-1?rest.length:space>=mid-3&&space>0?space:mid
+  label(rest.slice(0,cut),x,y+(i-(count-1)/2)*step,font,weight,color,align,width)
+  rest=rest.slice(cut).trim()
+ }
 }
 let panelKey='',visibleTurn=-1,queued=null,lastTap=-Infinity
 const buffered=[]
@@ -1095,7 +1104,6 @@ async function loadGlossary(){
    for(const row of rows||[]){
     const word=cleanWord(row.word).trim()
     let meaning=cleanWord(row.meaning).trim().replace(/\s+/g,' ')
-    if(meaning.length>42)meaning=meaning.split(/(?:^|\s)\d+\.\s*/).map(x=>x.trim()).find(x=>x&&x.length<=42)||meaning
     if(word&&meaning){rememberWord(word,meaning);rememberWord(meaning,word)}
    }
   }
@@ -1314,7 +1322,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  end()
  if(hp<50)for(let j=0;j<5;j++){at(8+j*96,340);path('M0 0L5 9L0 14L7 24L3 36M0 14L-6 18',null,'#0b1025',2);end()}
  if(hit||hp<=30){c.save();c.globalAlpha=hit*.61+(hp<=30?.35+.14*sin(5*t):0);box(0,65,400,322,0,gr(65,322,'#ff341755','#ff443300','#ff3319'));end()}
- layer('top',game.z.solo,0,0,400,62,header)
+ layer('top',String(game.z.solo)+!!game.entry,0,0,400,62,header)
  
  let count=max(0,z.rem-ef.filter(e=>e.local&&e.dead).length)+B.filter(b=>!b.h&&t-b.dead<flight(b.k)).length
  let h=boss?boss.h+ef.filter(e=>e.id===boss.id&&e.num&&t-e.time<flight(4)).reduce((s,e)=>s+e.num,0):0
@@ -1441,7 +1449,7 @@ async function request(op,args={}){
  if(op==='poll'&&answering&&next.players[me]?.n>game.players[me]?.n)return
  reconcile(next)
  if(next.stage==='result')exitPrompt=false
- latest=max(ticket,latest);game=next;readyAt=performance.now();feedback=''
+ latest=max(ticket,latest);game=next;parent.hsmRaidReactions?.(game);readyAt=performance.now();feedback=''
  if(op!=='poll')pollAt=readyAt+290
  }catch(e){
  feedback=e.message||'연결 확인 중'

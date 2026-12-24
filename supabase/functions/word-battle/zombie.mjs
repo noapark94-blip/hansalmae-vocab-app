@@ -16,12 +16,8 @@ export function poolOf(rows){
  const uniq=[]
  for(let r of rows){
  const word=label(r.word).trim()
- let meaning=label(r.meaning).trim().replace(/\s+/g,' ')
- if(meaning.length>42){
-  const senses=meaning.split(/(?:^|\s)\d+\.\s*/).map(x=>x.trim()).filter(Boolean)
-  meaning=senses.find(x=>x.length<=42)||meaning
- }
- if(word&&meaning)uniq.push({word,meaning})
+ const meaning=label(r.meaning).trim().replace(/\s+/g,' ')
+ if(word&&meaning&&!/^(?:명|동|형|부|접|전|대|감|조|명사|동사|형용사|부사)[.]?$/.test(meaning))uniq.push({word,meaning})
  }
  const pool=shuffle(uniq)
  if(new Set(pool.map(x=>x.word.toLowerCase())).size<10||new Set(pool.map(x=>x.meaning)).size<4)fail('서로 다른 단어와 뜻이 더 필요해요.')

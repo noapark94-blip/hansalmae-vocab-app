@@ -163,8 +163,77 @@ let raidDialog=null;
 function closeRaid(){
  if(!raidDialog)return;
  window.HSMBattleAudio?.stop();raidDialog.close();raidDialog.remove();raidDialog=null;
- delete window.hsmRaidStart;delete window.hsmRaidImage;delete window.hsmRaidRequest;delete window.hsmRaidClose;
+ delete window.hsmRaidReactions;delete window.hsmRaidStart;delete window.hsmRaidImage;delete window.hsmRaidRequest;delete window.hsmRaidClose;
  lastPoll=0;
+}
+function installRaidReactions(dialog,frame,zombie,combat){
+ const layer=document.createElement('div'),dock=document.createElement('div')
+ layer.className='br-root raid-emotes'
+ dock.className='battle-picker'
+ layer.append(dock);dialog.append(layer)
+ const seen=new Map(),active=new Map()
+ let open=false,last=-Infinity,latest=-Infinity
+ function draw(){dock.innerHTML=reactionPicker(open)}
+ draw()
+ function position(){
+  const canvas=frame.contentDocument?.querySelector('canvas')
+  if(!canvas)return
+  const rect=canvas.getBoundingClientRect(),pad=parseFloat(getComputedStyle(frame).paddingTop)||0
+  Object.assign(layer.style,{left:rect.left+'px',top:pad+rect.top+'px',width:rect.width+'px',height:rect.height+'px'})
+  dock.style.left=zombie?'10.25%':'26%'
+  dock.style.setProperty('--picker-x',Math.max(5,Math.min(rect.width-233,rect.width*(zombie ? .1025 : .26)-119))-rect.width*(zombie ? .1025 : .26)+'px')
+ }
+ const observer=new ResizeObserver(position)
+ frame.addEventListener('load',()=>{
+  const canvas=frame.contentDocument?.querySelector('canvas')
+  if(canvas)observer.observe(canvas)
+  position()
+ })
+ observer.observe(frame)
+ dialog.addEventListener('close',()=>observer.disconnect(),{once:true})
+ function bubble(id,body,ms,rest){
+  const i=combat.players.findIndex(v=>v.id===id),n=combat.players.length
+  if(i<0||!emojis.includes(body)||ms<100)return
+  active.get(id)?.remove()
+  const b=document.createElement('span')
+  const x=zombie?(n===4?[57,152,248,343][i]:200+96*(i-(n-1)/2)):10+(i%4+.5)*380/Math.min(4,n-4*Math.floor(i/4))
+  const y=zombie?(rest?533:265):n<=4?264:239+55*Math.floor(i/4)
+  b.className='br-bubble is-showing'
+  b.style.left=x/4+'%';b.style.top=y/8+'%'
+  b.innerHTML=reactionArt(body)
+  b.setAttribute('aria-label',combat.players[i].name+' · '+reactionLabels[emojis.indexOf(body)])
+  layer.append(b);active.set(id,b)
+  setTimeout(()=>{b.remove();if(active.get(id)===b)active.delete(id)},ms)
+ }
+ function sync(s){
+  if(s.id!==combat.id||s.serverTime<latest)return
+  latest=s.serverTime
+  if(!layer.style.width||layer.style.width==='0px')position()
+  layer.hidden=!!s.entry||s.stage!=='playing'
+  dock.hidden=s.me<0||!!s.players.find(v=>v.id===s.me)?.out
+  if(layer.hidden)return
+  for(const [key,event] of Object.entries(s.reactions||{})){
+   const id=+key
+   if(id===s.me||seen.get(id)>=event.at)continue
+   seen.set(id,event.at)
+   bubble(id,event.body,Math.min(2200,3200-1000*(s.serverTime-event.at)),s.z?.phase==='rest')
+  }
+  combat=s
+ }
+ dock.onclick=async e=>{
+  const button=e.target.closest('button')
+  if(!button||dock.hidden||layer.hidden)return
+  if(button.dataset.br==='reactionsToggle'){open=!open;draw();return}
+  open=false;draw()
+  const body=button.dataset.emoji
+  if(!emojis.includes(body)||performance.now()-last<3000)return
+  last=performance.now()
+  bubble(combat.me,body,2200,combat.z?.phase==='rest')
+  try{await window.hsmRaidRequest('reaction',{id:combat.id,body})}catch{last=-Infinity;active.get(combat.me)?.remove()}
+ }
+ frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('pointerdown',()=>{if(open){open=false;draw()}},{passive:true}))
+ window.hsmRaidReactions=sync
+ sync(combat)
 }
 function openRaid(combat){
  if(raidDialog||room||!who())return;
@@ -183,8 +252,8 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=307':'./raid/index.html?v=309';frame.allow='autoplay';
- dialog.append(frame);document.body.append(dialog);dialog.showModal();
+ frame.src=zombie?'./zombie/index.html?v=310':'./raid/index.html?v=310';frame.allow='autoplay';
+ dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
 // Solo festival visuals use only confirmed scores. Never affect grading or timing.
@@ -544,7 +613,7 @@ function castleBoard(waitingRoom=false){
   const shot=damage&&room.revealUntil&&room.status==='playing'?projectile(effect,side)+'<div class="cb-hit">'+esc(effect)+' −'+damage+'</div>':'';
   return '<section class="cb-side cb-'+side+'"><div class="cb-health"><div><b>'+teamLabel(side)+(me?.side===side?' · 내 팀':'')+'</b><strong>'+hp+' HP</strong></div><div class="cb-meter">'+(shot?'<span aria-hidden="true" style="left:'+hp/10+'%;width:'+Math.min(damage,1000-hp)/10+'%"></span>':'')+'<i style="width:'+hp/10+'%"></i></div></div><div class="cb-field">'+fortress(hp)+shot+'</div>'+castleRoster(side,waitingRoom)+'</section>';
  }).join('');
- return '<div data-volley="'+esc(JSON.stringify([room.id,room.round,room.revealUntil,state.blue,state.red]))+'" class="cb-board'+(waitingRoom?' cb-camp':'')+'">'+sides+'<span class="cb-versus">VS</span></div>'+
+ return '<div data-volley="'+esc(JSON.stringify([room.id,room.round,room.revealUntil,state.blue,state.red]))+'" class="cb-board'+(waitingRoom?' cb-camp':'')+'">'+sides+(!waitingRoom&&!room.spectator&&room.status==='playing'?'<div id="brChatMount" class="battle-picker"></div>':'<span class="cb-versus">VS</span>')+'</div>'+
  (waitingRoom?teamControls()+'<div class="cb-tools">'+'<details><summary>캐슬 배틀 규칙</summary><p>상대 성을 먼저 무너뜨리거나 마지막 문제 뒤 체력이 더 높으면 승리해요. 두 성이 동시에 무너지면 체력을 초과한 피해까지 합친 누적 공격량으로 승패를 정해요. 누적 공격량도 같으면 무승부예요.</p><p>정답은 공격, 오답은 0점이에요. 3연속은 대포, 5연속은 번개, 가장 빠른 정답은 속공, 팀원 전원이 맞히면 합동 공격이에요. 1대2에서는 혼자 맞혀도 같은 추가 피해를 줘요.</p><p>성 파괴로 일찍 끝나도 포인트와 하루 보상 한도는 설정한 문제 수 기준이에요. 경험치와 학습 기록은 실제 출제된 문제 기준이에요.</p><p>팀 공격력은 인원수로 나누고 문제 수에 맞춰 보정해요. 팀 변경 시 모두 다시 준비해주세요.</p></details></div>':'');
 }
 function teamSheet(){
@@ -665,7 +734,8 @@ function results(){
  const rematch=room.nextRoom?btn('다음 대기실 입장','next','br-primary'):room.host===room.me?btn('다시하기','rematch','br-primary')+btn('조건 변경 후 다시하기','editRematch','br-adjust'):btn('재대전 대기','rematch','br-wait-rematch','disabled aria-label="방장이 재대전을 열면 참여할 수 있어요"');
  return '<div class="br-result-layout"><section class="br-result-card br-result-refined">'+(castleMode()?castleResults(me,myPlace,tied,total)+rewardHtml:festivalResults(members,time)+'<div class="br-result-hero"><div class="br-result-avatar">'+art(me)+(myPlace===1&&!room.soloMode?'<span class="br-result-crown">'+sticker('crown')+'</span>':'')+'</div><div><span class="br-eyebrow">'+(castleMode()?'개인 순위':'대전 결과')+'</span><h2>'+(room.soloMode?'연습 종료':myPlace?(tied?'<small>공동</small> ':'')+'<strong>'+myPlace+'</strong><span>위</span>':'대전 종료')+'</h2><p>'+esc(me?.name||'')+' · '+members.length+'명 참여</p></div></div><div class="br-result-metrics"><div><span>맞힌 문제</span><strong>'+score+'<small> / '+total+'</small></strong></div><div><span>정답률</span><strong>'+Math.round(score/Math.max(1,total)*100)+'<small>%</small></strong></div><div><span>정답 풀이</span><strong>'+((me?.ms||0)/1000).toFixed(1)+'<small>초</small></strong></div></div>')+(room.reason?'<p class="br-result-notice">'+esc(room.reason)+'</p>':'')+'<div class="br-ranking-heading"><h3>참가자 순위</h3><span>정답 수 · 풀이 시간 순</span></div><div class="br-rankings">'+ranking+'</div>'+(castleMode()?'':rewardHtml)+'<details class="br-result-rules"><summary>순위와 보상 기준</summary><p>'+(castleMode()?'동시 파괴 시 초과 피해를 포함한 누적 공격량으로 승패를 정해요. 성 파괴로 일찍 끝나도 포인트와 하루 보상 한도는 설정한 문제 수 기준이며 경험치는 출제된 문제 기준이에요.<br>':'')+(room.syncEnabled?'정답 수가 많을수록 높은 순위예요. 정답 수가 같으면 보정된 누적 정답 풀이 시간을 0.5초 구간으로 비교하며, 같은 구간이면 공동 순위예요. (예: 41.5초 이상~42.0초 미만)':'정답 수가 같으면 정답 풀이 시간이 짧은 순서예요.')+'<br>보상 대상 문제당 1 EXP, 정답마다 3 EXP를 더 받아요.<br>'+(castleMode()?'승리 +10, 무승부 +5, 공격 기여도 MVP +5 EXP':'개인전 1위 +10, 2위 +5 EXP')+'<br>3연속 정답 +2, 5연속 정답 +3 EXP를 한 판에 각각 한 번씩 받아요. 모든 출제 문항이 보상 대상이고 전부 맞히면 +10 EXP를 더 받아요.<br>하루 100문제 · 같은 상대와 하루 3판까지 보상이 적용돼요.</p></details><div class="br-result-actions">'+'<div class="br-header-actions">'+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>'+rematch+'</div>'+(!room.nextRoom&&room.host!==room.me?'<p class="br-rematch-note">방장이 재대전을 열면 참여할 수 있어요.</p>':'')+(wrong.length?'<details class="br-review"><summary>다시 익힐 단어 <b>'+wrong.length+'</b></summary>'+wrong.map(w=>'<article><strong>'+esc(w.word)+'</strong><span>'+esc(w.meaning)+'</span>'+(w.example?'<p>'+esc(w.example)+'</p><small>'+esc(w.translation)+'</small>':'')+'</article>').join('')+'</details>':'<p class="br-result-perfect">'+(total===0?'출제된 문제가 없어요.':score===total?'모든 단어를 맞혔어요.':'다시 익힐 단어가 없어요.')+'</p>')+'</section></div>';
 }
-function chatHtml(){if(room.status==='playing')return '<div class="br-reaction-dock">'+btn(sticker('smile'),'reactionsToggle','br-reaction-toggle','data-hsm-icon-ready="1" aria-label="이모티콘 '+(reactionsOpen?'닫기':'열기')+'" aria-expanded="'+reactionsOpen+'" aria-controls="brReactionPanel"')+'<div id="brReactionPanel" class="br-reactions '+(reactionsOpen?'is-open':'')+'" role="group" aria-label="대전 이모티콘" '+(reactionsOpen?'':'hidden')+'>'+emojis.map((emoji,i)=>btn(reactionArt(emoji),'emoji','br-reaction','data-hsm-icon-ready="1" data-emoji="'+emoji+'" aria-label="'+reactionLabels[i]+'"')).join('')+'</div></div>' ;const playing=room.status==='playing',count=(room.chat||[]).filter(m=>m.id>readMessage&&m.sender!==room.me).length;return '<section class="br-chat '+(chatOpen?'is-open':'')+'"><div class="br-chat-head">'+btn((room.status==='waiting'?'대화 내역':'채팅')+(count?' <b>'+count+'</b>':''),'chatToggle','br-chat-toggle','aria-expanded="'+chatOpen+'"')+btn(soundMuted?'채팅 알림 꺼짐':'채팅 알림 켜짐','sound','br-icon-btn','aria-pressed="'+!soundMuted+'"')+'</div><div class="br-chat-body"><div class="br-chat-log" role="log" aria-live="polite">'+(room.chat||[]).filter(m=>m.kind==='text'&&(!chatMuted||m.sender===room.me)).map(m=>'<div class="br-message '+(m.sender===room.me?'is-mine':'')+'"><small>'+esc(room.members.find(p=>p.id===m.sender)?.name||'친구')+'</small><p>'+esc(m.body)+'</p></div>').join('')+'</div>'+(playing?'<p class="br-chat-notice">대전이 끝나면 다시 대화할 수 있어요.</p>':'<form id="brChatForm"><input id="brChatInput" enterkeyhint="send" maxlength="160" autocomplete="off" placeholder="채팅을 입력하세요" aria-label="채팅 메시지">'+btn('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>','send','br-primary','aria-label="메시지 보내기" title="보내기"')+'</form>')+'</div></section>';}
+function reactionPicker(open){return '<div class="br-reaction-dock">'+btn(sticker('smile'),'reactionsToggle','br-reaction-toggle','data-hsm-icon-ready="1" aria-label="이모티콘 '+(open?'닫기':'열기')+'" aria-expanded="'+open+'" aria-controls="brReactionPanel"')+'<div id="brReactionPanel" class="br-reactions '+(open?'is-open':'')+'" role="group" aria-label="대전 이모티콘" '+(open?'':'hidden')+'>'+emojis.map((emoji,i)=>btn(reactionArt(emoji),'emoji','br-reaction','data-hsm-icon-ready="1" data-emoji="'+emoji+'" aria-label="'+reactionLabels[i]+'"')).join('')+'</div></div>'}
+function chatHtml(){if(room.status==='playing')return reactionPicker(reactionsOpen) ;const playing=room.status==='playing',count=(room.chat||[]).filter(m=>m.id>readMessage&&m.sender!==room.me).length;return '<section class="br-chat '+(chatOpen?'is-open':'')+'"><div class="br-chat-head">'+btn((room.status==='waiting'?'대화 내역':'채팅')+(count?' <b>'+count+'</b>':''),'chatToggle','br-chat-toggle','aria-expanded="'+chatOpen+'"')+btn(soundMuted?'채팅 알림 꺼짐':'채팅 알림 켜짐','sound','br-icon-btn','aria-pressed="'+!soundMuted+'"')+'</div><div class="br-chat-body"><div class="br-chat-log" role="log" aria-live="polite">'+(room.chat||[]).filter(m=>m.kind==='text'&&(!chatMuted||m.sender===room.me)).map(m=>'<div class="br-message '+(m.sender===room.me?'is-mine':'')+'"><small>'+esc(room.members.find(p=>p.id===m.sender)?.name||'친구')+'</small><p>'+esc(m.body)+'</p></div>').join('')+'</div>'+(playing?'<p class="br-chat-notice">대전이 끝나면 다시 대화할 수 있어요.</p>':'<form id="brChatForm"><input id="brChatInput" enterkeyhint="send" maxlength="160" autocomplete="off" placeholder="채팅을 입력하세요" aria-label="채팅 메시지">'+btn('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>','send','br-primary','aria-label="메시지 보내기" title="보내기"')+'</form>')+'</div></section>';}
 function playSound(){if(soundMuted)return;try{const ctx=playSound.ctx||=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=700;g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.stop(ctx.currentTime+.13);}catch(_){}}
 function renderChat(saved){if(room?.spectator)return;const mount=$('brChatMount');if(!mount||!room)return;const existingInput=$('brChatInput'),fresh=document.createElement('div');fresh.innerHTML=chatHtml();if(existingInput&&mount.contains(existingInput)&&fresh.querySelector('#brChatInput')){const current=mount.querySelector('.br-chat'),next=fresh.querySelector('.br-chat');current.className=next.className;for(const selector of ['.br-chat-head','.br-chat-log']){const a=current.querySelector(selector),b=next.querySelector(selector);if(a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML;}}else if(mount._brHtml!==fresh.innerHTML){endChatKeyboard();mount._brHtml=fresh.innerHTML;mount.replaceChildren(...fresh.childNodes);}if(saved&&$('brChatInput')!==existingInput){const input=$('brChatInput');if(input){input.value=saved.value;if(saved.focus){input.focus({preventScroll:true});input.setSelectionRange(saved.start,saved.end);}}}const log=root.querySelector('.br-chat-log');if(log)log.scrollTop=saved?.scroll??log.scrollHeight;const newMessages=(room.chat||[]).filter(m=>m.id>lastMessage);for(const msg of newMessages){const age=Date.now()+offset-new Date(msg.at).getTime();const duration=msg.kind==='emoji'?2200:6000;if(age>=-2000&&age<duration&&(msg.kind==='emoji'||(msg.kind==='text'&&room.status==='waiting')))bubbleEvents.set(msg.sender,{body:msg.body,kind:msg.kind,until:Date.now()+Math.min(duration,Math.max(0,duration-age))});}if(lastMessage&&!chatMuted&&newMessages.some(m=>m.sender!==room.me))playSound();lastMessage=Math.max(lastMessage,...(room.chat||[]).map(m=>m.id));if(chatOpen||(room.status!=='waiting'&&matchMedia('(min-width:1001px)').matches))readMessage=lastMessage;tickBubbles();}
 function saveChat(){const input=$('brChatInput'),log=root?.querySelector('.br-chat-log');return input?{value:input.value,focus:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,scroll:log&&log.scrollHeight-log.scrollTop-log.clientHeight>40?log.scrollTop:undefined}:null;}
@@ -1096,7 +1166,18 @@ function beginChatKeyboard(){if(modal||chatKeyboard||!matchMedia('(pointer:coars
  window.visualViewport?.addEventListener('resize',positionChatKeyboard);window.visualViewport?.addEventListener('scroll',positionChatKeyboard);window.addEventListener('resize',positionChatKeyboard);body.addEventListener('scroll',holdChatBackground,{passive:true});window.addEventListener('scroll',holdChatBackground,{passive:true});
 }
 function endChatKeyboard(){if(!chatKeyboard)return;const state=chatKeyboard;chatKeyboard=null;clearTimeout(state.focusTimer);if(state.input)state.input.style.opacity=state.inputOpacity;document.body.removeEventListener('scroll',holdChatBackground);window.removeEventListener('scroll',holdChatBackground);window.visualViewport?.removeEventListener('resize',positionChatKeyboard);window.visualViewport?.removeEventListener('scroll',positionChatKeyboard);window.removeEventListener('resize',positionChatKeyboard);document.documentElement.classList.remove('br-chat-keyboard');document.documentElement.style.overflow=state.htmlOverflow;if(state.bodyStyle===null)document.body.removeAttribute('style');else document.body.setAttribute('style',state.bodyStyle);state.parent.style.minHeight=state.parentMin;for(const name of ['--br-composer-top','--br-composer-left','--br-composer-width'])state.form.style.removeProperty(name);if(state.iosScroll)document.body.scrollTop=state.bodyTop;else window.scrollTo({left:state.x,top:state.y,behavior:'instant'});}
-function init(){if(root||!$('mainApp'))return;const style=document.createElement('style');style.textContent=`.br-root .br-games{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;padding:4px;background:#e7ecf4;gap:3px;margin:8px 0 10px}
+function init(){if(root||!$('mainApp'))return;const style=document.createElement('style');style.textContent=`.cb-board>.battle-picker{position:absolute;grid-area:2/1/3/3;align-self:center;justify-self:center;z-index:20;--picker-x:-115px}
+.br-root.raid-emotes{position:absolute;pointer-events:none;margin:0;padding:0;max-width:none;z-index:3}
+.raid-emotes .battle-picker{position:absolute;top:3.75%;transform:translate(-50%,-50%);pointer-events:auto}
+.battle-picker .br-reactions{position:absolute;left:50%;top:48px;transform:translateX(var(--picker-x));gap:2px;padding:4px;background:#fffaf0;border:1px solid #f4dcb9;border-radius:16px;box-shadow:0 4px 14px #10172f50;width:max-content;z-index:10}
+.battle-picker .br-reactions[hidden],.raid-emotes[hidden],.raid-emotes .battle-picker[hidden]{display:none!important}
+.br-root .battle-picker .br-reaction{width:42px;min-width:0;padding:2px}
+.cb-live .cb-knight .br-bubble,.raid-emotes .br-bubble{display:grid;place-items:center;position:absolute;pointer-events:none;min-width:0;min-height:0;width:35px;height:35px;background:#fffdf4;border-radius:13px;padding:0;box-shadow:0 2px 6px #11163355;line-height:0;z-index:8}
+.cb-live .cb-knight .br-bubble{left:50%;top:-5px;transform:translateX(-50%)}
+.raid-emotes .br-bubble.is-showing{transform:translate(-50%,-50%)}
+.cb-live .br-bubble .br-sticker,.raid-emotes .br-bubble .br-sticker{width:34px;height:34px}
+@media(prefers-reduced-motion:no-preference){.raid-emotes .br-bubble .br-sticker{animation:br-sticker-bob .35s ease-in-out 2}}
+.br-root .br-games{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;padding:4px;background:#e7ecf4;gap:3px;margin:8px 0 10px}
 .br-root .br-games .br-game-pick{font:inherit;font-weight:700;font-size:14px;min-width:0;padding:8px 0;min-height:38px;border:0;color:#535e74;background:none;box-shadow:none;border-radius:10px}
 .br-root .br-games .br-game-pick[aria-pressed=true]{color:#253569;background:white;box-shadow:0 2px 5px #162d5117}
 .br-root .br-hero{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:18px 5%;min-height:clamp(105px,29vw,152px);background-size:cover;background-position:center 45%;color:white;border-radius:20px;margin-bottom:10px;box-sizing:border-box;background-color:#1e2944}
