@@ -267,9 +267,11 @@ function syncBudget(){
  if(key!==budgetKey)budgetText='';
  budgetKey=key;budgetUntil=Date.now()+60000;
  const paint=t=>{if(key!==budgetKey)return;budgetText=t;const el=root?.querySelector('.br-budget');if(el)el.textContent=t;};
+ setTimeout(()=>{if(key!==budgetKey||!visible()||raidDialog||document.hidden||(room&&room.status!=='waiting')){if(key===budgetKey)budgetUntil=0;return;}
  baseApi('RewardBudget').then(b=>paint('오늘 게임 4종 합산 잔여 · '+Number(b.xpRemaining)+' XP / '+Number(b.pointsRemaining)+'P')).catch(()=>{
   if(key===budgetKey){budgetUntil=Date.now()+15000;paint('게임 4종 합산 · 하루 400 XP / 30P');}
  });
+ },200);
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+budgetLine()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
 // Solo festival visuals use only confirmed scores. Never affect grading or timing.
