@@ -32,7 +32,32 @@ function glow(x,y,r,f){
  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00');oval(x,y,r,r,g)}
 const sparkle=new Path2D('M0 -1 Q.12 -.1 .8 0 Q.1 .08 0 1 Q-.12 .1 -.8 0 Q-.1 -.1 0 -1')
 function spark(x,y,b,col,a=0){at(x,y,a,b);c.fillStyle=col;c.fill(sparkle);end()}
-function burst(x,y,s,col,n=25,k=1){if(s<=0||s>1)return;at(x,y,0,k);c.globalAlpha*=1-s*s;glow(0,0,66*(1-s),col);oval(0,0,46*E(s),46*E(s),null,col,4*(1-s));for(let i=0;i<n;i++){let a=i*2.4,b=E(s)*80*(.25+R(i));at(b*cos(a),b*sin(a)+s*s*30,a);if(i%3)line(0,0,16*(1-s),0,i%2?white:col,2.5*(1-s));else spark(0,0,8*(1-s),col,t*5);end()}end()}
+// All bursts share the same radial pattern. Submit the streaks in two
+// colour passes, keeping the individual spinning stars and easing.
+const rays=Array.from({length:60},(_,i)=>{
+ const a=i*2.4,d=80*(.25+R(i))
+ return {a,x:cos(a),y:sin(a),d}
+})
+function burst(x,y,s,col,n=25,k=1){
+ if(s<=0||s>=1)return
+ const fade=1-s,travel=E(s)
+ at(x,y,0,k);c.globalAlpha*=1-s*s
+ glow(0,0,66*fade,col);oval(0,0,46*travel,46*travel,null,col,4*fade)
+ c.translate(0,s*s*30);c.lineWidth=2.5*fade
+ for(let pass=0;pass<2;pass++){
+  c.beginPath()
+  for(let i=pass;i<n;i+=2)if(i%3){
+   const r=rays[i],start=r.d*travel,stop=start+16*fade
+   c.moveTo(start*r.x,start*r.y);c.lineTo(stop*r.x,stop*r.y)
+  }
+  c.strokeStyle=pass?white:col;c.stroke()
+ }
+ for(let i=0;i<n;i+=3){
+  const r=rays[i],d=r.d*travel
+  spark(d*r.x,d*r.y,8*fade,col,r.a+t*5)
+ }
+ end()
+}
 let world=new Image;world.src='../raid/world.webp'
 const Atex=new Image;const D=new Image,U=new Image;U.src='z.webp'
 function add(){c.save();c.globalCompositeOperation='lighter'}
@@ -285,6 +310,7 @@ function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
  let edge=kind==4?[1673,420,1735,345,1735,0]:kind==2?[792,436,813,383,813,0]:[L,0]
  let right=big?[H,357,1673,418]:run?[H,370,789,423]:[H,hip]
  let [bx,by,bt,bw,bk]=shoes[kind],wide=[74,51,90,114,84][kind],w=[45,34,43,55,29][kind]
+ const origin=walk?pos(walk.b):null
  let feet=[]
  for(let j of [-1,1]){
  let standing=(step%2===0?-1:1)===j
@@ -292,12 +318,12 @@ function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
  let o={x,y,k}
  if(walk){
  let b=walk.b, velocity=1/[6.1,3.9,6.8,7.2,8,4.9,7][b.k]
- let [X,Y,K]=pos(b),[xx,yy,kk]=pos({...b,d:clip(b.d+(n+.5-phase)*period*velocity)})
+ let [X,Y,K]=origin,[xx,yy,kk]=pos(b,clip(b.d+(n+.5-phase)*period*velocity))
  o={x:(xx-X)/K,y:(yy-Y)/K,k:kk/K}
  }
  return [cx+(o.x-x)/(.165*k)+wide*j*o.k/k,base+(o.y-y)/(.165*k),o.k/k]
  }
- let p=lock(standing?step:step-1),s=lock(standing?step:step+1)
+ let p=lock(standing?step:step-1),s=standing?p:lock(step+1)
  let f=smooth(q),lift=standing?0:sin(PI*q)**2
  let fx=mix(p[0],s[0],f)+j*lift*18*stride,fy=mix(p[1],s[1],f),sk=mix(p[2],s[2],f)
  let sy=fy-lift*[92,119,74,91,72][kind]*stride
@@ -368,7 +394,7 @@ function paintWall(){
 const circles=new Map()
 function seal(x,y,sz,f,phase,tilt,alpha){
  if(!(alpha>0&&sz>0))return
- if(sz<=64&&Number.isInteger(sz)){
+ if((sz<=64||sz===71||sz===137)&&Number.isInteger(sz)){
   const key=f+':'+sz,edge=sz+5
   let sprite=circles.get(key)
   if(!sprite){
@@ -402,11 +428,12 @@ function star(x,y,k,a,col){
 function shot(x,y,X,Y,p,i){
  if(p<0||p>=1)return
  let f=colors[i],cx=(x+X)*.5+(i%2?32:-32),cy=(y+Y)*.5-46
- let pos=q=>{let a=1-q;return [a*a*x+2*a*q*cx+q*q*X,a*a*y+2*a*q*cy+q*q*Y]}
- let [px,py]=pos(p),[lx,ly]=pos(p-.02),a=Math.atan2(py-ly,px-lx)
+ const dx=2*(cx-x),dy=2*(cy-y),bx=X-x-dx,by=Y-y-dy
+ const px=x+p*(dx+p*bx),py=y+p*(dy+p*by)
+ const a=Math.atan2(dy+(2*p-.02)*by,dx+(2*p-.02)*bx)
  add()
  for(let j=0;j<24;j++){
- let q=p-j*.018;if(q<0)break;let [a,b]=pos(q),[h,k]=pos(max(0,q-.019))
+ let q=p-j*.018;if(q<0)break;const r=max(0,q-.019),a=x+q*(dx+q*bx),b=y+q*(dy+q*by),h=x+r*(dx+r*bx),k=y+r*(dy+r*by)
  c.globalAlpha=(1-j/24)**1.5
  line(a,b,h,k,f+'5b',14*(1-j/24));line(a,b,h,k,f,4*(1-j/24));if(j%4===0)spark(a+sin(j)*9,b+cos(j)*9,4,white,j+t*4)
  }
@@ -508,10 +535,6 @@ function bolt(a,b,x,y,p,f,sz=1){
  if(p<0||p>1)return
  for(let j=10;j>=0;j--){let s=clip(p-j*.029),X=mix(a,x,s),Y=mix(b,y,s)-sin(PI*s)*17;c.globalAlpha=1-j/11;oval(X,Y,(6-j*.48)*sz,(6-j*.48)*sz,j?f:white);if(j===0){glow(X,Y,23*sz,f);spark(X,Y,11*sz,white,t*5)}}
  c.globalAlpha=1
-}
-function ribbon(msg,y,col,s=1){
- at(200,y,0,s);box(-134,-16,268,34,17,'#13152ef2',col,1.6)
- for(let i of [-1,1])spark(i*113,0,8,col,t);txt(msg,0,1,18,col);end()
 }
 function label(s,x,y,z=15,w=600,color='#243252',align='center',width=360){
  c.font=w+' '+z+'px Pretendard, sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,width)
@@ -662,8 +685,8 @@ function aura(w,a){
  }
 }
 
-function pos(b){
- let d=b.d,s=b.k===4?1.35:1,x=200+(b.lane-2)*(39+39*d),y=187+99*d+(b.lane%2?5:0),k=(.46+.48*d)*[1,.95,1.03,1.21,1.49,1,1.04][b.k]
+function pos(b,d=b.d){
+ let x=200+(b.lane-2)*(39+39*d),y=187+99*d+(b.lane%2?5:0),k=(.46+.48*d)*[1,.95,1.03,1.21,1.49,1,1.04][b.k]
  if(b.k===4){y=243+44*d;k=.95+.42*d}
  return [x,y,k]
 }
@@ -701,12 +724,17 @@ function dissolve(b,kind,p){
   fallen.set(b.id,src)
  }
  const y=149-181*p,g=ashCtx
- g.globalCompositeOperation='copy';g.drawImage(src,0,0)
- g.globalCompositeOperation='source-atop';g.fillStyle='rgba(26,12,40,'+min(.9,p*1.6)+')';g.fillRect(0,0,256,288)
- g.fillStyle='#ffab5d99';g.fillRect(0,2*y-12,256,25)
- g.globalCompositeOperation='destination-out';g.drawImage(ashField,0,2*y-288,256,576)
- g.globalCompositeOperation='source-over'
- c.drawImage(ashLayer,-64,-132,128,144)
+ // The mask is fully opaque more than 26 source rows below its edge.
+ // Crop only that transparent tail; keep the ash particles independent.
+ const h=min(288,Math.ceil(2*y+56))
+ if(h>0){
+  g.globalCompositeOperation='copy';g.drawImage(src,0,0,256,h,0,0,256,h)
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(26,12,40,'+min(.9,p*1.6)+')';g.fillRect(0,0,256,h)
+  g.fillStyle='#ffab5d99';g.fillRect(0,2*y-12,256,25)
+  g.globalCompositeOperation='destination-out';g.drawImage(ashField,0,2*y-288,256,576)
+  g.globalCompositeOperation='source-over'
+  c.drawImage(ashLayer,0,0,256,h,-64,-132,128,h/2)
+ }
  const royal=b.k===4,wide=royal||b.k===3?64:43
  c.save()
  for(let i=0;i<32;i++){
@@ -787,7 +815,7 @@ function unit(b,ef,freeze){
  if(j&&j!==4&&!dead&&b.front){
  let f=[white,red,ice,'#ffbc80',gold,'#ff8976','#d5afff'][j]
  let h=b.h+ef.filter(e=>e.id===i&&!e.instant&&e.num&&t-e.time<delay).reduce((v,e)=>v+e.num,0)
- if(h>0){at(x,y+5-31*smooth((b.d-.68)/.24),0,min(1,.77+b.d*.58));let wd=j===6?54:43;box(-wd/2,-7,wd,15,6,'#0b1028ed',f);txt(et[j]+' '+h,0,1,11.8,f);end()}}
+ if(h>0){at(x,y+5-31*smooth((b.d-.68)/.24),0,min(1,.77+b.d*.58));let wd=j===6?54:43;layer('badge'+j,h,-32,-11,64,22,()=>{box(-wd/2,-7,wd,15,6,'#0b1028ed',f);txt(et[j]+' '+h,0,1,11.8,f)});end()}}
 }
 function party(P,hurt,ultFx,impact=null){
  wall()
@@ -807,11 +835,18 @@ function party(P,hurt,ultFx,impact=null){
   }
  }
  if(ok&&dt<.65)burst(x,y-33,dt*1.58,colors[i],13,.69)
- if(ok&&p.combo>1){let s=span(dt,0,.1,.82,1.12);c.save();c.globalAlpha=s;txt(p.combo+'연속',x,271-6*E(dt),14,gold,'center','#201535',3);end()}
+ if(ok&&p.combo>1){
+  c.save();c.globalAlpha=span(dt,0,.1,.82,1.12)
+  c.translate(x,271-6*E(dt))
+  layer('combo'+i,p.combo,-51,-13,102,26,()=>txt(p.combo+'연속',0,0,14,gold,'center','#201535',3))
+  end()
+ }
+ layer('name'+i,[x,names[i],p.out,i===me,ok,err].join('/'),x-42,354,84,31,()=>{
  box(x-40,356,80,27,9,ok?'#12604b':err?'#93364c':'#313859',i===me?gold:'#8492b6',i===me?2:1)
  fit(p.out?'퇴장':names[i]+(i===me?' · 나':''),x-8,370,57,23,i===me?gold:white,14)
  if(ok){line(x+21,370,x+25,374,mint,2.7);line(x+25,374,x+32,366,mint,2.7)}
  else txt(err?'×':'···',x+27,370,err?18:14,err?'#ffb2b2':'#b3b7cc')
+ })
  }
 }
 function upgrade(w,a,P){
@@ -1058,7 +1093,9 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  }
  const recent=strikes.sort((a,b)=>a.at-b.at).at(-1)
  const impact=recent?{...recent,time:recent.at,n:strikes.filter(v=>abs(v.at-recent.at)<.04).reduce((n,v)=>n+v.n,0)}:null
- let last=typ=>ef.filter(e=>e.type===typ).at(-1),hurt=impact,hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
+ const latestEffect=Object.create(null)
+ for(const e of ef)latestEffect[e.type]=e
+ let last=typ=>latestEffect[typ],hurt=impact,hit=impact?span(t-impact.time,.06,.12,.15,.35)*.7:0,ultFx=last('ult'),combo=last('combo'),boss=B.find(b=>b.k===4&&b.h)||B.find(b=>b.k===4)
  c.save();c.translate(hit*sin(t*78)*3,hit*cos(t*63)*2);scene();aura(w,a)
  // Only the frontmost identical idle silhouette is visible at a lane endpoint.
  const covered=new Set()
@@ -1076,10 +1113,12 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(b.front)labels.push([x,y])
  }
  // Group impacts once, instead of scanning the whole wave for each sprite.
- const effects=new Map()
+ const effects=new Map(),firstDamage=new Map()
  for(const e of ef)if(e.id!=null){
-  if(!effects.has(e.id))effects.set(e.id,[])
-  effects.get(e.id).push(e)
+  if(e.num&&!firstDamage.has(e.time))firstDamage.set(e.time,e)
+  const group=effects.get(e.id)
+  if(group)group.push(e)
+  else effects.set(e.id,[e])
  }
 
  for(const b of sorted){
@@ -1107,7 +1146,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(e.type==='shot')shot(xs[e.i],305,x,y,dt/delay,e.i)
  if(e.num&&!effects.get(e.id).some(o=>o.time===e.time&&o.left<e.left)){
  burst(x,y,(dt-delay)*2.5,e.i<0?gold:colors[e.i],e.dead?7:14,(e.dead?.48:.79)*k)
- if(dt>delay&&dt<delay+.51&&(b.k===4||ef.find(z=>z.time===e.time&&z.num)===e)){let s=dt-delay;c.save();c.globalAlpha=1-smooth((s-.27)*4)
+ if(dt>delay&&dt<delay+.51&&(b.k===4||firstDamage.get(e.time)===e)){let s=dt-delay;c.save();c.globalAlpha=1-smooth((s-.27)*4)
  txt(e.dead?(b.k===4?'좀비왕 처치!':'처치'):b.k===2?'방패 파괴':'−'+e.num,x,y-37*s,16,e.dead?gold:white,'center',ink,3);end()}}
 
  }
@@ -1139,7 +1178,13 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  else if(hurt&&t-hurt.time<.75){msg='성벽 피해  −'+hurt.n+'%';col='#ffb08c'}
  else if(hp<=30){msg='위험!  성벽 내구도 '+hp+'%';col='#ff877e'}
  else if(last('shot')&&t-last('shot').time<.9)msg=names[last('shot').i]+'  ·  '+(last('shot').dead?'좀비 처치':'공격 성공')
- if(msg)ribbon(msg,124,col,.88)
+ if(msg){
+ layer('message',msg+col,75,106,250,36,()=>{
+  at(200,124,0,.88);box(-134,-16,268,34,17,'#13152ef2',col,1.6)
+  txt(msg,0,1,18,col);end()
+ })
+ for(let j of [-1,1])spark(200+j*113*.88,124,8*.88,col,t)
+}
  layer('hp',hp,0,388,400,40,()=>{
  box(0,389,400,38,0,'#121831')
  txt('성벽 내구도',18,407,15,white,'left');bar(102,399,224,14,hp/100,hp<=30?red:ice);txt(hp+'%',380,407,15,white,'right')
@@ -1153,7 +1198,12 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
- if(!count&&(!done||dt>.65)){panelKey="";visibleTurn=-1;box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44');seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(z.rem?'마지막 공격 확인 중':w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+game.players.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ if(!count&&(!done||dt>.65)){
+ panelKey="";visibleTurn=-1
+ layer('clearBG',true,0,427,400,373,()=>{
+  box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44')
+ })
+ seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(z.rem?'마지막 공격 확인 중':w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+game.players.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
  }
  layer('charge',energy,188,10,118,38,()=>{
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
@@ -1329,7 +1379,7 @@ function frameLoop(ms){
  show(z.phase,z.w,t-z.begin,frame.hp,frame.mana,frame.ult,players,B,events,z.kills,frame.freeze,frame.buff)
  }
  if(game.stage!=='result'){
- if(z.phase!=='rest'){box(312,9,80,39,11,'#1d2e4b');txt('나가기',352,30,16,ice)}
+ if(z.phase!=='rest')layer('leave',true,310,7,84,43,()=>{box(312,9,80,39,11,'#1d2e4b');txt('나가기',352,30,16,ice)})
  if(feedback||age>3) {box(14,105,372,38,10,ink);fit(feedback||'다시 연결 중',200,124,350,32,gold,14)}
  }
  if(exitPrompt){
