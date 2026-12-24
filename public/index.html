@@ -5360,6 +5360,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
         ></div>
 
         <div id="choices"></div>
+        <div id="integrityNotice" style="font-size:12px;color:#56657a;margin:8px 0">혼자 풀어 주세요. 응답 시간과 시험 화면 이탈 여부가 기록됩니다.</div>
 
         <div
           id="feedback"
@@ -11753,6 +11754,39 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
     }
 
 
+// Collect timings, never clipboard contents, other windows or screen images.
+const vocabIntegrity=(()=>{
+ let current=null, since=0, away=false;
+ function active(){return current&&current===questions[currentIndex]&&!answered&&!freeTestStopped&&!document.getElementById('testScreen').classList.contains('hidden')}
+ function start(q){
+  if(!currentTestContext.resultRequestId)currentTestContext.resultRequestId=crypto.randomUUID();
+  if(currentIndex===0&&!currentTestContext.integrityStarted){
+   currentTestContext.integrityStarted=true;
+   fetch(APPS_SCRIPT_API_URL.replace(/\/api$/,'/vocab-review'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:currentLoginToken,op:'begin',item:currentTestContext.resultRequestId})}).catch(()=>{});
+  }
+  if(q!==current){current=q;since=performance.now();away=false}
+ }
+ function status(msg){const line=document.getElementById('integrityNotice');if(line)line.textContent=msg}
+ document.addEventListener('visibilitychange',()=>{
+  if(!active())return;
+  if(document.hidden){current.leftScreen=true;away=true}
+  else if(away){away=false;status('시험 화면을 벗어난 기록이 남았어요. 외부 도움 없이 계속 풀어 주세요.')}
+ });
+ document.addEventListener('copy',e=>{
+  if(!active())return;
+  const sel=window.getSelection();
+  if(sel&&sel.rangeCount&&sel.getRangeAt(0).intersectsNode(document.getElementById('testScreen'))){
+   e.preventDefault();status('시험 중에는 문제를 복사할 수 없어요.')
+  }
+ });
+ function allow(e){
+  if(!active()||away||document.hidden)return false;
+  if(!e?.isTrusted){current.autoClicks=Math.min(99,(current.autoClicks||0)+1);return false}
+  current.elapsed=Math.max(0,Math.round(performance.now()-since));return true
+ }
+ function summary(){return {ms:questions.map(q=>q.elapsed??null),exits:questions.filter(q=>q.leftScreen).length,blocked:Math.min(9999,questions.reduce((v,q)=>v+(q.autoClicks||0),0))}}
+ return {start,allow,summary}
+})();
     function showQuestion() {
       // Reopening the current question must preserve its choices and feedback.
       if (answered) return;
@@ -11843,7 +11877,8 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
           HSMQuiz.label(choice);
         button.dataset.answer = choice;
 
-        button.onclick = function () {
+        button.onclick = function (event) {
+          if(!vocabIntegrity.allow(event))return;
           selectAnswer(
             button,
             choice
@@ -11852,6 +11887,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 
         choicesBox.appendChild(button);
       });
+      vocabIntegrity.start(question);
     }
 
 
@@ -12042,6 +12078,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 
         const resultData = {
   requestId: currentTestContext.resultRequestId,
+  integrity:vocabIntegrity.summary(),
   source: currentTestContext.source || 'normal',
   answerEvidence: questions.map(function(q){return {type:q.type, exampleVersion:q.data.exampleVersion, word:q.data.word, day:q.data.day, sheetName:Object.prototype.hasOwnProperty.call(q.data,"sheetName")?q.data.sheetName:currentTestContext.sheetName, answer:q.submittedAnswer};}),
   studentId:

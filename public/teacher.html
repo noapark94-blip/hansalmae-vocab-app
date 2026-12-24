@@ -1245,6 +1245,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="outline-btn" id="integrityOpen">공정성 검토</button>
         <button id="signupSettingsBtn" class="outline-btn" type="button">가입코드 설정</button>
         <button id="backupJsonBtn" class="outline-btn" type="button">전체 안전 백업</button>
         <button id="backupCsvBtn" class="outline-btn" type="button">학습기록 CSV</button>
@@ -2873,6 +2874,57 @@ protect	보호하다"></textarea>
 <link rel="stylesheet" href="./teacher-records.css?v=20261223-284">
 <script src="./teacher-records.js?v=20261223-284"></script>
 <script src="./teacher-enrollment.js?v=20261223-284"></script>
+<style>
+#integrityDialog{border:0;padding:22px;border-radius:20px;width:min(650px,92vw);color:#19314d;max-height:90dvh}
+#integrityDialog::backdrop{background:#10294680}
+#integrityDialog section{overflow:auto;max-height:52dvh}
+#integrityDialog article{border-top:1px solid #dde5ef;padding:14px 0;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+#integrityDialog button{background:#edf3fc;color:#164479;padding:8px 12px;border-radius:9px;margin:4px;border:0;cursor:pointer}
+#integrityDialog button:disabled{opacity:.4}#integrityDialog p{font-size:13px;line-height:1.6}
+</style><dialog id="integrityDialog" aria-label="공정성 검토"><button data-close style="float:right">닫기</button><h2>공정성 검토</h2>
+<p>40점부터 관찰, 60점부터 검토 알림, 80점부터 랭킹 반영 보류. 점수는 부정행위 확률이 아닙니다. 기기·연결 상태와 학생 설명을 확인하세요. 정상 처리하면 보류한 포인트가 복구됩니다. 좀비 팀 기록은 구성원 전원이 정상이어야 표시됩니다.</p>
+<section></section><button data-prev>이전</button><small></small><button data-next>다음</button><button data-reload>새로고침</button></dialog>
+<script>
+(()=>{
+const btn=document.getElementById('integrityOpen'), dlg=document.getElementById('integrityDialog'), output=dlg.querySelector('section'), prev=dlg.querySelector('[data-prev]'),next=dlg.querySelector('[data-next]');
+const modes={free:'일반 단어시험',solo:'개인전',castle:'팀전',dragon:'드래곤 레이드',zombie:'좀비 디펜스'};
+let page=0,busy=false;
+async function call(op,item){
+ const r=await fetch(API_URL.replace(/\/api$/,'/vocab-review'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TEACHER_ADMIN_TOKEN,op,item,page})});
+ if(!r.ok)throw Error();return r.json()
+}
+async function count(){try{const n=await call('count');btn.textContent='공정성 검토'+(n?' ('+n+')':'')}catch{btn.textContent='공정성 검토'}}
+function add(el,tag,s){const node=document.createElement(tag);node.textContent=s;el.append(node);return node}
+async function render(op='list',id){
+ if(busy)return;busy=true;output.textContent='불러오는 중…';prev.disabled=next.disabled=true;
+ try{
+ const rows=await call(op,id);output.replaceChildren();
+ if(!rows.length)add(output,'p','이 페이지에 검토할 기록이 없습니다.');
+ for(const row of rows.slice(0,30)){
+ const e=row.evidence,held=row.decision==='pending'&&row.risk>=80;
+ const state=row.decision==='clear'?'정상 처리':row.decision==='exclude'?'랭킹 제외':held?'랭킹 보류':row.risk>=60?'검토 요청':'관찰';
+ const card=add(output,'article','');
+ add(card,'strong',row.name+' ('+row.student+') · '+modes[row.mode]+' · '+state+' '+row.risk+'점');
+ add(card,'div',new Date(row.opened).toLocaleString('ko-KR')+' · 정답 '+e.good+'/'+e.n+' · 평균 '+(e.avg??'—')+'ms');
+ add(card,'div',e.reasons.join(' / '));
+ if(row.mode==='free')add(card,'div','화면 이탈 문항 '+e.exits+'개 · 자동 클릭 차단 '+e.blocked+'회');
+ const detail=add(card,'details','');add(detail,'summary','응답 시간 보기');
+ add(detail,'p',(row.mode==='zombie'?'최근 제출 간격':'기록된 응답 시간')+' (ms) · '+(e.ms||[]).map((x,i)=>(i+1)+'번 '+(x??'미측정')).join(' / '));
+ for(const [action,title] of [['clear','정상 처리'],['exclude','랭킹 제외']]){
+ if(row.decision===action)continue;
+ add(card,'button',title).onclick=()=>{if(confirm(row.name+' 학생의 이 기록을 '+title+'할까요? 시험 점수와 경험치는 유지됩니다.'))render(action,row.id)}
+ }
+ }
+ next.disabled=rows.length<=30;prev.disabled=page===0;dlg.querySelector('small').textContent=(page+1)+'쪽';output.scrollTop=0;
+ if(op!=='list')count()
+ }catch{output.textContent='처리 상태를 확인하지 못했습니다. 새로고침 후 다시 확인하세요. 계속되면 다시 로그인하세요.'}
+ finally{busy=false}
+}
+btn.onclick=()=>{page=0;dlg.showModal();render()};prev.onclick=()=>{page--;render()};next.onclick=()=>{page++;render()};
+dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.querySelector('[data-reload]').onclick=()=>render();
+count();setInterval(()=>{if(!document.hidden&&!dlg.open)count()},120000)
+})();
+</script>
 </body>
 </html>
 
