@@ -58,8 +58,8 @@ function burst(x,y,s,col,n=25,k=1){
  }
  end()
 }
-let world=new Image;world.src='../raid/world.webp'
-const Atex=new Image;const D=new Image,U=new Image;U.src='z.webp'
+let world=new Image
+const Atex=new Image;const D=new Image,U=new Image
 function add(){c.save();c.globalCompositeOperation='lighter'}
 let backdrop
 function scene(){
@@ -70,7 +70,7 @@ function scene(){
  if(!backdrop||backdrop.width!==el.width){
   backdrop=document.createElement('canvas');backdrop.width=el.width;backdrop.height=Math.ceil(el.width*409/400)
   const bg=backdrop.getContext('2d'),scale=el.width/400
-  bg.scale(scale,scale);bg.drawImage(world,0,519,900,603,200-w/2,y-.38*h,w,h)
+  bg.scale(scale,scale);bg.fillStyle="#243354";bg.fillRect(0,0,400,409);if(world.naturalWidth&&world.complete)bg.drawImage(world,0,519,900,603,200-w/2,y-.38*h,w,h)
   const main=c
   try{
    c=bg
@@ -343,6 +343,13 @@ function paintSegment(x,y,X,Y,width,color){
  end()
 }
 function zombie(x,y,k,i,kind=i%5,walk=null,pose=null){
+ if(!U.complete||!U.naturalWidth||simpleArt){
+  at(x,y,0,k,k);const hue=kind===4?'#e87970':'#87ca91'
+  box(-19,-51,38,42,7,'#50476e',ink,2)
+  for(const side of [-1,1]){line(side*11,-11,side*14,0,ink,8);line(side*17,-42,side*24,-27+5*sin(t*6+side),hue,7)}
+  oval(0,-59,21,19,hue,ink,2);for(const side of [-1,1])oval(side*8,-60,4,5,ink)
+  line(-7,-51,7,-51,ink,3);end();return
+ }
  let [cx,base,L,H,hip,mid,foot,arm,ax,ay]=rigs[kind]
  let period=stepTime[kind],time=walk?walk.elapsed:t
  let phase=(time+(walk?(walk.b.age||0)*6:0))/period+i*.377,step=floor(phase),q=phase-step,run=kind===1,big=kind===3,royal=kind===4
@@ -1382,6 +1389,7 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  })
 }
 const accent=()=>ice,title=()=>"좀비 디펜스"
+let screenReady=false,simpleArt=false
 let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=false,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
 let me=game.players.findIndex(p=>p.id===game.me),clock=0,S,runtime=0
 const fitCache=new Map()
@@ -1420,7 +1428,9 @@ async function request(op,args={}){
  try{
  const next=await parent.hsmRaidRequest(op,{id:game.id,...args})
  if(stopped)return
+ if(next.entryCancelled){stopped=true;parent.hsmRaidClose('전원이 입장하지 못해 전투를 취소했어요. 기록에는 반영되지 않아요.');return}
  if(op==='leave'||next.left||next.stage==='closed'){leaveNow();return}
+ if(!game.entry&&next.entry)return
  if((ticket<latest&&next.z.time<=game.z.time)||next.z.time<game.z.time||next.players.some((v,i)=>v.n<game.players[i].n))return
  if(next.stage==='result'&&game.stage!=='result')tone(next.win?987:294)
  if(me>=0&&next.players[me].n>game.players[me].n&&(!next.players[me].ok||!previews.has(game.players[me].n)))tone(next.players[me].ok?880:196)
@@ -1489,7 +1499,7 @@ function frameLoop(ms){
  if(document.hidden)return
  if(buffered.length&&!pending)drainAnswers()
  if(!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
- loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll')
+ loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll',game.entry&&me>=0?{screenReady:screenReady&&!exitPrompt}:{})
  }
  const gap=ms-lastFrame
  // Keep combat responsive even if the backing store is reduced. Carry the
@@ -1502,7 +1512,7 @@ function frameLoop(ms){
  const scale=el.width/400
  c.setTransform(scale,0,0,scale,0,0);c.lineJoin=c.lineCap='round';Z=1
  const z=game.z,age=(ms-readyAt)/1000,remaining=game.start-game.serverTime-age
- const partial=loaded&&remaining<=0&&game.stage==='playing'&&z.phase==='fight'&&me>=0&&!exitPrompt
+ const partial=loaded&&!game.entry&&remaining<=0&&game.stage==='playing'&&z.phase==='fight'&&me>=0&&!exitPrompt
  if(!partial){panelKey='';visibleTurn=-1}
  else {c.save();c.beginPath();c.rect(0,0,400,427);c.clip()}
  box(0,0,400,partial?427:800,0,ink)
@@ -1517,17 +1527,32 @@ function frameLoop(ms){
  else if(ageNow<3)clock=max(clock,min(z.time+3,clock+dtFrame*(1+max(-.22,min(.32,(targetTime-clock-dtFrame)*3)))))
  t=clock;u=0
  names=game.players.map(p=>p.name.slice(0,4));xs=names.length===4?[57,152,248,343]:names.map((_,i)=>200+96*(i-(names.length-1)/2))
- if(!loaded||remaining>0){
+ if(game.stage!=='result'&&(!loaded||game.entry||remaining>0)){
  if(loaded){
   scene();party(game.players,0,null)
   if(warmKind<5){
    // Prepare one set of masked limbs per countdown frame, outside the viewport.
-   c.save();c.translate(-2000,0);zombie(0,0,1,0,warmKind++);c.restore()
+   c.save();c.translate(-2000,0)
+   try{zombie(0,0,1,0,warmKind++)}catch{simpleArt=true}finally{c.restore()}
+  }
+  if(game.entry&&warmKind>=5&&!screenReady&&me>=0&&game.q?.length===5){
+   c.save();c.translate(-2000,0)
+   try{paintQuestion(z,z.B);screenReady=true;pollAt=0}finally{c.restore();panelKey='';visibleTurn=-1}
   }
  }
- if(loaded)rally(remaining)
- txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
- txt(loaded?Math.ceil(remaining):'잠시만 기다려 주세요',200,572,loaded?48:18,white)
+ if(game.entry){
+  const now=game.serverTime+age,waiting=game.players.filter(v=>!v.out&&(game.entry.ready[v.id]==null||now-game.entry.ready[v.id]>6))
+  const total=game.players.filter(v=>!v.out).length
+  txt('전투 화면 확인 중  '+(total-waiting.length)+' / '+total,200,480,23,gold)
+  fit(waiting.length?'대기 중 · '+waiting.map(v=>v.name).join(', '):'시작 시각을 맞추고 있어요',200,530,360,32,white,17)
+  txt('모두 입장하면 함께 시작해요',200,581,16,ice)
+  txt('입장 제한 시간  '+max(0,Math.ceil(game.entry.deadline-now))+'초',200,618,15,white)
+  if(age>5||now>game.entry.deadline-33){box(105,660,190,48,14,'#354d70');txt('화면 다시 불러오기',200,685,16,white)}
+ }else{
+  if(loaded)rally(remaining)
+  txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
+  txt(loaded?Math.ceil(remaining):'잠시만 기다려 주세요',200,572,loaded?48:18,white)
+ }
  }else if(game.stage==='result'){
  bus?.scene('Lockdown','');board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
@@ -1599,6 +1624,12 @@ el.addEventListener('pointerdown',e=>{
  if(exitPrompt){if(pending)return;if(y>=393&&y<=449){exitPrompt=false;if(x>200){pending=true;request('leave')}}return}
  if(game.stage==='result'){if(y>720)leaveNow();return}
  if((z.phase!=='rest'||!game.N)&&x>308&&y<58){exitPrompt=true;return}
+ if(game.entry){
+  if(y>=660&&y<=708&&x>=105&&x<=295&&(performance.now()-readyAt>5000||game.serverTime+(performance.now()-readyAt)/1000>game.entry.deadline-33)){
+   stopped=true;parent.hsmRaidStart=game;location.reload()
+  }
+  return
+ }
  if((pending&&!answering)||!loaded||!p||p.out||game.serverTime+(performance.now()-readyAt)/1000<game.start)return
  if(z.phase==='rest'){
  let i=floor((y-152)/102)
@@ -1623,13 +1654,25 @@ el.addEventListener('pointerdown',e=>{
  // Paint the new question in this input task, even if the scene misses a frame.
  paintQuestion(z,z.B)
 })
-loadGlossary().catch(()=>{})
+setTimeout(()=>loadGlossary().catch(()=>{}),900)
 // A slow avatar must not delay the first playable question.
 game.players.forEach(async(p,i)=>{
  try{heroes[i]=await portrait(p.image)}
  catch{heroes[i]=await portrait(null).catch(()=>null)}
 })
-Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear();hudLayers.clear()})
-Promise.all([world,U].map(img=>img.decode().catch(()=>{if(!img.naturalWidth)throw Error('image')}))).then(()=>loaded=true).catch(()=>{feedback='그래픽을 불러올 수 없어요. 나갔다가 다시 들어와 주세요.'})
+async function prepareArt(img,path){
+ for(let attempt=0;attempt<3&&!stopped;attempt++){
+  const ok=await new Promise(resolve=>{
+   const timer=setTimeout(()=>finish(false),attempt?5000:2300)
+   function finish(done){clearTimeout(timer);img.onload=img.onerror=null;resolve(done)}
+   img.onload=()=>finish(!!img.naturalWidth);img.onerror=()=>finish(false)
+   img.src=path+(attempt?'?retry='+Date.now():'')
+  })
+  if(ok){backdrop=null;return}
+ }
+}
+const art=Promise.all([prepareArt(world,'../raid/world.webp'),prepareArt(U,'z.webp')])
+Promise.race([art,new Promise(resolve=>setTimeout(resolve,2600))]).then(()=>{loaded=true})
+if(document.fonts?.load)Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear();hudLayers.clear()})
 requestAnimationFrame(frameLoop)
 </script>

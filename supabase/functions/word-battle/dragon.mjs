@@ -191,7 +191,7 @@ function transition(s,uid,name,op,p,now){
  if(s.settings?.game==='zombie'&&s.stage==='playing'){
  if(op==='leave'){
  if(watch)s.watch=s.watch.filter(x=>x!==uid)
- else if(user){user.out=true;if(live(s).length<2)s.stage='closed'}
+ else if(user){user.out=true;if(s.entry||live(s).length<2)s.stage='closed'}
  return true
  }
  return zombie.step(s,user,op,p,now,s.pool)
