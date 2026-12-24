@@ -16600,7 +16600,7 @@ body.hsm-school-study-open #mainApp #hsmGlobalBackButton{display:inline-flex!imp
 <strong>시엔보카 · 연습전 녹화</strong>
 <p id="practiceWho"></p>
 <p>테스트 동료와 자동 플레이 · 1배속<br>경험치, 포인트, 랭킹은 저장되지 않아요.</p>
-<button id="practiceGo">두 게임 녹화 시작</button>
+<button id="practiceGo">두 게임 리플레이 기록 시작</button>
 <p id="practiceNotes" role="status"></p><div id="practiceLinks"></div>
 </section>
 <style>
@@ -17170,32 +17170,27 @@ async function play(isZ,user,title,rows){
  const view=()=>structuredClone(engine.show(s,'0',now()))
  const frame=document.createElement('iframe')
  frame.title=name
- let done=false
+ let done=false,log=[]
  window.hsmRaidImage=path=>new URL(window.hsmEmblemUrl_(path),document.baseURI).href
  window.hsmRaidClose=()=>{done=true}
  window.hsmRaidRequest=async(op,data)=>{
   if(!done&&s.stage==='playing')step(0,op,data)
-  return view()
+  const snap=view();log.push([now(),snap]);return snap
  }
  step(0,'start')
- window.hsmRaidStart=view()
+ window.hsmRaidStart=view();log.push([now(),window.hsmRaidStart])
  frame.src=isZ?'./zombie/index.html?v=302':'./raid/index.html?v=299'
  const loaded=new Promise(r=>frame.onload=r)
  ui.append(frame);await loaded
  const surface=frame.contentDocument.querySelector('canvas')
  if(!surface)throw Error('전투 화면을 열 수 없습니다.')
- const stream=surface.captureStream(30)
- const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:4400000})
- const chunks=[]
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
- const file=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}));recorder.onerror=()=>reject(Error('녹화 실패'))})
- recorder.start(1000)
  const began=now()
  let last=-1,next=[0,0],resultAt=0
  try{
  while(!done&&now()-began<320){
   await sleep(65)
   const t=now()
+  log.push([t,view()])
   if(s.stage==='result'){
    if(!resultAt)resultAt=t
    if(t-resultAt>6)break
@@ -17228,12 +17223,12 @@ async function play(isZ,user,title,rows){
   }
  }
  }finally{
-  done=true;recorder.stop()
-  stream.getTracks().forEach(track=>track.stop())
+  done=true
+ 
  }
- const data=await file
- const link=document.createElement('a');link.textContent=name+' 저장 · '+(s.stage==='result'?'완료':'중단')+' · '+Math.round(now()-began)+'초'
- link.href=URL.createObjectURL(data);link.download=game+'-practice.webm';by('practiceLinks').append(link)
+ const data=new Blob([JSON.stringify({log,end:now()})],{type:'application/json'})
+ const link=document.createElement('a');link.textContent=name+' 리플레이 저장 · '+(s.stage==='result'?'완료':'중단')+' · '+Math.round(now()-began)+'초'
+ link.href=URL.createObjectURL(data);link.download=game+'-practice.json';by('practiceLinks').append(link)
  frame.remove()
  if(s.stage!=='result')throw Error(name+' 중단')
 }
