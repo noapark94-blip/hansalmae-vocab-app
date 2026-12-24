@@ -466,9 +466,16 @@ function seal(x,y,sz,f,phase,tilt,alpha){
 function traceSeal(x,y,sz,f,phase,tilt,alpha){
  at(x,y,0,1,tilt);at(0,0,phase);c.globalAlpha*=clip(alpha)
  for(let j of [1,.92,.71])oval(0,0,j*sz,j*sz,null,f,j===1?1.7:1)
- for(let j=0;j<12;j++){let a=PI*j/6;at(cos(a)*sz*.83,sin(a)*sz*.83,a)
- if(j%3===0)spark(0,0,sz*.24,white);else{line(-2,-3,2,0,f,1.5);line(2,0,-2,3,f,1.5)}end()}
- for(let j=0;j<6;j++){let a=PI*j/3;line(sz*.71*cos(a),sz*.71*sin(a),sz*.71*cos(a+PI*2/3),sz*.71*sin(a+PI*2/3),f,1)}
+ c.beginPath()
+ for(let j=0;j<12;j++){
+  const a=PI*j/6,x=cos(a),y=sin(a),r=sz*.83
+  if(j%3===0)spark(x*r,y*r,sz*.24,white,a)
+  else{c.moveTo(x*(r-2)+3*y,y*(r-2)-3*x);c.lineTo(x*(r+2),y*(r+2));c.lineTo(x*(r-2)-3*y,y*(r-2)+3*x)}
+ }
+ c.lineWidth=1.5;c.strokeStyle=f;c.stroke()
+ c.beginPath()
+ for(let j=0;j<6;j++){let a=PI*j/3;c.moveTo(sz*.71*cos(a),sz*.71*sin(a));c.lineTo(sz*.71*cos(a+PI*2/3),sz*.71*sin(a+PI*2/3))}
+ c.lineWidth=1;c.stroke()
  end();end()
 }
 function star(x,y,k,a,col){
@@ -741,11 +748,11 @@ function pos(b,d=b.d){
  if(b.k===4){y=243+44*d;k=.95+.42*d}
  return [x,y,k]
 }
-// Reuse one noise field and one composite surface for every dissolving silhouette.
-const ashField=document.createElement('canvas'),ashLayer=document.createElement('canvas')
+// Reuse the noise field. Each active dissolve owns its composite until the next frame.
+// This avoids synchronising the main canvas between back-to-back kills.
+const ashField=document.createElement('canvas')
 ashField.width=128;ashField.height=288
-ashLayer.width=256;ashLayer.height=288
-const ashCtx=ashLayer.getContext('2d'),fallen=new Map(),damageSeen=new Map()
+const fallen=new Map(),damageSeen=new Map()
 {
  const g=ashField.getContext('2d'),pixels=g.createImageData(128,288)
  for(let y=0;y<288;y++)for(let x=0;x<128;x++){
@@ -757,34 +764,44 @@ const ashCtx=ashLayer.getContext('2d'),fallen=new Map(),damageSeen=new Map()
 // Recycle the transparent snapshots after a simultaneous kill.
 const ashPool=[]
 function releaseAsh(id){
- const src=fallen.get(id)
- if(!src)return
- if(ashPool.length<12)ashPool.push(src)
+ const tile=fallen.get(id)
+ if(!tile)return
+ if(ashPool.length<12){tile.refresh=true;ashPool.push(tile)}
  fallen.delete(id)
 }
 function dissolve(b,kind,p){
- let src=fallen.get(b.id)
- if(!src){
-  src=ashPool.pop()
+ let tile=fallen.get(b.id)
+ if(!tile){
+  tile=ashPool.pop()
+  if(!tile){
+   const canvas=document.createElement('canvas')
+   canvas.width=256;canvas.height=288
+   tile={canvas,g:canvas.getContext('2d'),src:null}
+  }
+  fallen.set(b.id,tile)
+ }
+ let src=tile.src
+ if(!src||tile.refresh){
+  tile.refresh=false
   if(!src){src=document.createElement('canvas');src.width=256;src.height=288}
   const main=c
   try{
    c=src.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,256,288);c.setTransform(2,0,0,2,128,264)
    zombie(0,0,1,b.id,kind)
   }finally{c=main}
-  fallen.set(b.id,src)
+  tile.src=src
  }
- const y=149-181*p,g=ashCtx
+ const y=149-181*p,g=tile.g
  // The mask is fully opaque more than 26 source rows below its edge.
  // Crop only that transparent tail; keep the ash particles independent.
  const h=min(288,Math.ceil(2*y+56))
  if(h>0){
-  g.globalCompositeOperation='copy';g.drawImage(src,0,0,256,h,0,0,256,h)
+  g.clearRect(0,0,256,288);g.drawImage(src,0,0,256,h,0,0,256,h)
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(26,12,40,'+min(.9,p*1.6)+')';g.fillRect(0,0,256,h)
   g.fillStyle='#ffab5d99';g.fillRect(0,2*y-12,256,25)
-  g.globalCompositeOperation='destination-out';g.drawImage(ashField,0,2*y-288,256,576)
+  g.globalCompositeOperation='destination-out';g.drawImage(ashField,0,115,128,58,0,2*y-58,256,116)
   g.globalCompositeOperation='source-over'
-  c.drawImage(ashLayer,0,0,256,h,-64,-132,128,h/2)
+  c.drawImage(tile.canvas,0,0,256,h,-64,-132,128,h/2)
  }
  const royal=b.k===4,wide=royal||b.k===3?64:43
  c.save()
@@ -945,6 +962,19 @@ function upgrade(w,a,P){
  txt(w%5===4?'전설 능력   ·   생존 기록 '+(w+1)+'웨이브':'다음 웨이브   ·   좀비 '+((game.z.solo?7+2*w:Math.round((12+2*w)*P.filter(p=>!p.out).length/4))+((w+2)%5===0||game.N===w+2?w===13?2:1:0))+'마리   ·   속도 +'+(w+1)*9+'%',200,688,16,gold)
  txt('다음 웨이브까지  '+max(0,Math.ceil(5-a))+'초',200,731,19,white);bar(41,755,318,9,1-a/5,mint)
 }
+// Build moving particles once at the highest backing scale.
+const spellTiles=new Map()
+function spellTile(key,w,h,paint){
+ let tile=spellTiles.get(key)
+ if(tile)return tile
+ tile=document.createElement('canvas');tile.width=w*2.5;tile.height=h*2.5
+ const main=c
+ try{
+  c=tile.getContext('2d');c.scale(2.5,2.5);c.lineCap=c.lineJoin='round';paint()
+ }finally{c=main}
+ spellTiles.set(key,tile)
+ return tile
+}
 function magic(ef,freeze,buff,ultFx,combo){
  if(ultFx&&t-ultFx.time<1.8){
  let p=t-ultFx.time
@@ -956,11 +986,17 @@ function magic(ef,freeze,buff,ultFx,combo){
  glow(200,230,113,f+'96');end()
  for(let i=0;i<4;i++)shot(xs.length===4?xs[i]:xs[Math.floor(i*xs.length/4)]+(i-1.5)*6,301,200,224,p*1.7,i)
  burst(200,226,p-.52,f,48,1.85)
- if(j===2)for(let k=0;k<20;k++){let x=400*R(k+32),y=363-184*((p*.76+R(k))%1);glow(x,y,19,'#62ffbfaa');line(x-5,y,x+5,y,mint,3);line(x,y-5,x,y+5,mint,3)}
+ if(j===2){
+  const cross=spellTile('heal',40,40,()=>{glow(20,20,19,'#62ffbfaa');line(15,20,25,20,mint,3);line(20,15,20,25,mint,3)})
+  for(let k=0;k<20;k++)c.drawImage(cross,400*R(k+32)-20,343-184*((p*.76+R(k))%1),40,40)
+ }
  end()
  }}
  if(t<freeze){box(0,81,400,216,0,'#43cbff30');for(let j=0;j<38;j++)spark(R(j)*400,105+(R(j+2)*190+t*33)%181,3+2*R(j),white,t+j)}
- if(t<buff){for(let j=0;j<15;j++){let x=R(j)*420-10,y=107+((t*1.8+R(30+j))%1)*187;line(x,y,x+26,y-47,'#ff892988',6);glow(x,y,21,'#ff5719');oval(x,y,4,5,gold)}}
+ if(t<buff){
+  const fire=spellTile('fire',54,74,()=>{line(22,52,48,5,'#ff892988',6);glow(22,52,21,'#ff5719');oval(22,52,4,5,gold)})
+  for(let j=0;j<15;j++)c.drawImage(fire,R(j)*420-32,55+((t*1.8+R(30+j))%1)*187,54,74)
+ }
  if(combo?.combo===10){
  let v=t-combo.time;for(let j=0;j<7;j++){let fall=clip((v-.085*j)*2.3),x=35+55*j+96*(1-fall),y=74+182*fall
  if(fall>0&&fall<1){line(x,y,x+25,y-49,'#ff951899',16);glow(x,y,35,'#ff8020');oval(x,y,8,10,gold);spark(x,y,13,white,t*7)}
@@ -1254,11 +1290,24 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  if(done)tapFX(253,568+sel*60,dt*2.3)
 
  if(!count&&(!done||dt>.65)){
- panelKey="";visibleTurn=-1
- layer('clearBG',true,0,427,400,373,()=>{
-  box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44')
- })
- seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)));txt(z.rem?'마지막 공격 확인 중':w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold);txt((game.z.solo?'정답  ':'우리 팀 정답  ')+game.players.reduce((s,p)=>s+p.g,0)+'개',200,717,16)}
+ visibleTurn=-1
+ const score=game.players.reduce((s,p)=>s+p.g,0)
+ const clearKey='clear/'+w+'/'+score+'/'+!!z.rem
+ // Repaint the moving seal and hero only. A score, font, viewport or
+ // phase change invalidates the same key as the regular quiz panel.
+ if(panelKey!==clearKey){
+  layer('clearBG',true,0,427,400,373,()=>{
+   box(0,427,400,373,0,gr(427,373,'#172342','#11162e'));glow(200,594,141,'#49f6dd44')
+  })
+  txt(z.rem?'마지막 공격 확인 중':w%5===4||game.N===w+1?'좀비왕 처치!':'웨이브 클리어!',200,673,26,gold)
+  txt((game.z.solo?'정답  ':'우리 팀 정답  ')+score+'개',200,717,16)
+  panelKey=clearKey
+ }else{
+  const {canvas,scale}=hudLayers.get('clearBG')
+  c.drawImage(canvas,116*scale,61*scale,168*scale,160*scale,116,488,168,160)
+ }
+ seal(200,568,71,ice,t,.86,.68);hero(me,200,605,86,7*abs(sin(t*5)))
+ }
  }
  layer('charge',energy,188,10,118,38,()=>{
  box(189,11,116,36,10,'#1c2947','#445778');txt(game.z.solo?'필살기':'팀 필살기',197,23,12,gold,'left');txt(energy+'%',296,23,12,gold,'right');bar(197,32,100,8,energy/100,gold)
