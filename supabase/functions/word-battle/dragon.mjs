@@ -177,7 +177,7 @@ function show(s,uid,now){
  return {...state,...(!z&&s.stage==='result'?{damageRanks:damageTable(players,s.log)}:{}),me,locked:!!secret,watchers:me===0?watch.map(k=>watchInfo?.[k]).filter(Boolean):[],
   serverTime:now,watch:Array(watch.length).fill(-1),
   players:players.map(({uid,offset,card,next,ahead,serial,cursor,previous,left,skip,queue,misses,offer,record,badges,...p})=>({...p,online:!seen?.[uid]||now-seen[uid]<24})),
-  ...zombie.view(s,uid),q:z?zombie.view(s,uid).q:q&&now>=s.start?q.slice(0,locked?6:5):null,
+  ...zombie.view(s,uid),q:z?zombie.view(s,uid).q:!s.entry&&q&&now>=s.start?q.slice(0,locked?6:5):null,
   answers:Object.fromEntries(Object.entries(answers).map(([id,v])=>[id,+id===me?v:{ok:v.ok,when:v.when}]))}
 }
 function transition(s,uid,name,op,p,now){
@@ -195,6 +195,22 @@ function transition(s,uid,name,op,p,now){
  return true
  }
  return zombie.step(s,user,op,p,now,s.pool)
+ }
+ // Only an authenticated player's own rendered frame counts. Spectators
+ // never advance the barrier. Refresh acknowledgements for slow clients.
+ if(s.stage==='playing'&&s.entry){
+  const {deadline,ready}=s.entry
+  if(now>=deadline||op==='leave'&&user){
+   s.stage='closed';s.entryCancelled=true;delete s.entry;return true
+  }
+  if(op==='leave'&&watch){s.watch=s.watch.filter(k=>k!==uid);return true}
+  if(op!=='poll'||!user||user.out||p.screenReady!==true)return false
+  if(ready[user.id]!=null&&now-ready[user.id]<2)return false
+  ready[user.id]=now
+  if(live(s).every(v=>ready[v.id]!=null&&now-ready[v.id]<=6)){
+   delete s.entry;s.start=now+3.5
+  }
+  return true
  }
  const before=[s.stage,s.turn,s.lock]
  advance(s,now)
@@ -218,7 +234,12 @@ function transition(s,uid,name,op,p,now){
   if(op==='ready'){user.ready=!!p.ready;return true}
   if(op==='start'&&!user.id){
    if(s.players.length<(s.settings?.game==='zombie'&&s.size===1?1:2)||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail('두 명 이상 모두 준비해야 해요.')
-   if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now);else start(s,now+3.5);return true
+   if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now)
+   else{
+    s.entry={deadline:now+40,ready:{}}
+    start(s,s.entry.deadline+3.5)
+   }
+   return true
   }
  }
  if(op==='answer'&&user&&answer(s,user.id,p.turn,p.index,now))return true

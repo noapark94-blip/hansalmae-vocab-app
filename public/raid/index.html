@@ -8,7 +8,7 @@
 <dialog id="book"><h2>출제 범위</h2>단어장<select id="source"></select>시작 Day<select id="first"></select>마지막 Day<select id="last"></select><div class="row"><button id="cancel">취소</button><button class="primary" id="apply">선택하기</button></div></dialog>
 <div hidden id="msg"></div><script>
 let el=document.querySelector('canvas'),c=el.getContext('2d'),heroes=['p0.webp','p1.webp','p2.webp','p3.webp'].map(a=>{let im=new Image();im.src=a;return im}),{PI,sin,cos,max,min,abs,floor,pow}=Math
-let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],xs=[57,152,248,343],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
+let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
 function gr(y,h,...a){let g=c.createLinearGradient(0,y,0,y+h);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 function draw(f,s,w){if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
 function box(x,y,w,h,b,f,s,l=1){c.beginPath();c.roundRect(x,y,w,h,b);draw(f,s,l)}
@@ -510,14 +510,21 @@ function layer(slot,key,x,y,w,h,paint,scale=el.width/400){
  c.drawImage(canvas,x,y,canvas.width/scale,canvas.height/scale)
 }
 document.fonts.addEventListener('loadingdone',()=>tiles.clear())
-function wall(){layer('wall',1,-10,324,420,76,drawWall)}
+function seat(i,count=S.players.length){
+ const row=floor(i/4),cols=min(4,count-row*4)
+ return [(i%4+.5)*380/cols+10,count<=4?347:300+55*row]
+}
+function wall(){layer('wall',S.players.length,-10,275,420,125,drawWall)}
 function drawWall(){
- box(-10,339,420,60,0,gr(339,45,'#645880','#191933'))
- for(let x of xs){
+ const top=S.players.length>4?292:339
+ box(-10,top,420,399-top,0,gr(top,45,'#645880','#191933'))
+ for(let i=0;i<S.players.length;i++){
+ const [x,y]=seat(i)
+ c.save();c.translate(0,y-347)
  oval(x,346,42,11,'#090b21')
  oval(x,342,41,11,gr(331,22,'#694637','#d89152','#533549'),ink,1.3)
  oval(x,339,40,10,gr(329,18,'#342e47','#826586'),gold,1.1)
- oval(x,339,32,7,'#241a3a88','#ffcc834d')
+ oval(x,339,32,7,'#241a3a88','#ffcc834d');c.restore()
  }
 }
 function seal(x,y,sz,f,phase,tilt,alpha){
@@ -593,7 +600,7 @@ function finisher(p){
  spark(200+v*cos(a),219+v*sin(a)*.62,3+R(i)*6,f,a)
  }
  c.globalAlpha=1;end()
- for(let i=0;i<4;i++)shot(xs[i],307,200,215,p*1.35,i)
+ S.players.forEach((v,i)=>{if(!v.out){const [x,y]=seat(i);shot(x,y-40,200,215,p*1.35,i%4)}})
  if(p<1){add();glow(200,215,94*s,f);end();if(!Z)star(200,215,34*s,p*5,gold)}
  if(Z&&p>.77&&p<1.59){
  add();c.globalAlpha=clip((1.59-p)*3)
@@ -740,7 +747,7 @@ function battle(){
  }
  }
  wall()
- function seat(i){let cols=Math.min(4,team.length);return [(i%cols+.5)*380/cols+10,rows===1?347:floor(i/4)*55+300]}
+
  for(let [i,p] of team.entries()){
  let ans=S.answers[p.id],ok=ans?.ok,a=ans?t-ans.when:-1,jump=max(0,1-abs(u-2.58)*4),[x,y]=seat(i)
  if(g&&u>=3.25&&u<4.2)glow(x,y-32,56,'#ffcf39aa')
@@ -1026,8 +1033,9 @@ async function request(op,p={}){
  if(op!=='poll')working=true
  pending++;lastPoll=performance.now()
  try{
- const info=await api(op,{id:S?.id,...p})
+ const info=await api(op,{id:S?.id,...p,...(op==='poll'&&S?.entry&&me>=0&&screenReady&&!document.hidden?{screenReady:true}:{})})
  if(ev!==epoch||num!==callId)return
+ if(info.entryCancelled&&parent.hsmRaidStart){parent.hsmRaidClose('입장이 완료되지 않아 레이드를 취소했어요. 전투 기록은 남지 않아요.');return}
  if(op==='leave'||info.stage==='closed'){goList();return}
  const end=Date.now()/1000,sample=info.serverTime-end+Math.min(.24,(end-begin)/2)
  delta=!S||Math.abs(delta-sample)>.4?sample:delta*.8+sample*.2
@@ -1132,7 +1140,15 @@ function frame(time){
  r=S.turn;Z=S.mode
  u=S.lock===null?max(0,min(2.30,(t-S.start)*.767)):2.3+max(0,t-S.lock)*.91
  if(state==='playing'){
- if(!Z&&r===0&&t<S.start){
+ if(S.entry){
+  u=0;battle()
+  const team=live(S),waiting=team.filter(p=>S.entry.ready[p.id]==null||time-S.entry.ready[p.id]>6)
+  box(0,427,400,373,0,gr(427,373,'#171831','#080e20'))
+  txt('전투 화면 확인 중  '+(team.length-waiting.length)+' / '+team.length,200,515,23,gold)
+  label(waiting.length?'대기 중 · '+waiting.map(p=>p.name).join(', '):'시작 시각을 맞추고 있어요',200,568,16,650,white,'center',355)
+  txt('모두 입장하면 함께 시작해요',200,621,16,ice)
+  txt('입장 제한 시간  '+max(0,Math.ceil(S.entry.deadline-time))+'초',200,660,14,white)
+ }else if(!Z&&r===0&&t<S.start){
  u=0;battle()
  let age=t-S.start+3.5
  box(0,427,400,373,0,gr(427,373,'#171831','#080e20'))
@@ -1150,7 +1166,17 @@ function frame(time){
  }
  tapFX(tx,ty,(clock-tapAt)/.46)
 }
-let ready=Promise.all([document.fonts.load('18px BattleJua').catch(()=>[]),document.fonts.load('600 14px Pretendard').catch(()=>[]),...[D,Atex,headArt,clawArt].map(a=>a.decode()),world.decode(),...heroes.map(i=>i.decode())])
+async function loadArt(img){
+ const path=img.src
+ for(let i=0;i<3;i++){
+  if(i)img.src=path+'?retry='+Date.now()
+  try{await Promise.race([img.decode(),new Promise((_,fail)=>setTimeout(fail,9500))]);return}
+  catch{if(img.complete&&img.naturalWidth)return}
+ }
+ throw Error('image')
+}
+const ready=Promise.all([D,Atex,headArt,clawArt,world,...heroes].map(loadArt))
+Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')])
 const bus=parent.HSMBattleAudio,played=new Set()
 function unlock(){bus?.unlock()}
 document.addEventListener('pointerdown',unlock)
@@ -1158,7 +1184,7 @@ function sound(key,g=.52,rate=1){
  if(!muted)bus?.fx(({ping:'Confirm',roar:'Roar',slash:'Claw',warn:'Warning',hit:'Impact',fire:'Breath',win:'Win'})[key]||key,g,rate)
 }
 function effects(){
- if(!S||!['playing','result'].includes(state))return
+ if(!S||S.entry||!['playing','result'].includes(state))return
  bus?.scene('Wyrm',state==='result'?'':plan(S.level,S.boss/S.total,S.turn).rage?'Fury':'Wyrm',muted)
  function once(id,at,key,g,rate){
  const tag=S.id+'-'+r+'-'+id
@@ -1206,7 +1232,7 @@ function checkState(){
  if(state==='playing'&&me>=0&&!S.q&&now>=S.start)interval=210
  if(performance.now()-lastPoll>=interval)request('poll')
 }
-let graphicsReady=false
+let graphicsReady=false,screenReady=false
 setInterval(()=>{if(graphicsReady)checkState()},120)
 document.addEventListener('visibilitychange',()=>{if(graphicsReady&&!document.hidden){lastPoll=0;checkState()}})
 function loop(ms){
@@ -1227,7 +1253,9 @@ function loop(ms){
   }
  }
  lastFrame=ms
- frame(Date.now()/1000+delta);effects()
+ frame(Date.now()/1000+delta)
+ if(S?.entry&&!screenReady){screenReady=true;lastPoll=0}
+ effects()
 }
 setInterval(()=>{if(!document.hidden&&state==='lobby')list()},5500)
 window.raidExit=()=>S?press(30,30):goList()
@@ -1236,6 +1264,17 @@ if(parent.hsmRaidStart){
  S=parent.hsmRaidStart;me=S.me;host=me===0;state=S.stage;resolution();delta=S.serverTime-Date.now()/1000
  for(const p of S.players){ranks[p.id]=p.name;skin(p)}
  unlock()
+}
+if(S?.entry){
+ const loading=setInterval(()=>{
+  if(graphicsReady||!S?.entry){clearInterval(loading);return}
+  c.setTransform(el.width/400,0,0,el.width/400,0,0)
+  box(0,0,400,800,0,'#14172f')
+  txt('드래곤 레이드',200,336,27,gold)
+  txt('전투 화면을 불러오는 중이에요',200,397,17,white)
+  txt('입장 제한 시간  '+max(0,Math.ceil(S.entry.deadline-Date.now()/1000-delta))+'초',200,437,15,ice)
+  checkState()
+ },350)
 }
 ready.then(()=>{graphicsReady=true;if(S&&S.mode===0)prepareHead();if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
 </script>
