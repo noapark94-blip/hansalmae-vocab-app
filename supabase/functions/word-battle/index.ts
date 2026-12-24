@@ -52,12 +52,16 @@ Deno.serve(async req=>{
    if(base.error)throw new Error(base.error);
    result={...base,raids:(raids||[]).filter((r:any)=>p.includeZombies===true||r.settings?.game!=='zombie'),raidUnavailable:raids===null};
   }
-  else if(action==='zombieRanking'){
+  else if(action==='roomZombieBoard'&&p.catalog===true){
+   const [catalog,recent]=await Promise.all([rpc('battle_room_catalog',{p_actor:actor}),rpc('zombie_recent',{actor})]);
+   result={catalog,recent};
+  }
+  else if(action==='zombieRanking'||action==='roomZombieBoard'){
    const seats=Number(p.seats),book=str(p.source);
    if(![1,2,3,4].includes(seats)||!book||book.length>80)throw Error('단어장과 인원을 확인해주세요.');
    const books=await rpc('battle_room_catalog',{p_actor:actor});
    if(!books.some((b:any)=>String(b.id)===book))throw Error('단어장을 선택할 수 없습니다.');
-   result=await rpc('zombie_ladder',{actor,book_id:book,seats,party:p.party===true,weekly:p.weekly===true,focus:null});
+   result=action==='roomZombieBoard'?await rpc('zombie_overview',{actor,book_id:book,seats,weekly:p.weekly===true}):await rpc('zombie_ladder',{actor,book_id:book,seats,party:p.party===true,weekly:p.weekly===true,focus:null});
   }
   else if(action==='roomCatalog')result=await rpc('battle_room_catalog',{p_actor:actor});
   else if(action==='roomCreate'||action==='roomEdit'||action==='roomEditRematch'){

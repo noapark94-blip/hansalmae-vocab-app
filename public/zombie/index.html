@@ -728,9 +728,12 @@ function finishRun(a,w,P,kills){
  glow(200,106,165,'#fb943955')
  for(let j=0;j<57;j++)spark(R(j)*400,800-(R(j+8)*800+t*28)%800,1+R(j)*3,gold,t+j)
  crest(200,98,1.25,gold,w)
- txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&w>record?'최고 웨이브 경신!':'도전 종료',200,175,34,gold,'center',ink,4)
+ const mine=board.find(v=>v.mine)
+ const improved=mine?.selected&&mine.prior!=null&&mine.waves>mine.prior
+ if(improved&&me>=0)txt('NEW RECORD',200,24,16,gold)
+ txt(game.N?(game.win?'수비 성공!':'수비 실패'):me>=0&&improved?'주간 최고 기록 경신!':'도전 종료',200,175,34,gold,'center',ink,4)
  txt(w+'웨이브 돌파    ·    '+(game.win?'남은 성벽 '+game.hp+'%':(w+1)+'웨이브에서 성벽 붕괴'),200,211,16,white)
- P.forEach((p,i)=>{hero(i,xs[i],295,66,4*abs(sin(t*3+i)));txt(names[i]+'  '+p.g+'개',xs[i],315,14,white)})
+ P.forEach((p,i)=>{hero(i,xs[i],295,66,4*abs(sin(t*3+i)));label(p.name,xs[i],314,14,750,white,'center',88);label(p.g+'개',xs[i],332,12,650,ice,'center',86)})
  txt((game.z.solo?'정답  ':'팀 정답  ')+P.reduce((v,p)=>v+p.g,0)+'개     ·     좀비  '+kills+'마리 처치',200,351,17,ice)
  box(19,376,362,210,19,gr(375,211,'#30375d','#151d38'),'#63719e')
  let who=P[me]
@@ -739,11 +742,24 @@ function finishRun(a,w,P,kills){
  P.forEach((p,i)=>{let y=448+i*36;txt(names[i]+(p.out?' · 퇴장':''),45,y,16,white,'left');txt(p.g+' / '+p.n+' 정답',352,y,16,ice,'right')})
  txt((game.z.solo?'필살기  ':'합동 필살기  ')+game.z.ult+'회',200,633,21,white)
  }else{
- txt(game.z.solo?'주간 1인 랭킹':'주간 파티 랭킹',37,403,20,white,'left');txt(P.length+'인 · 같은 단어장',363,403,14,'#b9c5ed','right')
- if(!board.length)txt(game.z.solo?'첫 기록에 도전하세요':'전원 참여한 파티 기록이 아직 없어요',200,495,16,white)
- board.forEach((p,i)=>{let y=442+i*38,f=p.mine?gold:white
- if(f===gold)box(29,y-17,342,33,10,'#eab24e24','#fbc56188')
- txt((p.rank||i+1)+'위',44,y,16,f,'left');txt(game.z.solo?p.name.replace(/ 팀$/,''):p.name,103,y,17,f,'left');txt(p.score+' 웨이브',354,y,17,f,'right')})
+ const title=game.z.solo?'이번 주 개인':'이번 주 '+P.length+'인 파티'
+ txt(title,36,400,17,white,'left')
+ const message=mine?(mine.rank+'위 · '+mine.waves+'웨이브'+(improved?' (+'+(mine.waves-mine.prior)+')':'')):me<0?'관전 중':P.some(v=>!v.n)?'전원 응답 필요':'집계 상태 확인'
+ label(message,362,400,15,750,gold,'right',190)
+ if(!board.length)fit(P.some(v=>!v.n)?'참여자 모두 한 문제 이상 풀어야 순위에 올라요.':'랭킹에서 기록 반영 상태를 확인하세요.',200,495,300,76,white,16)
+ const top=board.slice(0,4)
+ if(mine&&!top.includes(mine))top[3]=mine
+ top.forEach((p,i)=>{
+  const y=438+i*41,f=p.mine?gold:white
+  if(p.mine)box(29,y-19,342,38,10,'#eab24e24','#fbc56188')
+  label(p.rank+'위',39,y,14,700,f,'left',43)
+  const members=p.members||[{name:p.name}]
+  members.forEach((v,j)=>{
+   const cols=members.length>1?2:1
+   label(v.name,86+(j%cols)*99,y+(members.length>2?(j<2?-8:8):0),13,650,f,'left',cols===1?194:94)
+  })
+  label(p.score+' 웨이브',360,y,14,700,f,'right',76)
+ })
  txt(me<0?'관전 종료':'생존 엠블럼',200,607,16,white)
  ;if(me>=0)[10,20,30,50].forEach((n,i)=>{c.save();let on=badges.includes(n);c.globalAlpha=on?1:.43;crest(57+i*95,650,.62,[ice,gold,'#e58bff',red][i],n);txt(on?'획득':'미달성',57+i*95,681,14,on?gold:white);end()})
  }
@@ -1429,7 +1445,7 @@ function cue(id,name,g){
  heard.add(id);bus?.fx(name,g)
 }
 function tone(freq){bus?.fx(({880:'Confirm',196:'Miss',660:'Countdown',1046:'Upgrade',987:'Win',294:'Loss'})[freq],.38)}
-function leaveNow(){stopped=true;parent.hsmRaidClose()}
+function leaveNow(notice){stopped=true;parent.hsmRaidClose(notice)}
 async function request(op,args={}){
  const ticket=++seq
  let accepted=false
@@ -1437,7 +1453,10 @@ async function request(op,args={}){
  const next=await parent.hsmRaidRequest(op,{id:game.id,...args})
  if(stopped)return
  if(next.entryCancelled){stopped=true;parent.hsmRaidClose('전원이 입장하지 못해 전투를 취소했어요. 기록에는 반영되지 않아요.');return}
- if(op==='leave'||next.left||next.stage==='closed'){leaveNow();return}
+ if(op==='leave'||next.left||next.stage==='closed'){
+  const player=game.players[me],played=!game.N&&player?.n>0&&game.stage==='playing'
+  leaveNow(played?'무한 웨이브 기록 저장 · 랭킹에서 확인하세요.':undefined);return
+ }
  if(!game.entry&&next.entry)return
  if((ticket<latest&&next.z.time<=game.z.time)||next.z.time<game.z.time||next.players.some((v,i)=>v.n<game.players[i].n))return
  if(next.stage==='result'&&game.stage!=='result')tone(next.win?987:294)
@@ -1614,7 +1633,7 @@ function frameLoop(ms){
  txt(save?'기록을 남기고 나갈까요?':'전투에서 나갈까요?',200,save?337:352,22)
  if(save){
   txt(waves+'웨이브 돌파  ·  내 정답 '+game.players[me].g+'개',200,360,16,ice)
-  txt(z.solo?'중도 종료 시 추가 보상은 없어요':game.players.filter(p=>!p.out).length===2?'두 명 중 한 명이 나가면 도전이 종료돼요':'남은 팀원은 계속 플레이해요',200,380,14,white)
+  label(z.solo?'중도 종료 시 추가 보상은 없어요':game.players.some(v=>!v.n)?'미응답 팀원이 있어 파티 순위에 반영되지 않을 수 있어요':game.players.filter(p=>!p.out).length===2?'두 명 중 한 명이 나가면 도전이 종료돼요':'파티 기록은 첫 퇴장까지 · 남은 팀원은 계속 플레이해요',200,380,13,650,white,'center',330)
  }
  for(let i=0;i<2;i++){box(46+i*160,393,146,56,12,i?gold:'#435381');txt(i?(save?'저장 후 종료':'나가기'):'계속하기',119+i*160,421,20,i?ink:white)}
  }
