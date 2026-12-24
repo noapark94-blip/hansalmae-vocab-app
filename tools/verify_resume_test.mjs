@@ -19,7 +19,7 @@ function getSavedTestProgress(){return null}
 w.eval(between('function getTestProgressStorageKey()','    /**\n     * 현재 시험'));
 w.eval(between('function hideAllStudentMainScreens_()','    function setStudentMenuActive_'));
 w.eval(between('window.hideHsmLauncher_ = function ()','  window.hsmOpenHomeFromMenu_'));
-w.eval(between('function showQuestion()','    function selectAnswer('));
+w.eval(between('const vocabIntegrity=','    function selectAnswer('));
 w.eval(between('function resumeSavedTest(savedData)','    let signupIdChecked'));
 const saved={studentId:'student',savedAt:'2026-09-26',currentIndex:2,score:2,questions:Array.from({length:30},(_,i)=>({type:'engToKor',data:{word:'word'+i,meaning:'뜻'+i}})),allWords:[{word:'word2',meaning:'뜻2'}]};
 let prompts=0,resolve;
