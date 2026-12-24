@@ -8,8 +8,10 @@ const data=new Map(), live=new Set(), recent=new Map();
 let ctx,mode='',song='',silent=false,player=null,previous='',round=-1,seen='',ending='',impact='';
 function unlock(){
  try{
- if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
- if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ try{if(window.navigator?.audioSession&&(prefs.bgm||prefs.sfx))window.navigator.audioSession.type='playback'}catch{}
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+ ctx.onstatechange=()=>{if(ctx.state!=='running')quiet();music()}}
+ Promise.resolve(ctx.resume()).then(music).catch(()=>{});
  if(mode)warm();
  music();
  }catch{}
@@ -35,7 +37,7 @@ function fx(n,v=.52,rate=1){
 }
 function quiet(){for(const a of live)a.stop();live.clear();recent.clear()}
 function music(){
- if(!song||silent||document.hidden||!prefs.bgm||!ctx){
+ if(!song||silent||document.hidden||!prefs.bgm||ctx?.state!=='running'){
  if(player)player.pause();return;
  }
  if(player?.title!==song){
@@ -54,7 +56,7 @@ function update(r,visible,type,streak=0,fast=false){
  if(!visible||!r?.members?.some(m=>m.id===r.me&&!m.left)){if(mode)stop();return}
  const castle=r.settings?.game==='castle',m=castle?'Siege':'Sprint',playing=r.status==='playing';
  const same=previous===r.id&&round===r.round;
- scene(m,playing||!castle&&r.status==='waiting'?m:'');
+ scene(m,playing||!castle&&r.settings&&r.status==='waiting'?m:'');
  previous=r.id;round=r.round;
  if(r.status==='finished'&&ending!==r.id){
  ending=r.id;
@@ -79,7 +81,7 @@ function toggle(n){
  prefs[n]=!prefs[n];try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}
  if(!prefs.sfx)quiet();unlock()
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();music()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();music()}else if(ctx)unlock()});
 window.addEventListener('pagehide',stop);
 document.addEventListener('touchend',e=>{if(e.target.closest?.('[data-br]'))unlock()},{capture:true,passive:true});
 window.HSMBattleAudio={unlock,update,stop,toggle,scene,fx,wall,settings:()=>({...prefs})}

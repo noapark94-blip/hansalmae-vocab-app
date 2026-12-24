@@ -1,12 +1,19 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
 const events={},windowEvents={},storage=new Map(),sources=[],fetches=[];let resume=0;
-const context={state:'running',destination:{},resume(){resume++;return Promise.resolve();},decodeAudioData:async()=>({}),createGain(){return {gain:{},connect(){},disconnect(){}}},createBufferSource(){const s={connect(){},disconnect(){},start(){s.started=true},stop(){s.stopped=true;s.onended?.()}};sources.push(s);return s;}};
+const context={state:'running',destination:{},resume(){resume++;return Promise.resolve();},decodeAudioData:async()=>({}),createGain(){return {gain:{},connect(){},disconnect(){}}},createBufferSource(){const s={playbackRate:{},connect(){},disconnect(){},start(){s.started=true},stop(){s.stopped=true;s.onended?.()}};sources.push(s);return s;}};
 const document={hidden:false,addEventListener:(n,f)=>events[n]=f};
 const window={navigator:{audioSession:{type:'auto'}},AudioContext:function(){return context},addEventListener:(n,f)=>windowEvents[n]=f};
-const sandbox={window,document,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},caches:{open:async()=>({match:async()=>null,put:async()=>{}})},fetch:async u=>{fetches.push(u);return {ok:true,clone(){return this},arrayBuffer:async()=>new ArrayBuffer(1)}},Date,console};
+class Audio {
+ paused=true;
+ constructor(url){this.url=url}
+ async play(){assert(this.loop);assert(this.url.includes('sound24/BGM/'));this.paused=false;this.run={loop:true,started:true,url:this.url};sources.push(this.run)}
+ pause(){this.paused=true;if(this.run)this.run.stopped=true}
+ removeAttribute(){} load(){}
+}
+const sandbox={Audio,performance,window,document,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},caches:{open:async()=>({match:async()=>null,put:async()=>{}})},fetch:async u=>{fetches.push(u);return {ok:true,clone(){return this},arrayBuffer:async()=>new ArrayBuffer(1)}},Date,console};
 vm.runInNewContext(fs.readFileSync('public/battle-audio.js','utf8'),sandbox);const a=window.HSMBattleAudio,flush=()=>new Promise(r=>setImmediate(r));
-let r={id:'room',round:0,status:'waiting',me:'me',members:[{id:'me'}]};a.update(r,true);assert.equal(fetches.length,0);a.unlock();assert.equal(window.navigator.audioSession.type,'playback','iOS playback category set in gesture');await flush();assert.equal(fetches.length,3);assert.equal(sources.length,0);
+let r={id:'room',round:0,status:'waiting',me:'me',members:[{id:'me'}]};a.update(r,true);assert.equal(fetches.length,0);a.unlock();assert.equal(window.navigator.audioSession.type,'playback','iOS playback category set in gesture');await flush();assert.equal(fetches.length,6);assert(fetches.every(u=>u.includes('sound24/SFX/')));assert.equal(sources.length,0);
 r.status='playing';a.update(r,true);await flush();assert.equal(sources.filter(s=>s.loop).length,1);a.update(r,true);await flush();assert.equal(sources.length,1);
 r.revealUntil='future';r.choice='a';r.question={correctId:'a'};a.update(r,true);assert.equal(sources.length,2);a.update(r,true);assert.equal(sources.length,2,'no repeated poll sound');
 r={...r,round:1,revealUntil:null};a.update(r,true);r.revealUntil='future';r.choice='b';a.update(r,true);assert.equal(sources.length,3);
@@ -22,3 +29,4 @@ const before=resume;events.touchend({isTrusted:true,target:{closest:()=>true}});
 a.stop();delete window.navigator.audioSession;a.unlock();await flush();assert(resume>before,'unsupported audioSession does not block Android');
 assert(storage.has('hsmBattleAudio:v1'));assert(resume>0);console.log('PASS battle audio: gesture unlock, one loop, correct/wrong once, independent settings, visibility, finish stop, persistence');
 })().catch(e=>{console.error(e);process.exit(1)});
+
