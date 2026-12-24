@@ -222,25 +222,76 @@ function claw(p){
  }
  end()
 }
-function warn(z){
- let a=span(z,0,.16,1.57,1.96)
- if(!a)return
- c.save();c.globalAlpha=a
- let h=24+3*sin(z*11)
- box(0,103,400,50,0,gr(103,50,'#ff290878','#ff3d0400'))
- box(0,339,400,47,0,gr(339,47,'#ff360000','#fa280880'))
- for(let j=0;j<3;j++){
- let f=clip((z-.54-.19*j)/.79)
- if(f>0&&f<1){c.globalAlpha=a*(1-f)*.75;oval(200,227,38+179*f,22+84*f,null,'#ffcc78',3*(1-f))}
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+// Use the existing countdown and combat clock. No timers or input locks.
+function rally(remaining){
+ const age=max(0,3.5-remaining),fade=smooth(remaining/.36)
+ const first='좀비 떼가 몰려온다..!',second='주민들을 보호하고 성을 지키자!'
+ const n=calm.matches?first.length:min(first.length,1+floor(age*13))
+ const m=calm.matches?second.length:min(second.length,max(0,1+floor((age-1.08)*14)))
+ const kick=calm.matches?0:max(0,1-abs(age-1.08)*5)
+ c.save();c.globalAlpha=fade
+ c.translate(0,calm.matches?0:10*(1-E(age*4))-kick*3-10*(1-fade))
+ layer('callout',n+'/'+m,14,145,372,140,()=>{
+  path('M25 154H375L366 249H218L194 270L197 249H34Z',gr(154,95,'#56182df7','#21182dfc','#10152afc'),'#ffad56',2)
+  path('M27 156H373L372 159H27Z','#ffe6a0')
+  for(const j of [-1,1])for(let k=0;k<3;k++){
+   const x=200+j*(150+6*k)
+   line(x,171,x-j*5,182,k===0?gold:'#ff7140',3)
+  }
+  txt(first.slice(0,n),200,184,25,'#ffcc72','center','#430f20',3)
+  txt(second.slice(0,m),200,222,23,white,'center',ink,3)
+ })
+ end()
+ if(!calm.matches&&age<1.45){
+  const v=age<1.08?age:age-1.08
+  c.save();c.globalAlpha=1-clip(v*3)
+  for(const j of [-1,1])for(let i=0;i<3;i++){
+   const x=200+j*(115+E(v*3)*72)
+   line(x,141+i*23,x+j*58,112+i*25,'#ffe097',3)
+  }
+  end()
  }
- c.globalAlpha=a
- at(200,123,0,1+.07*(1-a))
- box(-111,-15,222,30,5,'#490d18f7','#ff994d',1.4)
- for(let j of [-1,1])for(let i=0;i<3;i++){
- let x=(81+i*10)*j
- line(x,-10,x-j*6,10,i===0?'#ffe178':'#e54728',5)
+}
+function waveTitle(w,age){
+ const alpha=span(age,0,.12,1.1,1.53)
+ if(!alpha)return
+ const pop=calm.matches?1:1+.22*(1-E(age*4))
+ at(200,134,0,pop);c.globalAlpha=alpha
+ layer('waveIntro',w,-159,-29,318,58,()=>{
+  path('M-155 0L-106 -19H106L155 0L106 19H-106Z',gr(-19,38,'#263965f5','#0c132afa'),'#ffc969',1.4)
+  for(const j of [-1,1]){
+   line(84*j,0,125*j,0,'#ffcf78',1.5)
+   spark(101*j,0,7,'#ffeaab')
+  }
+  c.font='900 25px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle'
+  c.fillStyle='#fff1bc';c.fillText('WAVE  '+String(w+1).padStart(2,'0'),0,1)
+ })
+ end()
+}
+let alertWave=-1,alertAt=-10
+function warn(age,name){
+ const alpha=span(age,0,.1,1.17,1.56)
+ if(!alpha)return
+ c.save();c.globalAlpha=alpha
+ layer('warningEdges',true,0,104,400,48,()=>box(0,104,400,48,0,gr(104,48,'#ff290891','#ff3d0400')))
+ if(!calm.matches){
+  for(let j=0;j<2;j++){
+   const v=clip((age-.12-.26*j)/.88)
+   if(v>0&&v<1){c.globalAlpha=alpha*(1-v)*.72;oval(200,223,34+184*v,17+81*v,null,'#ffcc78',3*(1-v))}
+  }
  }
- c.font='900 21px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffe49a';c.fillText('WARNING',0,1)
+ c.globalAlpha=alpha
+ at(200,130,0,calm.matches?1:1+.09*(1-E(age*5)))
+ layer('warning',name,-165,-22,330,44,()=>{
+  box(-161,-18,322,36,8,'#400e1cf5','#ff8543',1.6)
+  for(let j of [-1,1])for(let i=0;i<3;i++){
+   let x=(134+i*9)*j;line(x,-11,x-6*j,11,i===0?'#ffdf74':'#ed501b',4)
+  }
+  c.font='900 19px sans-serif';c.textAlign='center';c.textBaseline='middle'
+  c.fillStyle='#ffe49a';c.fillText('WARNING',-62,1)
+  txt(name+' 등장!',60,1,18,white)
+ })
  end();end()
 }
 const rigs=[
@@ -1168,17 +1219,21 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  txt(boss?h+' / '+cap+' HP':count+' / '+(z.total)+'마리',375,77,14,white,'right')
  bar(22,87,356,11,boss?h/cap:count/(z.total),boss?'#ff5c65':'#abed65')
  })
+ // Boss events survive short polls. Two kings in one wave share an alert.
+ if(alertWave!==w&&last('boss')){alertWave=w;alertAt=t}
+ const warning=alertWave===w&&t-alertAt<1.56
  let msg='',col=ice
  if(combo?.combo===10&&t-combo.time<1.8&&P[combo.i].at<=combo.time){msg=''+names[combo.i]+' '+(P[combo.i].combo||10)+'연속 정답  ·  메테오!';col=gold}
  else if(ultFx&&t-ultFx.time<1.8){msg=(game.z.solo?'필살기  ·  ':'합동 필살기  ·  ')+ults[ultFx.kind]+(ultFx.kind===2?' +15%':'');col=gold}
- else if(last('boss')){msg=(w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕')+' 등장!  집중 공격';col='#ff9579'}
- else if(a<1.98)msg=['일반 좀비  ·  한 번에 처치','질주 좀비  ·  속도 +9%','방패 좀비  ·  두 번 공격','탱커 3타  ·  자폭 좀비 주의','중간 보스 출현'][w]||(game.N?'성벽 수비   ·   ':'무한 생존   ·   ')+(w+1)+'웨이브'
+ else if(a<3.1&&w<5&&count)msg=['일반 좀비  ·  한 번에 처치','질주 좀비  ·  속도 +9%','방패 좀비  ·  두 번 공격','탱커 3타  ·  자폭 좀비 주의','중간 보스 출현'][w]||(game.N?'성벽 수비   ·   ':'무한 생존   ·   ')+(w+1)+'웨이브'
  else if(!count)msg=z.rem?'마지막 공격!':'웨이브 수비 성공!'
  else if(combo&&t-combo.time<1.35&&P[combo.i].at<=combo.time)msg=names[combo.i]+' '+(P[combo.i].combo||combo.combo)+'연속  ·  '+({3:'이중 공격',5:'관통 화살',7:'범위 폭발'})[combo.combo]
  else if(hurt&&t-hurt.time<.75){msg='성벽 피해  −'+hurt.n+'%';col='#ffb08c'}
  else if(hp<=30){msg='위험!  성벽 내구도 '+hp+'%';col='#ff877e'}
  else if(last('shot')&&t-last('shot').time<.9)msg=names[last('shot').i]+'  ·  '+(last('shot').dead?'좀비 처치':'공격 성공')
- if(msg){
+ if(warning)warn(t-alertAt,w===14?'쌍둥이 왕':w===19?'폭군':w===4?'중간 보스':'좀비왕')
+ else if(a<1.53)waveTitle(w,a)
+ else if(msg){
  layer('message',msg+col,75,106,250,36,()=>{
   at(200,124,0,.88);box(-134,-16,268,34,17,'#13152ef2',col,1.6)
   txt(msg,0,1,18,col);end()
@@ -1289,7 +1344,7 @@ function adaptCanvas(gap){
   compact=true
  }else{
   stable=gap<21?stable+gap:max(0,stable-300)
-  if(stable<4500||game.z.B.length>5)return
+  if(stable<4500||game.z.B.length>5||!game.z.rem||game.z.ev.some(e=>e.type==='ult'||e.type==='boss')||t-game.z.begin<1.6)return
   compact=false
  }
  pressure=stable=0
@@ -1340,7 +1395,8 @@ function frameLoop(ms){
    c.save();c.translate(-2000,0);zombie(0,0,1,0,warmKind++);c.restore()
   }
  }
- txt(loaded?'성벽을 지켜요!':'전투 준비 중',200,498,28,gold)
+ if(loaded)rally(remaining)
+ txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
  txt(loaded?Math.ceil(remaining):'잠시만 기다려 주세요',200,572,loaded?48:18,white)
  }else if(game.stage==='result'){
  board=game.board||[];record=game.record;badges=game.badges||[]
