@@ -3,6 +3,7 @@ import {catalogSpelling,exampleGradingKey} from "./example-bank.mjs";
 export function gradeEvidence(evidence: any[], candidates: any[]) {
   if (!Array.isArray(evidence) || !evidence.length || evidence.length > 2000) throw new Error('답안 정보가 없습니다. 앱을 업데이트한 뒤 시험을 다시 시작해주세요.');
   let correct = 0;
+  const correctWords: string[] = [];
   const wrongs: any[] = [];
   for (const answer of evidence) {
     if (!['engToKor','korToEng','example'].includes(answer.type) || typeof answer.answer !== 'string') throw new Error('시험 답안을 다시 확인해주세요.');
@@ -18,9 +19,9 @@ export function gradeEvidence(evidence: any[], candidates: any[]) {
     const legacyEvil = answer.type === 'engToKor' && answer.word === 'evil'
       && Number(answer.day) === 54 && /^중등(?:단어(?:DB)?)?$/.test(answer.sheetName)
       && [...keys][0] === '악한/ 악' && answer.answer === '약한/ 악';
-    if (answer.answer === [...keys][0] || legacyEvil) correct++;
+    if (answer.answer === [...keys][0] || legacyEvil) { correct++; correctWords.push(matches[0].word); }
     else wrongs.push(matches[0]);
   }
   const count = evidence.length, score = Math.round(correct / count * 100);
-  return {count,correct,score,wrongs};
+  return {count,correct,score,wrongs,correctWords};
 }

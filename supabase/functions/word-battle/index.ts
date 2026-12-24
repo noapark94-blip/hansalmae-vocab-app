@@ -44,6 +44,7 @@ Deno.serve(async req=>{
   const raw=await req.text();if(raw.length>12000)throw new Error('요청이 너무 큽니다.');
   const body=JSON.parse(raw);const actor=await student(str(body.token));const action=str(body.action),p=body.payload||{};let result;
   if(action==='roomDragon')result=await dragon(admin,actor,p,rpc);
+  else if(action==='roomRewardBudget')result=await rpc('game_budget',{p_actor:actor});
   else if(action==='roomLobby'&&p.includeRaids===true){
    const [base,raids]=await Promise.all([
     rpc('battle_room_play',{p_actor:actor,p_action:'lobby',p_id:null,p_payload:{protocol:p.protocol}}),

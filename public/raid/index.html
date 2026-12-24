@@ -969,7 +969,7 @@ function result(){
  box(40,621,320,7,4,'#10172f')
  if(v>0&&xp){box(40,621,320*v,7,4,mint);glow(40+320*v,624,12,mint);spark(40+320*v,624,7*sin(PI*v),white,t)}
  if(p?.reward?.pct){
-  const info=win&&k*2>=S.log.length?(S.size===1?'1인 토벌 보상':'기여도 보상 '+p.reward.pct+'%'):win?'정답률 50% 미만 · 참여 경험치':'토벌 실패 · 참여 경험치'
+  const info=win&&k*5>=3*S.log.length?(S.size===1?'1인 토벌 보상':'기여도 보상 '+p.reward.pct+'%'):win?'정답률 60% 미만 · 참여 경험치':'토벌 실패 · 참여 경험치'
   label(info+(p.reward.capped?' · 일일 한도 적용':''),200,643,13,650,gold)
  }else if(p?.reward?.badges?.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
  }

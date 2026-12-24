@@ -579,7 +579,7 @@ async function saveResult(token: unknown, result: any) {
       }
     }
   }
-  const {count,correct,score,wrongs: verifiedWrongs}=gradeEvidence(evidence,candidates);
+  const {count,correct,score,correctWords,wrongs: verifiedWrongs}=gradeEvidence(evidence,candidates);
   result.correctCount=correct;result.questionCount=count;result.score=score;
   const requestId = str(result.requestId);
   if (requestId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) throw new Error("시험 저장 번호가 올바르지 않습니다.");
@@ -617,6 +617,7 @@ async function saveResult(token: unknown, result: any) {
   };
   const wrongs = verifiedWrongs;
   const atomicResult = {
+    correct_words: correctWords,
     ...row,
     raw_result: result,
   };
@@ -652,15 +653,16 @@ async function saveResult(token: unknown, result: any) {
     correctCount: correct,
     questionCount: count,
     totalCount: count,
-    points: saved?.duplicated ? 0 : points,
-    point: saved?.duplicated ? 0 : points,
+    points: saved?.duplicated ? 0 : num(saved?.awarded_points,points),
+    point: saved?.duplicated ? 0 : num(saved?.awarded_points,points),
     grade,
-    earnedXp: saved?.duplicated ? 0 : earned,
+    earnedXp: saved?.duplicated ? 0 : num(saved?.awarded_xp,earned),
+    rewardInfo: saved?.reward_info,
     savedWrongWordCount: num(saved?.saved_wrong_count, atomicWrongs.length),
     wrongCount: wrongs.length,
     experience: {
       ...experience,
-      earnedXp: saved?.duplicated ? 0 : earned,
+      earnedXp: saved?.duplicated ? 0 : num(saved?.awarded_xp,earned),
       newlyGrantedEmblems: emblemState?.newlyGrantedEmblems ?? [],
     },
   };

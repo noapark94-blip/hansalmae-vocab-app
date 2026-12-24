@@ -86,7 +86,7 @@ async function api(action,payload={}){
  }
 }
 async function baseApi(action,payload={}){const account=who();if(!account)throw Error('로그인 후 이용해주세요.');const token=await window.hsmEnsureStudentSession_(false);if(account!==who())throw Error('계정이 변경됐어요.');payload=syncPayload(payload);const sent=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'room'+action,payload}),signal:controller.signal});const data=await res.json();if(account!==who())throw Error('계정이 변경됐어요.');if(!res.ok||!data.success)throw Error(data.message||'연결을 다시 확인해주세요.');if(data.result?.serverNow){const estimate=clockSample(data.result.serverNow,sent,Date.now());if(estimate!==null)responseClocks.set(data.result,estimate);}return data.result;}finally{clearTimeout(timer);}}
-function reset(){closeRaid();rewardObserver?.disconnect();rewardObserver=null;resetEntrances();window.HSMBattleAudio?.stop();connectionLost=false;clockSamples.length=0;pendingSync.clear();endChatKeyboard();room=null;lobby=null;epoch++;signature='';lastPoll=0;lastMessage=0;readMessage=0;introId='';chatOpen=false;closeModal();root?.classList.add('hidden');}
+function reset(){budgetKey='';budgetText='';closeRaid();rewardObserver?.disconnect();rewardObserver=null;resetEntrances();window.HSMBattleAudio?.stop();connectionLost=false;clockSamples.length=0;pendingSync.clear();endChatKeyboard();room=null;lobby=null;epoch++;signature='';lastPoll=0;lastMessage=0;readMessage=0;introId='';chatOpen=false;closeModal();root?.classList.add('hidden');}
 function exitToLobby(message){
  closeModal();endChatKeyboard();resetEntrances();window.HSMBattleAudio?.stop();
  room=null;lobby=null;epoch++;signature='';lastPoll=0;render();toast(message);
@@ -253,10 +253,25 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(zombie&&!combat.N&&combat.me>=0)window.hsmZombiePlayed_?.();if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=311':'./raid/index.html?v=312';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=313':'./raid/index.html?v=313';frame.allow='autoplay';
  dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
-function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
+let budgetKey='',budgetUntil=0,budgetText='';
+function budgetLine(){
+ return '<div class="br-budget" style="font-size:13px;line-height:1.6;text-align:center;color:#33496c;margin:5px 0 9px;font-weight:700" aria-live="polite">'+esc(budgetText||'게임 4종 합산 · 하루 400 XP / 30P')+'</div>';
+}
+function syncBudget(){
+ if(room && room.status!=='waiting'){budgetKey='';budgetText='';return;}
+ const key=[who(),epoch,room?.id||'lobby',Math.floor((Date.now()+32400000)/86400000)].join('/');
+ if(!who()||(key===budgetKey&&Date.now()<budgetUntil))return;
+ if(key!==budgetKey)budgetText='';
+ budgetKey=key;budgetUntil=Date.now()+60000;
+ const paint=t=>{if(key!==budgetKey)return;budgetText=t;const el=root?.querySelector('.br-budget');if(el)el.textContent=t;};
+ baseApi('RewardBudget').then(b=>paint('오늘 게임 4종 합산 잔여 · '+Number(b.xpRemaining)+' XP / '+Number(b.pointsRemaining)+'P')).catch(()=>{
+  if(key===budgetKey){budgetUntil=Date.now()+15000;paint('게임 4종 합산 · 하루 400 XP / 30P');}
+ });
+}
+function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+budgetLine()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
 // Solo festival visuals use only confirmed scores. Never affect grading or timing.
 const festivalRuns=new Map();
 let festivalFast=new Set(),festivalPass=null,festivalBanner='',festivalRound=-1;
@@ -677,7 +692,7 @@ function castleResults(me,place,tied,total){
    '<div class="cb-panorama">'+field+fireworks+'</div>'+comparison+awards+'</section>'+
    (state.forfeit?'<div class="cb-stopped">출제된 문제 '+total+'개 · 대전 중단으로 보상 없음</div>':'<div class="cb-personal">'+art(me)+'<div><b>'+esc(me?.name)+' · 개인 '+(place?(tied?'공동 ':'')+place+'위':'순위 없음')+'</b><small>정답 '+score+'/'+total+' · '+Math.round(score/Math.max(total,1)*100)+'% · '+((me?.ms||0)/1000).toFixed(1)+'초</small></div></div>');
 }
-function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,soloRaid=isRaid(room)&&room.capacity===1,ready=balanced&&members.length>=(soloRaid?1:2)&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':soloRaid?(me?.ready?'혼자 도전할 준비가 됐어요':'준비 완료 후 시작해주세요'):members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.settings.game==='dragon'&&room.settings.level>=2?'강공격은 전원이 맞혀야 막아요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
+function waiting(){const members=room.members.filter(m=>!m.left),me=members.find(m=>m.id===room.me),balanced=!castleMode()||Math.abs(members.filter(m=>m.side==='blue').length*2-members.length)<=1,soloRaid=isRaid(room)&&room.capacity===1,ready=balanced&&members.length>=(soloRaid?1:2)&&members.every(m=>m.ready&&m.online),hint=!balanced?'두 팀 인원 차이를 1명 이내로 맞춰주세요.':soloRaid?(me?.ready?'혼자 도전할 준비가 됐어요':'준비 완료 후 시작해주세요'):members.length<2?'한 명 더 입장하면 시작할 수 있어요':members.some(m=>!m.online)?'친구의 연결을 기다리고 있어요':!ready?'모두 준비하면 시작할 수 있어요':room.settings.game==='dragon'&&room.settings.level>=2?'강공격은 전원이 맞혀야 막아요':room.host===room.me?'모두 준비됐어요. 대전을 시작하세요':'방장이 대전을 시작할 거예요';return '<div class="br-wait-layout"><section class="br-stage-card"><div class="br-section-head"><div><h2>'+(room.spectator?'관전석':'대기실')+'</h2>'+(isRaid(room)?(canManage()?watchButton():'<small>관전 '+room.watchCount+'/3</small>'):'' )+'</div><span class="br-count">'+members.length+' / '+room.capacity+'명</span></div>'+budgetLine()+(castleMode()?castleBoard(true):podiums())+'</section><aside id="brChatMount"></aside><div class="br-ready-bar"><div><strong>'+members.filter(m=>m.ready).length+' / '+members.length+'명 준비 완료</strong><p id="brReadyHint">'+hint+'</p></div><div>'+(room.spectator?'':btn(me?.ready?'준비 취소':'준비 완료','ready',me?.ready?'br-ready-selected':'br-ready-outline'))+(room.host===room.me?btn('대전 시작','start','br-start',(ready?'':'disabled ' )+'aria-describedby="brReadyHint"'):'')+'</div></div></div>';}
 function farmScoreboard(members){return '<div class="br-farm-scoreboard" aria-label="'+(members.length===2?'대전 점수':'대전 현황')+'">'+(room.round===room.settings.count-1?'<strong>FINAL ROUND</strong>':members.length===2?'<strong>'+members[0].score+' <small>:</small> '+members[1].score+'</strong>':'<strong>'+members.length+'명 대전</strong>')+'</div>';}
 function players(){
  if(castleMode())return '<aside class="br-players cb-live">'+castleBoard()+'</aside>';
@@ -716,12 +731,13 @@ function experienceReceipt(reward){
  const d=reward?.xpDetail;
  if(!d)return '';
  const entries=[
-  ['base','기본 · '+Number(d.base)+'문제'],['correct','정답 · '+Number(d.correct)/3+'개'],
-  ['rank',d.rank===10?'개인전 1위':'개인전 2위'],['team',d.team===10?'팀 승리':'팀 무승부'],
+  ['base','기본 경험치'],['correct','정답 · '+Number(d.correct)/2+'개'],
+  ['rank',d.rank===5?'개인전 1위':'개인전 2위'],['team',d.team===5?'팀 승리':'팀 무승부'],
   ['three','3연속 정답'],['five','5연속 정답'],['perfect','전문항 정답'],['mvp','캐슬 MVP']
  ];
+ const cut=entries.reduce((n,[k])=>n+Number(d[k]||0),0)-Number(reward.xp);
  const rows=entries.filter(([key])=>Number(d[key])>0).map(([key,label])=>'<li><span>'+label+'</span><b>+'+Number(d[key])+' EXP</b></li>').join('');
- return '<details class="br-xp-receipt"><summary>경험치 상세 내역</summary><ul>'+rows+'</ul></details>';
+ return '<details class="br-xp-receipt"><summary>경험치 상세 내역</summary><ul>'+rows+(cut>0?'<li><span>일일 한도 조정</span><b>−'+cut+' EXP</b></li>':'')+'</ul></details>';
 }
 function results(){
  const members=room.members.slice().sort((a,b)=>Number(a.left)-Number(b.left)||b.score-a.score||(a.rankMs??a.ms)-(b.rankMs??b.ms));
@@ -730,7 +746,7 @@ function results(){
  const ranking=members.map((p,i)=>{if(!i||p.score!==members[i-1].score||time(p)!==time(members[i-1])||p.left!==members[i-1].left)place=i+1;if(p.id===room.me&&!p.left)myPlace=place;return '<div class="br-result-row '+(p.id===room.me?'is-me ':'')+(!p.left&&place===1?'is-winner':'')+'"><b class="br-rank">'+(p.left?'—':place)+'</b>'+art(p)+'<div><strong>'+(castleMode()?teamMark(p):'')+esc(p.name)+(p.id===room.me?' <span class="br-me-label">나</span>':'')+'</strong><small>'+(p.left?(p.connectionLost?'연결 종료':'중도 퇴장'):'정답 풀이 '+((p.ms||0)/1000).toFixed(1)+'초'+(castleMode()&&room.castle?.stats?.[p.id]?' · 기여도 '+room.castle.stats[p.id].points+'점':''))+'</small></div><b>'+p.score+'<small>/ '+total+'</small></b></div>';}).join('');
  const tied=me&&!me.left&&members.filter(p=>!p.left&&p.score===score&&time(p)===time(me)).length>1;
  const wrong=(room.review||[]).filter(w=>!w.correct),reward=room.reward,hasReward=reward&&(reward.points>0||reward.xp>0);
- const rewardNote=room.soloMode?'혼자 마무리한 대전은 점수·경험치·완료 횟수에 반영되지 않아요.':!reward?'보상 내역을 확인하고 있어요.':me?.left?'중도 퇴장한 대전은 보상이 지급되지 않아요.':room.reason?'정상적으로 완료되지 않은 대전은 보상이 지급되지 않아요.':reward.eligibleCount===0?'오늘의 문제 수 또는 상대별 보상 횟수에 도달했어요.':'이번 대전에서 획득한 보상이 없어요.';
+ const rewardNote=room.soloMode?'혼자 마무리한 대전은 점수·경험치·완료 횟수에 반영되지 않아요.':!reward?'보상 내역을 확인하고 있어요.':me?.left?'중도 퇴장한 대전은 보상이 지급되지 않아요.':room.reason?'정상적으로 완료되지 않은 대전은 보상이 지급되지 않아요.':reward.eligibleCount===0?'오늘의 문제 수 또는 상대별 보상 횟수에 도달했어요.':'오늘의 게임 보상 한도를 확인해주세요. 4종 합산 400 XP · 30P까지 받아요.';
  const rewardHtml=hasReward?'<div class="br-result-reward"><span>획득 보상</span><div><strong>+'+reward.points+'<small>P</small></strong><strong>+'+reward.xp+'<small>EXP</small></strong></div></div>'+experienceReceipt(reward):'<div class="br-result-reward is-empty"><span>'+(reward?'보상 안내':'보상 확인 중')+'</span><p>'+esc(rewardNote)+'</p></div>';
  const rematch=room.nextRoom?btn('다음 대기실 입장','next','br-primary'):room.host===room.me?btn('다시하기','rematch','br-primary')+btn('조건 변경 후 다시하기','editRematch','br-adjust'):btn('재대전 대기','rematch','br-wait-rematch','disabled aria-label="방장이 재대전을 열면 참여할 수 있어요"');
  return '<div class="br-result-layout"><section class="br-result-card br-result-refined">'+(castleMode()?castleResults(me,myPlace,tied,total)+rewardHtml:festivalResults(members,time)+'<div class="br-result-hero"><div class="br-result-avatar">'+art(me)+(myPlace===1&&!room.soloMode?'<span class="br-result-crown">'+sticker('crown')+'</span>':'')+'</div><div><span class="br-eyebrow">'+(castleMode()?'개인 순위':'대전 결과')+'</span><h2>'+(room.soloMode?'연습 종료':myPlace?(tied?'<small>공동</small> ':'')+'<strong>'+myPlace+'</strong><span>위</span>':'대전 종료')+'</h2><p>'+esc(me?.name||'')+' · '+members.length+'명 참여</p></div></div><div class="br-result-metrics"><div><span>맞힌 문제</span><strong>'+score+'<small> / '+total+'</small></strong></div><div><span>정답률</span><strong>'+Math.round(score/Math.max(1,total)*100)+'<small>%</small></strong></div><div><span>정답 풀이</span><strong>'+((me?.ms||0)/1000).toFixed(1)+'<small>초</small></strong></div></div>')+(room.reason?'<p class="br-result-notice">'+esc(room.reason)+'</p>':'')+'<div class="br-ranking-heading"><h3>참가자 순위</h3><span>정답 수 · 풀이 시간 순</span></div><div class="br-rankings">'+ranking+'</div>'+(castleMode()?'':rewardHtml)+'<details class="br-result-rules"><summary>순위와 보상 기준</summary><p>'+(castleMode()?'동시 파괴 시 초과 피해를 포함한 누적 공격량으로 승패를 정해요. 성 파괴로 일찍 끝나도 포인트와 하루 보상 한도는 설정한 문제 수 기준이며 경험치는 출제된 문제 기준이에요.<br>':'')+(room.syncEnabled?'정답 수가 많을수록 높은 순위예요. 정답 수가 같으면 보정된 누적 정답 풀이 시간을 0.5초 구간으로 비교하며, 같은 구간이면 공동 순위예요. (예: 41.5초 이상~42.0초 미만)':'정답 수가 같으면 정답 풀이 시간이 짧은 순서예요.')+'<br>보상 대상 문제당 1 EXP, 정답마다 3 EXP를 더 받아요.<br>'+(castleMode()?'승리 +10, 무승부 +5, 공격 기여도 MVP +5 EXP':'개인전 1위 +10, 2위 +5 EXP')+'<br>3연속 정답 +2, 5연속 정답 +3 EXP를 한 판에 각각 한 번씩 받아요. 모든 출제 문항이 보상 대상이고 전부 맞히면 +10 EXP를 더 받아요.<br>하루 100문제 · 같은 상대와 하루 3판까지 보상이 적용돼요.</p></details><div class="br-result-actions">'+'<div class="br-header-actions">'+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>'+rematch+'</div>'+(!room.nextRoom&&room.host!==room.me?'<p class="br-rematch-note">방장이 재대전을 열면 참여할 수 있어요.</p>':'')+(wrong.length?'<details class="br-review"><summary>다시 익힐 단어 <b>'+wrong.length+'</b></summary>'+wrong.map(w=>'<article><strong>'+esc(w.word)+'</strong><span>'+esc(w.meaning)+'</span>'+(w.example?'<p>'+esc(w.example)+'</p><small>'+esc(w.translation)+'</small>':'')+'</article>').join('')+'</details>':'<p class="br-result-perfect">'+(total===0?'출제된 문제가 없어요.':score===total?'모든 단어를 맞혔어요.':'다시 익힐 단어가 없어요.')+'</p>')+'</section></div>';
@@ -930,7 +946,7 @@ function fitChoices(resized=false){
  if(Math.abs(top-desired)>1)window.scrollTo({top:Math.ceil(desired),behavior:'instant'});
 }
 window.addEventListener('resize',()=>fitChoices(true));
-function render(){if(!visible())return;if(room?.spectator&&!isRaid(room)){renderSpectator();return;}if(room?.status!=='waiting')endChatKeyboard();const chat=saveChat();const sig=JSON.stringify(room?{...room,serverNow:null,chat:null}: {lobby,filter});if(sig!==signature){signature=sig;if(!updateArena()&&!updateWaitingStage()){
+function render(){if(!visible())return;syncBudget();if(room?.spectator&&!isRaid(room)){renderSpectator();return;}if(room?.status!=='waiting')endChatKeyboard();const chat=saveChat();const sig=JSON.stringify(room?{...room,serverNow:null,chat:null}: {lobby,filter});if(sig!==signature){signature=sig;if(!updateArena()&&!updateWaitingStage()){
  root.innerHTML=header()+(room?(room.status==='waiting'?waiting():room.status==='playing'?playing():room.status==='finished'?results():closedRoom()):lobbyHtml())+(room&&room.status!=='closed'?'<div class="br-connection" id="brConnection">실시간 연결</div>':'');
  const waitingLayout=root.querySelector('.br-wait-layout');if(waitingLayout)waitingLayout.dataset.roomId=room.id;
  root.querySelectorAll('.br-podium').forEach(el=>{el._brVisual=el.innerHTML;});
@@ -1072,7 +1088,7 @@ async function createForm(editing=null){
    const lv=+$('brLevel').value
    const solo=cap.value==='1'
    const rule=solo?'1인 도전 · 정답 하나로 방어해요. 합동 필살기는 없어요.':lv>=2?'강공격은 전원이 맞혀야 막아요.':'강공격은 참가자의 3분의 2 이상이 맞혀야 막아요.'
-   note.textContent=rule+' 문제 수 제한 없이 진행해요. 승리하고 정답률 50% 이상이면 '+(solo?'':'기본 ')+[100,160,240,360][lv]+' XP · '+[6,10,16,24][lv]+' P'+(solo?'를 받아요.':'의 70~130%를 개인 피해량에 따라 받아요.')
+   note.textContent=rule+' 문제 수 제한 없이 진행해요. 승리하고 정답률 60% 이상이면 '+(solo?'':'기본 ')+[45,75,120,180][lv]+' XP · '+[4,7,11,16][lv]+' P'+(solo?'를 받아요.':'의 70~130%를 개인 피해량에 따라 받아요.')
   }
   if(!z)return
   let a=$('brStart'),b=$('brEnd')

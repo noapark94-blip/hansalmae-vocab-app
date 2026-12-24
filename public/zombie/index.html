@@ -763,7 +763,7 @@ function finishRun(a,w,P,kills){
  txt(me<0?'관전 종료':'생존 엠블럼',200,607,16,white)
  ;if(me>=0)[10,20,30,50].forEach((n,i)=>{c.save();let on=badges.includes(n);c.globalAlpha=on?1:.43;crest(57+i*95,650,.62,[ice,gold,'#e58bff',red][i],n);txt(on?'획득':'미달성',57+i*95,681,14,on?gold:white);end()})
  }
- if(who&&!who.out)txt('내 보상   +'+(who.reward?.xp||0)+' XP     +'+(who.reward?.point||0)+' P',200,708,16,ice)
+ if(who&&!who.out)txt('내 보상   +'+(who.reward?.xp||0)+' XP     +'+(who.reward?.point||0)+' P'+(who.reward?.capped?'  · 한도 적용':''),200,708,who.reward?.capped?14:16,ice)
  actionButton(726,'대전방 목록으로')
  if(a<2)burst(200,106,a*.55,gold,54,2.5)
 }
