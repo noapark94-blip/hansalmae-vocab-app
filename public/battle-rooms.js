@@ -182,7 +182,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=297':'./raid/index.html?v=292';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=297':'./raid/index.html?v=298';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -310,13 +310,14 @@ function drawSiege(){
  for(const field of fields){
   if(field.querySelector('canvas'))continue;
   const canvas=document.createElement('canvas');
-  canvas.width=720;canvas.height=480;
+  const scale=Math.min(2,Math.max(1,Math.ceil(field.clientWidth*devicePixelRatio/3)/120));
+  canvas.width=Math.round(360*scale);canvas.height=Math.round(240*scale);
   canvas.setAttribute('aria-hidden','true');
   const g=canvas.getContext('2d');
   if(!g)continue;
   field.append(canvas);
   const blue=!!field.closest('.cb-blue'),fall=!!field.querySelector('.fallen');
-  g.scale(2,2);
+  g.scale(scale,scale);
   if(blue){g.translate(360,0);g.scale(-1,1);}
   g.translate(-360,0);
   const finalScene=field.closest(".cb-panorama");
@@ -339,21 +340,67 @@ function drawSiege(){
 const siegeParticles=(()=>{
 let seed=234,rand=()=>((seed=seed*16807%2147483647)/2147483647),particles=Array.from({length:132},()=>[rand(),rand(),rand(),rand(),rand()])
 return particles;})();
+const siegeHalos=new Map()
+function siegeGlow(g,x,y,r,f){
+ if(!(r>0))return
+ const size=r<=36?96:r<=96?192:384,key=f+size
+ let sprite=siegeHalos.get(key)
+ if(!sprite){
+  sprite=document.createElement('canvas');sprite.width=sprite.height=size
+  const ink=sprite.getContext('2d'),h=size/2,fade=ink.createRadialGradient(h,h,0,h,h,h)
+  fade.addColorStop(0,f);fade.addColorStop(1,f.slice(0,7)+'00')
+  ink.fillStyle=fade;ink.fillRect(0,0,size,size)
+  if(siegeHalos.size>=80)siegeHalos.clear()
+  siegeHalos.set(key,sprite)
+ }
+ g.drawImage(sprite,x-r,y-r,2*r,2*r)
+}
+// Clip each fortress once at the same 2x resolution as the impact canvas.
+const fortressLayers=new Map()
+function fortressLayer(img,blue){
+ if(fortressLayers.has(blue))return fortressLayers.get(blue)
+ const layer=document.createElement('canvas')
+ layer.width=720;layer.height=480
+ const ctx=layer.getContext('2d')
+ ctx.setTransform(2,0,0,2,-720,0)
+ let base=new Path2D("M433 180L444 110L450 80L449 39L507 40L510 0L585 0L585 12L680 12L680 37L645 37L692 50L700 105L694 178L647 185L480 185Z")
+ ctx.clip(base)
+ if(blue){ctx.translate(720,0);ctx.scale(-1,1)}
+ ctx.drawImage(img,0,0,720,240)
+ fortressLayers.set(blue,layer)
+ return layer
+}
+const siegeBricks=new Map()
+const siegeSmoke=document.createElement('canvas')
+siegeSmoke.width=360; siegeSmoke.height=240
 function paintImpact(g,img,blue,fall,d){
+ const glow=(...args)=>siegeGlow(g,...args)
 const particles=siegeParticles;
-function box(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function glow(x,y,r,col){if(r<=0)return;let z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,col);z.addColorStop(1,col.slice(0,7)+'00');g.fillStyle=z;g.fillRect(x-r,y-r,r*2,r*2)}
-function block(x,y,w,h,a,col){g.save();g.translate(x,y);g.rotate(a);box(-w/2,-h/2,w,h,1,'#502d45');box(-w/2+1,-h/2+1,w-2,h*.7,1,col);box(-w/2+2,-h/2+1,w-4,1,0,'#ffe1a0');g.restore()}
-let base=new Path2D("M433 180L444 110L450 80L449 39L507 40L510 0L585 0L585 12L680 12L680 37L645 37L692 50L700 105L694 178L647 185L480 185Z")
+function block(x,y,w,h,a,col){
+ const key=col+':'+w+':'+h
+ let brick=siegeBricks.get(key)
+ if(!brick){
+  brick=document.createElement('canvas')
+  brick.width=Math.ceil(w*2);brick.height=Math.ceil(h*2)
+  const ctx=brick.getContext('2d')
+  ctx.scale(2,2)
+  ctx.beginPath();ctx.roundRect(0,0,w,h,1);ctx.fillStyle='#502d45';ctx.fill()
+  ctx.beginPath();ctx.roundRect(1,1,w-2,h*.7,1);ctx.fillStyle=col;ctx.fill()
+  ctx.fillStyle='#ffe1a0';ctx.fillRect(2,1,w-4,1)
+  siegeBricks.set(key,brick)
+ }
+ g.save();g.translate(x,y);g.rotate(a);g.drawImage(brick,-w/2,-h/2,brick.width/2,brick.height/2);g.restore()
+}
 let clip=(v)=>Math.min(1,Math.max(0,v))
 const a=d, t=d, glowTime=1.36;
 if(fall){
  g.save();g.beginPath();g.rect(420,0,300,181);g.clip();g.translate(420,0);g.scale(blue?2:-2,1);g.drawImage(img,(blue?300:270)*img.width/720,0,150*img.width/720,img.height,blue?0:-150,0,150,240)
  g.restore()
+ const layer=fortressLayer(img,blue)
  for(let i=0;i<12;i++)for(let j=0;j<11;j++){
  let [u,v,w,m]=particles[i*11+j],x=430+i*23,y=j*17,age=Math.max(0,d-.12*u-.022*j-.075*Math.sin(i*1.7)),dy=740*age*age-90*v*age
  if(y+dy>186)continue
- g.save();g.translate(x+11+(m-.5)*age*92,y+9+dy);g.rotate((w-.5)*age*3);g.translate(-x-11,-y-9);g.clip(base);if(blue){g.translate(2*x+23,0);g.scale(-1,1);}g.drawImage(img,(blue?720-x-23:x)*img.width/720,y*img.height/240,23*img.width/720,17*img.height/240,x,y,23,17);g.restore()
+ g.save();g.translate(x+11+(m-.5)*age*92,y+9+dy);g.rotate((w-.5)*age*3);g.translate(-x-11,-y-9);g.drawImage(layer,2*(x-360),2*y,46,34,x,y,23,17);g.restore()
  }
  particles.slice(0,100).forEach(([u,v,w,m,a],i)=>{
  let x=564+(u-.5)*224,y=181-v*48*(1-Math.abs(u-.5)*1.7),age=d-.22*w;if(age<0)return
@@ -375,13 +422,17 @@ if(a<.93){
  if(a<.93&&y<200){g.globalAlpha=clip(1-a);if(i%4==0)block(x,y,12,8,9*a*u,'#bc8342');else glow(x,y,3+8*m,i%2?flash:'#fff5a5ff');g.globalAlpha=1}
  })
 }
-if(fall)particles.slice(0,68).forEach(([u,v,w,m],i)=>{
- let a=d-.5*v
- if(a<=0)return
- g.globalAlpha=clip(1-d/glowTime)*.78
- glow(560+(u-.5)*(140+130*a),177-a*(40+90*w),30+37*a,i%2?'#64455fff':'#f2bd87ff')
- g.globalAlpha=1
-})
+// Only the soft smoke is composited at scene scale. Keep sharp debris at display scale.
+if(fall&&d<glowTime){
+ const fog=siegeSmoke.getContext('2d')
+ fog.clearRect(0,0,360,240)
+ fog.globalAlpha=clip(1-d/glowTime)*.78
+ for(let i=0;i<68;i++){
+  const [u,v,w]=particles[i],age=d-.5*v
+  if(age>0)siegeGlow(fog,200+(u-.5)*(140+130*age),177-age*(40+90*w),30+37*age,i%2?'#64455fff':'#f2bd87ff')
+ }
+ g.drawImage(siegeSmoke,360,0)
+}
 if(fall&&d>.97)for(let i=0;i<14;i++){let x=477+13*i,r=10+6*Math.sin(8*t+i);glow(x,172,r+6,'#ff5500fe');glow(x,172,r*.66,'#fff537ff')}
 }
 function fortress(hp){

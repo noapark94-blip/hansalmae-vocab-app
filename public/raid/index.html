@@ -18,7 +18,21 @@ function line(x,y,X,Y,f,w){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);draw(null,f
 function at(x,y,a=0,k=1,h=k){c.save();c.translate(x,y);c.rotate(a);c.scale(k,h)}
 function end(){c.restore()}
 function txt(s,x,y,z=15,f=white,al='center',stroke='',w=3){c.font=z+'px BattleJua, "Noto Sans CJK KR", sans-serif';c.textAlign=al;c.textBaseline='middle';if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)}
-function glow(x,y,r,f){if(r<=0)return;let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.slice(0,7)+'00');oval(x,y,r,r,g)}
+const halos=new Map()
+function glow(x,y,r,f){
+ if(!(r>0))return
+ const size=r<=36?96:r<=96?192:384,key=f+size
+ let sprite=halos.get(key)
+ if(!sprite){
+  sprite=document.createElement('canvas');sprite.width=sprite.height=size
+  const ink=sprite.getContext('2d'),h=size/2,fade=ink.createRadialGradient(h,h,0,h,h,h)
+  fade.addColorStop(0,f);fade.addColorStop(1,f.slice(0,7)+'00')
+  ink.fillStyle=fade;ink.fillRect(0,0,size,size)
+  if(halos.size>=80)halos.clear()
+  halos.set(key,sprite)
+ }
+ c.drawImage(sprite,x-r,y-r,2*r,2*r)
+}
 function spark(x,y,b,col,a=0){at(x,y,a,b);path('M0 -1 Q.12 -.1 .8 0 Q.1 .08 0 1 Q-.12 .1 -.8 0 Q-.1 -.1 0 -1',col);end()}
 function burst(x,y,s,col,n=25,k=1){if(s<=0||s>1)return;at(x,y,0,k);c.globalAlpha*=1-s*s;glow(0,0,66*(1-s),col);oval(0,0,46*E(s),46*E(s),null,col,4*(1-s));for(let i=0;i<n;i++){let a=i*2.4,b=E(s)*80*(.25+R(i));at(b*cos(a),b*sin(a)+s*s*30,a);if(i%3)line(0,0,16*(1-s),0,i%2?white:col,2.5*(1-s));else spark(0,0,8*(1-s),col,t*5);end()}end()}
 let world=new Image;world.src='world.webp'
@@ -745,6 +759,9 @@ function actionButton(y,s){
  }
  label(s,200,y+dy+28,18,800,disabled?'#c1cee3':'#462601')
 }
+const panel=document.createElement('canvas')
+let panelKey=''
+document.fonts.addEventListener('loadingdone',()=>{panelKey=''})
 function quiz(){
  if(!S.q||!live(S).some(p=>p.id===me)){
  box(0,427,400,373,0,'#182643')
@@ -752,17 +769,15 @@ function quiz(){
  label('제출  '+live(S).filter(p=>S.answers[p.id]).length+' / '+live(S).length,200,614,17,600,ice)
  return
  }
- const q=S.q,ans=S.answers[me],sel=ans?.i,done=S.lock!==null||Z&&sel!=null,pending=!done&&sel!=null,correct=sel===q[5],remaining=clip(1-(clock-S.start)/S.limit)
+ const q=S.q,ans=S.answers[me],sel=ans?.i??(sending?.turn===S.turn&&S.lock===null?sending.index:undefined),done=S.lock!==null||Z&&sel!=null,pending=!done&&sel!=null,correct=sel===q[5],remaining=clip(1-(clock-S.start)/S.limit)
  const age=done?max(0,t-(ans?.when??S.lock)):0,press=done?sin(PI*clip(age/.22)):0
+ const paint=()=>{
  box(0,427,400,373,0,gr(427,373,'#f3f6fd','#fafbfd'))
  box(9,435,382,355,20,'#ffffff','#dfe5f0')
  label('R O U N D',24,456,10,800,'#516496','left')
  label(r+1,94,456,18,800)
  label('/ '+S.N,107,456,12,600,'#7b8396','left')
- box(314,444,60,25,9,done?correct?'#def8ed':'#fff0ed':'#eff3fc')
- label(done?(correct?'정답':'오답'):Math.ceil(remaining*S.limit)+'초',344,457,13,750,done?correct?'#007c54':'#bd3c41':'#43548a')
- box(23,476,354,5,3,'#e8ecf4');if(remaining)box(23,476,354*remaining,5,3,done?correct?'#27b38a':'#e77b6e':remaining<.3?'#ef7551':'#526cd1')
- label(pending?'제출 완료  ·  팀원 응답 대기':done?(correct?'정답  ·  공격 준비':'정답  ·  '+q[q[5]+1]):(S.settings?.mode==='korToEng'||(S.settings?.mode==='mixed'&&S.turn%2)?'한글 → 영어':'영어 → 한글'),200,495,11.5,600,done?correct?'#00825b':'#b83944':'#737f94')
+ label(pending?(ans?'제출 완료  ·  팀원 응답 대기':'답변을 보내고 있어요'):done?(correct?'정답  ·  공격 준비':'정답  ·  '+q[q[5]+1]):(S.settings?.mode==='korToEng'||(S.settings?.mode==='mixed'&&S.turn%2)?'한글 → 영어':'영어 → 한글'),200,495,11.5,600,done?correct?'#00825b':'#b83944':'#737f94')
  if(q[0].length>18){
  const mid=Math.ceil(q[0].length/2)
  label(q[0].slice(0,mid),200,513,14,760,'#182647','center',350)
@@ -791,6 +806,24 @@ function quiz(){
  end()
  }
  }
+ }
+ if(done&&age<.23)paint()
+ else{
+  const scale=el.width/400, key=JSON.stringify([S.id,r,S.N,q,sel,!!ans,done,S.settings?.mode,el.width,document.fonts.status])
+  if(key!==panelKey){
+   const main=c
+   try{
+    panel.width=el.width;panel.height=Math.ceil(scale*373)
+    c=panel.getContext('2d');c.setTransform(scale,0,0,scale,0,-427*scale)
+    c.lineJoin=c.lineCap='round';paint();panelKey=key
+   }finally{c=main}
+  }
+  c.drawImage(panel,0,427,400,panel.height/scale)
+ }
+ box(314,444,60,25,9,done?correct?'#def8ed':'#fff0ed':'#eff3fc')
+ label(done?(correct?'정답':'오답'):Math.ceil(remaining*S.limit)+'초',344,457,13,750,done?correct?'#007c54':'#bd3c41':'#43548a')
+ box(23,476,354,5,3,'#e8ecf4');if(remaining)box(23,476,354*remaining,5,3,done?correct?'#27b38a':'#e77b6e':remaining<.3?'#ef7551':'#526cd1')
+
 }
 function tapFX(x,y,s){if(s<0||s>=1)return;c.globalAlpha=1-s;oval(x,y,5+30*s,5+30*s,'#4282ff30','#4c84f9',2);oval(x,y,10,10,'white','#4274cf',2);c.globalAlpha=1}
 function confetti(a){
@@ -903,9 +936,11 @@ async function list(){
  }
  }catch(e){notice(e.message)}
 }
+let sending=null
 async function request(op,p={}){
  if(working||op==='poll'&&pending)return
  const num=++callId,ev=epoch,begin=Date.now()/1000
+ if(op==='answer')sending=p
  if(op!=='poll')working=true
  pending++;lastPoll=performance.now()
  try{
@@ -920,7 +955,7 @@ async function request(op,p={}){
  if(S.players.find(v=>v.id===me)?.out&&state!=='result'){goList();notice('참여가 종료됐어요.')}
  }catch(e){
  if(ev===epoch&&num===callId){if(/만료된 방|참여 중인 방이 아니|종료된 방/.test(e.message))goList();notice(e.message)}
- }finally{pending--;if(op!=='poll')working=false}
+ }finally{pending--;if(op==='answer')sending=null;if(op!=='poll')working=false}
 }
 function press(x,y){
  tx=x;ty=y;tapAt=clock
@@ -1073,7 +1108,7 @@ function effects(){
  for(let j=0;j<4;j++)once('tick'+j,start+.48+j*.54,a.blocked?'ping':'hit',.29,a.blocked?1.25:1.4)
  }
 }
-let lastFrame=0,slowFrames=0,lowPower=false,stableMs=0
+let nextFrame=0,lastFrame=0,slowFrames=0,lowPower=false,stableMs=0
 function resolution(){
  const width=me<0?(lowPower?400:520):(lowPower?560:720)
  if(el.width!==width){el.width=width;el.height=width*2}
@@ -1096,16 +1131,18 @@ document.addEventListener('visibilitychange',()=>{if(graphicsReady&&!document.hi
 function loop(ms){
  requestAnimationFrame(loop)
  if(document.hidden||state==='lobby')return
- const fps=state==='playing'?(me<0?(lowPower?16:24):(lowPower?30:50)):24
+ // Preserve fractional deadlines on high-refresh displays.
+ const interval=1000/(state==='playing'?60:24)
  const gap=ms-lastFrame
- if(gap<1000/fps-1)return
+ if(ms+.8<nextFrame)return
+ nextFrame=ms-nextFrame>=interval-.8?ms+interval:nextFrame+interval
  if(lastFrame&&gap<500&&state==='playing'){
   if(!lowPower){
-   slowFrames=gap>(me<0?64:48)?slowFrames+1:max(0,slowFrames-.25)
-   if(slowFrames>=5){lowPower=true;stableMs=0;resolution()}
+   slowFrames=gap>26?slowFrames+1:max(0,slowFrames-.25)
+   if(slowFrames>=9){lowPower=true;stableMs=0;resolution()}
   }else{
-   stableMs=gap<=(me<0?72:40)?stableMs+gap:0
-   if(stableMs>=9000){lowPower=false;slowFrames=stableMs=0;resolution()}
+   stableMs=gap<=22?stableMs+gap:max(0,stableMs-250)
+   if(stableMs>=6000){lowPower=false;slowFrames=stableMs=0;resolution()}
   }
  }
  lastFrame=ms
