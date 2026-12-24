@@ -4720,10 +4720,10 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 @media(prefers-reduced-motion:reduce){#rankingScreen .ranking-pull-refresh,#rankingScreen .ranking-pull-refresh-icon{transition:none}#rankingScreen .is-refreshing .ranking-pull-refresh-icon,#rankingScreen[aria-busy=true] .ranking-tabs:after{animation:none}}
 </style><link rel="stylesheet" href="./friend-battle.css?v=20261223-297">
 <script defer src="./battle-chat.js?v=20261223-297"></script>
-<script defer src="./friend-battle.js?v=20261223-297"></script>
+<script defer src="./friend-battle.js?v=20261224-314"></script>
 <link rel="stylesheet" href="./battle-rooms.css?v=20261224-299">
 <script defer src="./battle-audio.js?v=20261224-306"></script>
-<script defer src="./battle-rooms.js?v=20261224-313"></script>
+<script defer src="./battle-rooms.js?v=20261224-314"></script>
 <link rel="stylesheet" href="./home-refresh.css?v=20261223-297">
 <link rel="stylesheet" href="./exam-visuals.css?v=20261223-297">
 <link rel="stylesheet" href="./login-polish.css?v=20261223-297">
@@ -6028,6 +6028,64 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 
         </div>
 
+        <style>
+#dailyRewards{margin:12px 0 16px;padding:15px 16px 10px;border:1px solid #dfe6f1;border-radius:18px;background:#f7f9fd;color:#24345e;text-align:left;font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#dailyRewards .dr-top,#dailyRewards .dr-line{display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+#dailyRewards .dr-top strong{font-size:16px}
+#dailyRewards .dr-top span,#dailyRewards .dr-line small{font-size:12px;color:#53617d}
+#dailyRewards .dr-line{margin-top:9px;font-size:13px}
+#dailyRewards .dr-line b{font-variant-numeric:tabular-nums}
+#dailyRewards .dr-track{height:5px;border-radius:8px;background:#e1e7f1;overflow:hidden;margin-top:4px}
+#dailyRewards .dr-track i{display:block;background:#3858ac;height:100%;border-radius:8px}
+#dailyRewards #dailyValues>div:last-child i{background:#108479}
+#dailyRewards details{margin:10px 0 0;padding:0;border:0;border-top:1px solid #dce3ee;background:none}
+#dailyRewards summary,.reward-help summary{cursor:pointer;display:list-item;padding:10px 0 5px;color:#263d7a;font-weight:700}
+#dailyRewards button{font:inherit;background:white;color:#24345e;border:1px solid #ccd6ec;border-radius:10px;width:auto;padding:7px 12px;min-height:36px}
+.reward-help{font-size:14px;line-height:1.65;word-break:keep-all;text-align:left;overflow-wrap:anywhere}
+.reward-help p{margin:5px 0 10px}
+.reward-help table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:13px}
+.reward-help th,.reward-help td{padding:6px 1px;border-bottom:1px solid #dae3ef}
+.reward-help th{color:#283d6e}
+.reward-help b{color:#203c72}
+</style>
+<section id="dailyRewards" aria-label="오늘의 보상">
+ <div class="dr-top"><strong>오늘의 보상</strong><span>한국 시간 자정에 초기화</span></div>
+ <div id="dailyValues" aria-live="polite">보상 내역을 확인하고 있어요.</div>
+ <details class="ranking-rule reward-help"><summary>경험치와 포인트는 어떻게 쌓이나요?</summary>
+ <p><b>XP</b>는 레벨을 올리는 경험치예요. <b>P</b>는 이번 달 랭킹에 반영되는 포인트예요. 위 막대는 오늘 한도에서 받은 비율을 보여줘요.</p>
+ <details><summary>일반 시험 · 하루 최대 300P</summary><div id="guideStudy">
+ <p>오늘 처음 맞힌 단어는 1 XP와 1P를 받아요. 시험 범위나 유형을 바꿔도 같은 단어를 맞힌 횟수로 계산해요. 틀린 답은 횟수에 포함되지 않아요.</p>
+ <table><thead><tr><th>정답 순서</th><th>경험치</th><th>포인트</th></tr></thead>
+ <tbody><tr><td>첫 번째</td><td>100%</td><td>100%</td></tr><tr><td>두 번째</td><td>70%</td><td>50%</td></tr><tr><td>세 번째</td><td>40%</td><td>20%</td></tr><tr><td>네 번째부터</td><td>20%</td><td>0%</td></tr></tbody></table>
+ <p>같은 단어 10개를 두 번 모두 맞히면 첫 시험은 10 XP·10P, 두 번째는 7 XP·5P예요.</p>
+ <p>소수점은 오늘 안에 합산해요. 어제 틀린 미완료 오답을 오늘 처음 맞히면 단어당 1 XP를 더 받아요. 300P를 채워도 경험치는 계속 쌓여요.</p>
+ </div></details>
+ <details><summary>선생님 시험 · 재시험 · 수행평가</summary><div id="guideTeacher">
+ <p>첫 응시는 정답당 2 XP예요. 정답률 90% 이상은 경험치 10%, 만점은 20%를 추가해요. 두 보너스는 겹치지 않아요.</p>
+ <p>선생님이 포인트 지급을 켠 시험은 첫 응시에 정답당 1.5P를 받아요. 합계의 소수점은 버려요. 일반 시험의 300P 한도와 별도예요.</p>
+ <p>재시험은 이전 최고 정답 수를 넘긴 개수당 1 XP만 받아요. 최고 기록이 15개에서 18개가 되면 3 XP·0P예요.</p>
+ <p>수행평가는 첫 응시에만 기본 경험치를 받고 포인트는 없어요.</p>
+ </div></details>
+ <p><b>게임 4종 합산 · 하루 400 XP와 30P</b><br>경험치와 포인트 한도는 따로 계산해요. 한도를 채워도 계속 플레이할 수 있어요.</p>
+ <details><summary>개인전 · 캐슬 · 친구 대전</summary>
+ <div id="guideBattle"><p>보상 대상 2문제당 1 XP, 정답당 2 XP예요. 3연속 정답은 2 XP, 5연속은 3 XP를 한 판에 각각 한 번 더 받아요. 모든 문제가 보상 대상이고 만점이면 5 XP가 추가돼요.</p>
+ <p>개인전 1위는 5 XP, 2위는 2 XP예요. 캐슬 승리와 친구 대전 승리는 5 XP, 무승부는 2 XP예요. 캐슬 공격 기여도 MVP는 5 XP를 더 받아요.</p>
+ <p>10문제 기준 개인전은 1위 5P·2위 3P·그 외 1P예요. 캐슬과 친구 대전은 승리 5P·무승부 3P·패배 1P예요. 문제 수에 비례하며 소수점은 버려요.</p>
+ <p>대전 보상은 하루 100문제, 같은 상대와 하루 3판까지예요. 네 게임의 하루 한도 400 XP·30P도 함께 적용돼요.</p></div></details>
+ <details><summary>드래곤 레이드</summary><div id="guideDragon">
+ <p>토벌에 성공하고 개인 정답률이 60% 이상이면 난이도별 기본 보상을 받아요.</p>
+ <table><thead><tr><th>난이도</th><th>경험치</th><th>포인트</th></tr></thead><tbody>
+ <tr><td>쉬움</td><td>45 XP</td><td>4P</td></tr><tr><td>보통</td><td>75 XP</td><td>7P</td></tr><tr><td>어려움</td><td>120 XP</td><td>11P</td></tr><tr><td>지옥</td><td>180 XP</td><td>16P</td></tr></tbody></table>
+ <p>혼자서는 100%, 파티에서는 개인 피해 기여도에 따라 70~130%를 받아요. 토벌 실패 또는 정답률 60% 미만이면 정답당 1 XP씩 최대 30 XP만 받아요.</p>
+ </div></details>
+ <details><summary>좀비 디펜스</summary><div id="guideZombie">
+ <p>정답당 1.5 XP예요. 정답률 50% 이상이고 깬 웨이브 수만큼 정답을 맞히면 추가 보상을 받아요. 최소 1개는 맞혀야 해요.</p>
+ <p>웨이브마다 3 XP, 보스 웨이브마다 10 XP를 더 받아요. 일반 모드 클리어는 15 XP, 무한 모드 개인 최고 기록 경신은 하루 한 번 20 XP가 추가돼요.</p>
+ <p>쉬움 1배 · 보통 1.15배 · 어려움 1.3배 · 지옥 1.5배를 적용해요. 추가 보상 조건을 채우고 일반 모드를 깨거나 무한 모드에서 5웨이브 이상 깨면 한도 적용 전 경험치 12 XP마다 1P예요.</p>
+ <p>한 판 최대 200 XP·15P예요. 중도 퇴장하면 보상이 없어요.</p>
+ </div></details>
+ </details>
+</section>
         <div class="ranking-tabs" role="group" aria-label="랭킹 부문">
           <button
             id="middleRankingButton"
@@ -6064,14 +6122,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
           class="ranking-list"
         ></div>
 
-        <details class="ranking-rule">
-          <summary>포인트는 어떻게 쌓이나요?</summary><div class="ranking-rule-content">
-          30~49문제: 80점 10P · 90점 15P · 100점 20P<br>
-          50~79문제: 80점 20P · 90점 30P · 100점 40P<br>
-          80~99문제: 80점 30P · 90점 45P · 100점 60P<br>
-          100문제 이상: 80점 50P · 90점 70P · 100점 100P
-          </div>
-        </details></div>
+        </div>
       </div>
 
     </div>
@@ -10333,6 +10384,50 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
     }
 
 
+    let dailyRewardRequest = 0, dailyRewardReset;
+    window.hsmRewardGuide_ = function(key) {
+      return document.getElementById('guide'+key)?.innerHTML || '';
+    };
+    async function showDailyRewards_(){
+      const box=document.getElementById('dailyValues');
+      if(!box)return;
+      const rev=++dailyRewardRequest, student=currentStudent?.studentId;
+      clearTimeout(dailyRewardReset);
+      const valid=()=>rev===dailyRewardRequest && student===currentStudent?.studentId;
+      box.textContent='보상 내역을 확인하고 있어요.';
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),12000);
+      try{
+        const token=await window.hsmEnsureStudentSession_(false);
+        if(!valid())return;
+        const response=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{
+          method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+          body:JSON.stringify({action:'roomRewardSummary',token})
+        });
+        const data=await response.json();
+        if(!valid())return;
+        if(!response.ok||!data.success||!data.result)throw Error();
+        const b=data.result;
+        const rows=[['일반 시험','P',300,b.studyRemaining],['게임 합산','P',30,b.pointsRemaining],['게임 합산','XP',400,b.xpRemaining]];
+        box.innerHTML=rows.map(([name,unit,limit,left])=>{
+          if(!Number.isInteger(left)||left<0||left>limit)throw Error();
+          const earned=limit-left;
+          return '<div><div class="dr-line"><span>'+name+' '+(unit==='XP'?'경험치':'포인트')+'</span><b>'+earned+' / '+limit+unit+' <small>· '+(left?left+unit+' 남음':'한도 달성')+'</small></b></div><div class="dr-track" aria-hidden="true"><i style="width:'+100*earned/limit+'%"></i></div></div>';
+        }).join('');
+        box.dataset.day=b.day;
+        dailyRewardReset=setTimeout(()=>{
+          if(valid()&&!document.hidden&&!document.getElementById('rankingScreen').classList.contains('hidden'))showDailyRewards_();
+        },86400000-((Date.now()+32400000)%86400000)+500);
+      }catch(e){
+        if(!valid())return;
+        box.innerHTML='보상 내역을 불러오지 못했어요. <button type="button">다시 시도</button>';
+        box.querySelector('button').onclick=showDailyRewards_;
+      }finally{clearTimeout(timer)}
+    }
+    document.addEventListener('visibilitychange',()=>{
+      const page=document.getElementById('rankingScreen');
+      if(!document.hidden&&page&&!page.classList.contains('hidden')&&!document.getElementById('zrMonthly')?.hidden)showDailyRewards_();
+    });
+
     function showRankingHome() {
       hideExtraStudyScreens();
       document
@@ -10383,6 +10478,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
         '';
 
       if(window.hsmRefreshZombieRanking_?.())return;
+      showDailyRewards_();
       const rankingCacheKey = 'hsmMonthlyRankingCacheV2';
       let showedCachedRanking = false;
 
@@ -12190,7 +12286,7 @@ google.script.run
       if (info.reviewBonus) pointMessage += '<br>어제 틀린 단어 복습 보너스 +' + Number(info.reviewBonus) + ' XP 포함';
       pointMessage += '<details style="margin:8px auto;font-size:13px;line-height:1.7"><summary>' +
         (info.repeated ? '반복 정답 보상이 적용됐어요' : '일반 시험 보상 기준') +
-        '</summary>오늘 같은 단어를 맞힌 순서에 따라<br>경험치 100 → 70 → 40 → 20%<br>포인트 100 → 50 → 20 → 0%<br>소수점은 오늘 안에 합산돼요. 하루 최대 300P<br>한국 시간 자정에 초기화돼요.</details>';
+        '</summary><div class="reward-help">' + window.hsmRewardGuide_('Study') + '</div></details>';
     }
 
     if (savedResult && savedResult.experience) {
@@ -13208,7 +13304,9 @@ google.script.run
             '<div class="subtitle">정답 ' + lastTeacherExamResult.correctCount + '개 / ' + lastTeacherExamResult.totalCount + '개<br>' +
             (passed ? '통과했습니다.' : '기준점수에 도달하지 못했습니다.') +
             (Number(result.wrongCount || 0) > 0 ? '<br>틀린 단어는 오답노트에 자동 저장되었습니다.' : '') + '</div>' +
-            buildEarnedExperienceHtml_(result.experience || null);
+            '<div style="text-align:center;font-weight:700">이번 시험 포인트 · ' + Number(result.points ?? result.point ?? 0) + 'P</div>' +
+            buildEarnedExperienceHtml_(result.experience || null) +
+            '<details class="reward-help"><summary>시험 보상 기준 보기</summary>' + window.hsmRewardGuide_('Teacher') + '</details>';
           if (result.experience) {
             renderExperienceSummary_(result.experience);
           }

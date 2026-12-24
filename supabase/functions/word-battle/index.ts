@@ -19,6 +19,21 @@ async function student(token:string){
  return profile.id;
 }
 async function rpc(name:string,args:any){const {data,error}=await admin.rpc(name,args);if(error)throw new Error(error.message);return data;}
+// Read-only. The account always comes from the verified active student session.
+async function rewardSummary(actor:string){
+ const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ const start=Date.parse(day+'T00:00:00+09:00');
+ const [budget,study]=await Promise.all([
+  rpc('game_budget',{p_actor:actor}),
+  admin.from('test_results').select('points').eq('user_id',actor).eq('test_kind','free')
+   .gt('points',0).gte('taken_at',new Date(start).toISOString()).lt('taken_at',new Date(start+86400000).toISOString())
+   .order('id').limit(300)
+ ]);
+ if(study.error||!budget)throw new Error('오늘의 보상을 확인할 수 없어요.');
+ // Only positive integer credits count. 300 such rows already exhaust the allowance.
+ const used=(study.data||[]).reduce((sum,r)=>sum+Number(r.points),0);
+ return {...budget,day,studyRemaining:Math.max(0,300-used)};
+}
 async function source(actor:string,target:string,p:any,room=false){
  const count=p.count===undefined?10:Number(p.count);
  if(![10,20,30].includes(count))throw new Error('문제 수는 10·20·30문제 중 선택해주세요.');
@@ -44,6 +59,7 @@ Deno.serve(async req=>{
   const raw=await req.text();if(raw.length>12000)throw new Error('요청이 너무 큽니다.');
   const body=JSON.parse(raw);const actor=await student(str(body.token));const action=str(body.action),p=body.payload||{};let result;
   if(action==='roomDragon')result=await dragon(admin,actor,p,rpc);
+  else if(action==='roomRewardSummary')result=await rewardSummary(actor);
   else if(action==='roomRewardBudget')result=await rpc('game_budget',{p_actor:actor});
   else if(action==='roomLobby'&&p.includeRaids===true){
    const [base,raids]=await Promise.all([
