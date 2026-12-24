@@ -646,7 +646,8 @@ function hero(i,x,y,size,hop=0,tilt=0){
 }
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 let levels=['쉬움','보통','어려움','지옥'],bossName='화염룡 이그니'
-function raidHP(level,N,n){
+function raidHP(level,N,n,endless=false){
+ if(endless)return Math.round(raidHP(level,20,n)*1.1)
  // HP per player per question. Columns correspond to 2–8 active players.
  // Calibrated separately for the two supported lengths. Preserve legacy rooms.
  const per=N===20?[
@@ -865,7 +866,7 @@ function quiz(){
  box(9,435,382,355,20,'#ffffff','#dfe5f0')
  label('R O U N D',24,456,10,800,'#516496','left')
  label(r+1,94,456,18,800)
- label('/ '+S.N,107,456,12,600,'#7b8396','left')
+ if(!S.settings?.endless)label('/ '+S.N,107,456,12,600,'#7b8396','left')
  label(pending?(ans?'제출 완료  ·  팀원 응답 대기':'답변을 보내고 있어요'):done?(correct?'정답  ·  공격 준비':'정답  ·  '+q[q[5]+1]):(S.settings?.mode==='korToEng'||(S.settings?.mode==='mixed'&&S.turn%2)?'한글 → 영어':'영어 → 한글'),200,495,11.5,600,done?correct?'#00825b':'#b83944':'#737f94')
  if(q[0].length>18){
  const mid=Math.ceil(q[0].length/2)
@@ -948,7 +949,7 @@ function result(){
   label(fmt(row.damage),363,y,15,780,color,'right',74)
  })
  const y0=260+rows.length*gap,dy=(550-y0)/2
- const stats=[['팀 정답',S.log.reduce((v,h)=>v+h.good,0)+' / '+S.log.reduce((v,h)=>v+h.n,0)],['합동 필살기',n+'회'],['남은 팀 체력',S.hp+'%'],me<0?['진행 문제',S.log.length+' / '+S.N]:['내 정답',k+' / '+S.log.length]]
+ const stats=[['팀 정답',S.log.reduce((v,h)=>v+h.good,0)+' / '+S.log.reduce((v,h)=>v+h.n,0)],['합동 필살기',n+'회'],['남은 팀 체력',S.hp+'%'],me<0?['진행 문제',S.settings?.endless?S.log.length+'문제':S.log.length+' / '+S.N]:['내 정답',k+' / '+S.log.length]]
  stats.forEach(([l,b],i)=>{
   const x=34+i%2*174,y=y0+dy*(.5+floor(i/2))
   label(l,x,y,13,550,'#c4d1ef','left');label(b,x+155,y,14,750,white,'right',77)
@@ -966,13 +967,16 @@ function result(){
  label('+'+Math.round(point*smooth((a-1.1)/.78))+' P',360,600,22,800,gold,'right')
  box(40,621,320,7,4,'#10172f')
  if(v>0&&xp){box(40,621,320*v,7,4,mint);glow(40+320*v,624,12,mint);spark(40+320*v,624,7*sin(PI*v),white,t)}
- if(p?.reward?.badges?.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
+ if(p?.reward?.pct){
+  const info=win&&k*2>=S.log.length?'기여도 보상 '+p.reward.pct+'%':win?'정답률 50% 미만 · 참여 경험치':'토벌 실패 · 참여 경험치'
+  label(info+(p.reward.capped?' · 일일 한도 적용':''),200,643,13,650,gold)
+ }else if(p?.reward?.badges?.length)label('획득  '+p.reward.badges.join(' · '),200,640,13,650,gold)
  }
  if(win){c.globalAlpha=.68*(1-smooth((a-1.25)/2));confetti(a);c.globalAlpha=1}
  actionButton(687,'대전방으로')
 }
 let me=-1,host=false,clock=0,S=null,state='lobby',opt=[1,2,0,0],tapAt=-10,tx=0,ty=0,ranks=[],delta=0,muted=false
-const accent=()=>gold,menu=[levels,Array.from({length:7},(_,i)=>i+2+'명'),['20문제','30문제'],['10초','15초','20초']]
+const accent=()=>gold,menu=[levels,Array.from({length:7},(_,i)=>i+2+'명'),['토벌전 · 문제 수 제한 없음'],['10초','15초','20초']]
 const $=id=>document.getElementById(id)
 let catalog=[],volume,range,callId=0,lastPoll=0,pending=0,working=false,msgTimer,epoch=0
 function notice(s){$('msg').hidden=false;$('msg').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('msg').hidden=true,3000)}
@@ -1016,7 +1020,7 @@ async function list(){
  if(!rooms.length)$('rooms').textContent='열린 방이 없어요. 첫 방을 만들어 보세요.'
  for(let room of rooms){
  let item=document.createElement('div');item.className='room';item.textContent=room.title
- let info=document.createElement('p');info.textContent=levels[room.level]+' · '+room.N+'문제 · '+room.n+'/'+room.size+'명 · '+({room:'대기 중',playing:'진행 중',result:'종료'}[room.stage]);item.append(info)
+ let info=document.createElement('p');info.textContent=levels[room.level]+' · '+(room.settings?.endless?'토벌전':room.N+'문제')+' · '+room.n+'/'+room.size+'명 · '+({room:'대기 중',playing:'진행 중',result:'종료'}[room.stage]);item.append(info)
  let row=document.createElement('div');row.className='row';item.append(row)
  function button(name,op){let b=document.createElement('button');b.textContent=name;b.onclick=()=>request(op,{id:room.id});row.append(b)}
  if(room.joined)button(room.stage==='result'?'결과 보기':'다시 입장','poll')
@@ -1059,7 +1063,7 @@ function press(x,y){
  if(state==='setup'){
  if(y>200&&y<265){openBook();return}
  for(let j=0;j<4;j++)if(y>307+j*86&&y<355+j*86&&x>=20&&x<380)opt[j]=floor((x-20)*menu[j].length/360)
- if(y>690&&y<766)request('create',{...range,level:opt[0],size:opt[1]+2,N:(opt[2]+2)*10,limit:opt[3]*5+10})
+ if(y>690&&y<766)request('create',{...range,level:opt[0],size:opt[1]+2,N:0,limit:opt[3]*5+10})
  }else if(state==='room'){
  if(host&&y>=408&&y<663&&x>=20&&x<380){
  let cols=min(S.size,4),row=floor((y-408)/(S.size>4?129:185)),p=S.players[row*cols+floor((x-20)*cols/360)]
@@ -1092,7 +1096,7 @@ function setup(){
  txt('방 설정',22,230,24,white,'left');label(bookTitle()+'  ▾',377,230,14,650,gold,'right',255)
  menu.forEach((row,j)=>{
  let y=307+j*86,w=360/row.length
- txt(['난이도','참여 인원','문제 수','문제당 제한 시간'][j],23,y-18,15,'#c7d4f1','left')
+ txt(['난이도','참여 인원','진행 방식','문제당 제한 시간'][j],23,y-18,15,'#c7d4f1','left')
  row.forEach((v,i)=>{let pick=opt[j]===i
  let col=j===0?['#76e6b1','#ffce6d','#89cbff','#ff9091'][i]:accent(),cx=20+w*(i+.5)
  box(22+i*w,y+3,w-5,45,12,pick?'#786141':'#0d1830')
@@ -1110,8 +1114,8 @@ function waiting(){
  if(!Z)dragon(200,193,.89,0,0)
  box(0,234,400,126,0,gr(234,105,'#151d3600','#151d36'))
  box(0,349,400,451,0,'#151d36')
- label(S.title+'   ·   '+levels[S.level]+'   ·   '+S.N+'문제   ·   '+S.limit+'초',200,290,16,780,white,'center',362)
- txt(Z?'5개 웨이브 동안 성벽을 지켜요':'보스 HP '+raidHP(S.level,S.N,S.players.length>=2?S.players.length:S.size).toLocaleString()+'  ·  전원 정답 시 합동 공격',200,324,16,accent())
+ label(S.title+'   ·   '+levels[S.level]+'   ·   '+(S.settings?.endless?'토벌전':S.N+'문제')+'   ·   '+S.limit+'초',200,290,16,780,white,'center',362)
+ txt(Z?'5개 웨이브 동안 성벽을 지켜요':'보스 HP '+raidHP(S.level,S.N,S.players.length>=2?S.players.length:S.size,S.settings?.endless).toLocaleString()+'  ·  전원 정답 시 합동 공격',200,324,16,accent())
  txt('우리 팀  '+S.players.length+' / '+S.size,22,377,19,white,'left');txt('관전  '+S.watch.length+' / 3',377,377,15,'#abbadd','right')
  for(let j=0;j<S.size;j++){let w=360/min(S.size,4),x=20+(j%4+.5)*w,h=S.size>4?123:179,y=408+(h+6)*floor(j/4),p=S.players[j]
  let color=p?.ready?j?mint:gold:'#657798'
@@ -1156,7 +1160,7 @@ function frame(time){
  glow(200,594,178,'#b443253b')
  txt('D R A G O N   R A I D',200,531,15,gold)
  txt(bossName,200,586,40+2*span(age,1.47,1.62,1.77,2.25),white)
- txt(levels[S.level]+'   ·   '+S.players.length+'인 협동   ·   '+S.N+'문제',200,640,17,'#c1cce7')
+ txt(levels[S.level]+'   ·   '+S.players.length+'인 협동   ·   '+(S.settings?.endless?'토벌전':S.N+'문제'),200,640,17,'#c1cce7')
  bar(119,694,162,3,age/3.5,gold)
  end()
  }else{battle();quiz()}

@@ -16,7 +16,8 @@ function defense(s){
  const times=alive.map(p=>s.answers[p.id]).filter(a=>a?.ok).map(a=>a.when).sort((a,b)=>a-b)
  return {need,times,blocked:need>0&&times.length>=need,...plan(s.level,phase,s.turn)}
 }
-function raidHP(level,N,n){
+function raidHP(level,N,n,endless=false){
+ if(endless)return Math.round(raidHP(level,20,n)*1.1)
  // HP per player per question. Columns correspond to 2–8 active players.
  // Calibrated separately for the two supported lengths. Preserve legacy rooms.
  const per=N===20?[
@@ -38,8 +39,8 @@ function raidHP(level,N,n){
  return per[level][n-2]*N*n
 }
 function raidExtra(n){return [0,0,25,55,100,140,180,225,270][n]||0}
-function raidLoss(level,N,n,good,phase){
- const scale=[.62,.94,1.26,1.60][level]*10/N
+function raidLoss(level,N,n,good,phase,endless){
+ const scale=[.62,.94,1.26,1.60][level]*10/N*(endless?1.1:1)
  const power=phase>.7?10:phase>.4?16:23
  let raw=power*(1-good/n)+(good?0:6)
  if(phase<=.15)raw+=9
@@ -55,7 +56,7 @@ function fresh(mode,level,size,N,limit){
  return {mode,level,size,N,limit,stage:'room',players:[],watch:[],log:[],hp:100,streak:0,army:[],turn:0,answers:{},chain:0}
 }
 function resizeDragon(s,left){
- const newTotal=raidHP(s.level,s.N,left)
+ const newTotal=raidHP(s.level,s.N,left,s.settings?.endless)
  s.boss=s.boss>0?Math.max(1,Math.round(newTotal*s.boss/s.total)):0
  s.total=newTotal
 }
@@ -63,7 +64,7 @@ function live(s){return s.players.filter(a=>!a.out)}
 function start(s,now){
  s.start=now;s.stage='playing';s.turn=s.log.length;s.lock=null;s.answers={};deal(s)
  let num=live(s).length
- if(!s.turn)s.total=s.boss=raidHP(s.level,s.N,num)
+ if(!s.turn)s.total=s.boss=raidHP(s.level,s.N,num,s.settings?.endless)
 }
 function answer(s,id,k,i,now){
  if(now<s.start||s.stage!=='playing'||s.lock!==null||k!==s.turn||s.answers[id]||!live(s).some(p=>p.id===id)||i<0||i>3||!Number.isInteger(i)||now>=s.start+s.limit)return false
@@ -88,6 +89,13 @@ export function damageTable(players,log){
  rows.forEach((p,i)=>p.rank=i&&p.damage===rows[i-1].damage?rows[i-1].rank:i+1)
  return rows
 }
+// Compare personal damage only, using the same rounded values as the results screen.
+function setRaidShares(s){
+ const damage=new Map(damageTable(s.players,s.log).map(r=>[r.id,r.damage]))
+ const active=live(s)
+ const avg=active.reduce((sum,p)=>sum+damage.get(p.id),0)/active.length
+ for(const p of active)p.raidPct=avg?Math.max(70,Math.min(130,Math.round(100*damage.get(p.id)/avg))):70
+}
 function resolveRound(s,now){
  if(s.lock!==null)return
  let list=live(s),n=list.length,good=list.filter(p=>s.answers[p.id]?.ok).length,all=n>=2&&good===n
@@ -109,7 +117,7 @@ function resolveRound(s,now){
  a.extra=all?Math.min(raidExtra(n),available):0
  a.hit=Math.min(a.hit,available-a.extra)
  s.boss-=a.hit+a.extra
- if(s.boss&&!all&&!blocked)a.loss=Math.min(s.hp,raidLoss(s.level,s.N,n,good,a.phase))
+ if(s.boss&&!all&&!blocked)a.loss=Math.min(s.hp,raidLoss(s.level,s.N,n,good,a.phase,s.settings?.endless))
  if(a.loss&&['combo','inferno'].includes(a.guard.kind))a.loss=Math.min(s.hp,Math.ceil(a.loss*1.15))
  a.combo=a.guard.kind==='combo'&&!all&&s.boss>0
  a.blocked=blocked
@@ -121,14 +129,17 @@ function resolveRound(s,now){
  }
  a.after=s.hp;a.afterBoss=s.boss;a.remaining=s.army.length
  s.lock=Math.max(now+.4,s.start+1.45);s.log.push(a)
- s.end=s.hp===0||left<2||(!s.mode&&s.boss===0)||s.turn+1===s.N
+ s.end=s.hp===0||left<2||(!s.mode&&s.boss===0)||(!s.settings?.endless&&s.turn+1===s.N)
  if(s.end)s.win=s.hp>0&&left>=2&&(s.mode===1||s.boss===0)
 }
 function advance(s,now){
  if(s.stage!=='playing')return
  if(s.lock===null&&now>=s.start+s.limit)resolveRound(s,now)
  if(s.lock!==null&&now>=s.lock+(s.mode?3:s.log.at(-1)?.combo?4.5+3.35/.91:4.5)){
- if(s.end)s.stage='result',s.finish=now
+ if(s.end){
+  s.stage='result';s.finish=now
+  if(s.settings?.endless)setRaidShares(s)
+ }
  else start(s,now+.65)
  }
 }
@@ -146,8 +157,8 @@ function deck(rows,N,size){
  const seen=new Set(),pool=shuffle([...byWord.values()].filter(Boolean)).filter(r=>{
   if(seen.has(key(r.meaning)))return false
   seen.add(key(r.meaning));return true
- }).slice(0,Math.max(40,N*size))
- if(pool.length<Math.max(N,size+3))fail('서로 다른 단어가 부족해요. Day 범위를 늘리거나 문제 수를 줄여주세요.')
+ }).slice(0,N?Math.max(40,N*size):Math.max(80,30*size))
+ if(pool.length<Math.max(N,size+3))fail('서로 다른 단어가 부족해요. Day 범위를 늘려주세요.')
  return pool
 }
 function deal(s){
@@ -274,7 +285,8 @@ export async function dragon(db,uid,p,rpc){
  async function configure(old){
   let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
   const isZ=old?old.settings.game==='zombie':p.game==='zombie'
-  if(!isZ&&![20,30].includes(N))fail('드래곤 레이드는 20문제 또는 30문제로 설정해주세요.')
+  // Keep the 20-round combat baseline independent of actual turns played.
+  if(!isZ)N=20
   if(![0,1,2,3].includes(level)||![10,15,20].includes(limit)||!Number.isInteger(size)||size<Math.max(isZ?1:2,old?.players.length||0)||size>8||!['mixed','engToKor','korToEng'].includes(mode))fail('방 설정을 확인해주세요.')
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
@@ -290,9 +302,9 @@ export async function dragon(db,uid,p,rpc){
    if(!school)q=q.gte('day',fromDay).lte('day',toDay)
    const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
   }
-  const settings={game:isZ?'zombie':'dragon',level,mode,count:N,seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
+  const settings={game:isZ?'zombie':'dragon',level,mode,...(isZ?{count:N}:{count:0,endless:true}),seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
   const secret=p.clearPassword?null:password?await secretFor(password):old?.secret
-  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:isZ?null:deck(rows,N,size)}
+  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:isZ?null:deck(rows,0,size)}
  }
  if(op==='create'){
   const cfg=await configure(),host=await person()
@@ -321,7 +333,6 @@ export async function dragon(db,uid,p,rpc){
   let changed=false
   if(s.stage==='room'&&host&&(op==='edit'||op==='start')){
    const cfg=op==='edit'?await configure(s):s
-   if(!isZ&&![20,30].includes(cfg.N))fail('방 설정에서 20문제 또는 30문제를 선택해주세요.')
    const people=[...s.players.map(x=>x.uid),...s.watch]
    if(!(await Promise.all(people.map(async id=>(await catalog(id)).some(b=>b.id===cfg.source)))).every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
    if(isZ&&op==='start'){

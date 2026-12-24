@@ -32,7 +32,7 @@ let timerKey='',timerFraction=1,phaseRefreshKey='';
 const btn=(text,act,cls='',extra='')=>'<button type="button" class="br-btn '+cls+'" data-br="'+act+'" '+extra+'>'+text+'</button>';
 const art=p=>'<img src="'+esc(/^\.\/images\/[\w/.-]+\.(?:png|webp)$/.test(p?.image||'')? (window.hsmEmblemUrl_||String)(p.image):'./images/emblems/title-chick.webp')+'" alt="'+esc(p?.name||'병아리')+'" draggable="false">';
 const waves=s=>s.count?s.count+'웨이브':'∞ 무한'
-const summary=s=>s.game==='zombie'?'좀비 · '+levels[s.level]+' · '+esc(s.title)+' · '+(s.count?'Day '+s.start+'–'+s.end:'DB 전체')+' · '+modes[s.mode]:(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+' · '+s.count+'문제';
+const summary=s=>s.game==='zombie'?'좀비 · '+levels[s.level]+' · '+esc(s.title)+' · '+(s.count?'Day '+s.start+'–'+s.end:'DB 전체')+' · '+modes[s.mode]:(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+(s.endless?' · 토벌전':' · '+s.count+'문제');
 function toast(t){let box=$('brToast');if(!box){box=document.createElement('div');box.id='brToast';box.className='br-toast';box.setAttribute('role','status');document.body.appendChild(box);}box.textContent=t;box.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,3500);}
 let selectedGame='all';
 const levels=['쉬움','보통','어려움','지옥'];
@@ -183,7 +183,7 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=307':'./raid/index.html?v=308';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=307':'./raid/index.html?v=309';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -979,9 +979,10 @@ async function createForm(editing=null){
   const z=mode.value==='zombie',book=catalog.find(x=>x.id===$('brSource').value)
   const kind=z?'zombie':mode.value==='dragon'?'dragon':'normal'
   if(kind!==prior){
-   count.replaceChildren(...(z?[3,5,7,0]:kind==='dragon'?[20,30]:[10,20,30]).map(v=>new Option(z&&!v?'∞ 무한':v,v)))
+   count.replaceChildren(...(z?[3,5,7,0]:kind==='dragon'?[0]:[10,20,30]).map(v=>new Option(kind==='dragon'?'토벌전':z&&!v?'∞ 무한':v,v)))
    const desired=initial&&editing?editing.settings.count:+count.value
-   count.value=Array.from(count.options).some(o=>+o.value===desired)?desired:z?5:kind==='dragon'?20:10
+   count.value=Array.from(count.options).some(o=>+o.value===desired)?desired:z?5:kind==='dragon'?0:10
+   count.parentElement.hidden=kind==='dragon'
    $('brCountLabel').textContent=z?'웨이브 수':'문제 수'
    const minSize=Math.max(z?1:2,editing?.members.filter(m=>!m.left).length||0)
    for(const o of cap.options)o.disabled=(z&&+o.value>4)||+o.value<minSize
@@ -995,7 +996,10 @@ async function createForm(editing=null){
   const days=book?.days||[],all=z&&count.value==='0'
   $('brDays').hidden=all||book?.kind==='school'
   note.textContent=normalNote
-  if(kind==='dragon')note.textContent='레이드는 20문제 또는 30문제로 진행해요.'
+  if(kind==='dragon'){
+   const lv=+$('brLevel').value
+   note.textContent='문제 수 제한 없이 화염룡 또는 팀 체력이 0이 될 때까지 진행해요. 승리하고 정답률 50% 이상이면 기본 '+[100,160,240,360][lv]+' XP · '+[6,10,16,24][lv]+' P의 70~130%를 개인 피해량에 따라 받아요.'
+  }
   if(!z)return
   let a=$('brStart'),b=$('brEnd')
   if(all){a.value=days[0];b.value=days.at(-1);form.dataset.wasFull='1'}
@@ -1009,7 +1013,7 @@ async function createForm(editing=null){
   note.textContent=all?'무한 생존 · 이 단어장 전체 고정 ('+days.length+'일치) · 소진 후 오답 우선':days.length<5?'5일치 이상인 단어장을 선택해주세요.':'최소 5일치 · 정답 즉시 다음 문제 · 오답은 '+(cap.value==='1'?1:2)+'초 재정비'
   if(cap.value==='1')note.textContent='1인 도전 · '+note.textContent
  }
- for(const el of [mode,cap,count,$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
+ for(const el of [mode,cap,count,$('brLevel'),$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
  updateZombie()
  $('brCreateForm').onsubmit=e=>{e.preventDefault();if(!busy)$('brCreateForm').querySelector('[data-br="save"]').click();};}
 async function join(id,password){accept(await api('Join',{id,password}));epoch++;closeModal();window.scrollTo(0,0);}
