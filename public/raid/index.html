@@ -13,7 +13,8 @@ function gr(y,h,...a){let g=c.createLinearGradient(0,y,0,y+h);a.forEach((v,i)=>g
 function draw(f,s,w){if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
 function box(x,y,w,h,b,f,s,l=1){c.beginPath();c.roundRect(x,y,w,h,b);draw(f,s,l)}
 function oval(x,y,a,b,f,s,l=1){c.beginPath();c.ellipse(x,y,abs(a),abs(b),0,0,PI*2);draw(f,s,l)}
-function path(p,f,s,l=1){let a=new Path2D(p);if(f){c.fillStyle=f;c.fill(a)}if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke(a)}}
+const shapes=new Map()
+function path(p,f,s,l=1){let a=shapes.get(p);if(!a){a=new Path2D(p);if(shapes.size<96)shapes.set(p,a)}if(f){c.fillStyle=f;c.fill(a)}if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke(a)}}
 function line(x,y,X,Y,f,w){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);draw(null,f,w)}
 function at(x,y,a=0,k=1,h=k){c.save();c.translate(x,y);c.rotate(a);c.scale(k,h)}
 function end(){c.restore()}
@@ -125,6 +126,23 @@ function projectHead(key){
  }
  ctx.putImageData(out,0,0);if(headCache.size>126)headCache.delete(headCache.keys().next().value);headCache.set(id,canvas);return canvas
 }
+function prepareHead(){
+ if(!window.requestIdleCallback||document.hidden||state==='result')return
+ let cursor=54
+ function warm(deadline){
+  if(state==='result'||stoppedHead)return
+  if(!document.hidden&&deadline.timeRemaining()>6){
+   while(cursor>=0&&headCache.has(cursor))cursor-=me<0?3:1
+   if(cursor<0)return
+   projectHead(cursor/18)
+   cursor-=me<0?3:1
+  }
+  if(cursor>=0)requestIdleCallback(warm)
+ }
+ requestIdleCallback(warm)
+}
+let stoppedHead=false
+window.addEventListener('pagehide',()=>{stoppedHead=true})
 function skull(x,y,k,attack,roar,die,lift,coil,angle,rock,still){
  const battle=state==='playing'&&!Z
  const intro=battle?(S.turn===0?smooth((t-S.start+3.44)/1.06):1):0
@@ -470,7 +488,30 @@ function dome(p,long=false){
  if(long)shieldContact(p,h)
  end()
 }
-function wall(){
+// Keep static layers at the display scale and animate their positions independently.
+const tiles=new Map()
+function layer(slot,key,x,y,w,h,paint,scale=el.width/400){
+ let tile=tiles.get(slot)
+ if(!tile||tile.scale!==scale||tile.w!==w||tile.h!==h){
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale)
+  tile={canvas,ctx:canvas.getContext('2d'),scale,w,h}
+  tiles.set(slot,tile)
+ }
+ const {canvas,ctx}=tile
+ if(tile.key!==key){
+  const main=c
+  try{
+   c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height)
+   c.setTransform(scale,0,0,scale,-x*scale,-y*scale);c.lineJoin=c.lineCap='round'
+   paint();tile.key=key
+  }finally{c=main}
+ }
+ c.drawImage(canvas,x,y,canvas.width/scale,canvas.height/scale)
+}
+document.fonts.addEventListener('loadingdone',()=>tiles.clear())
+function wall(){layer('wall',1,-10,324,420,76,drawWall)}
+function drawWall(){
  box(-10,339,420,60,0,gr(339,45,'#645880','#191933'))
  for(let x of xs){
  oval(x,346,42,11,'#090b21')
@@ -480,6 +521,12 @@ function wall(){
  }
 }
 function seal(x,y,sz,f,phase,tilt,alpha){
+ if(sz!==36)return drawSeal(x,y,sz,f,phase,tilt,alpha)
+ at(x,y,0,1,tilt);at(0,0,phase);c.globalAlpha*=clip(alpha)
+ layer('ring'+f,f,-39,-39,78,78,()=>drawSeal(0,0,36,f,0,1,1),2)
+ end();end()
+}
+function drawSeal(x,y,sz,f,phase,tilt,alpha){
  at(x,y,0,1,tilt);at(0,0,phase);c.globalAlpha*=clip(alpha)
  for(let j of [1,.92,.71])oval(0,0,j*sz,j*sz,null,f,j===1?1.7:1)
  for(let j=0;j<12;j++){let a=PI*j/6;at(cos(a)*sz*.83,sin(a)*sz*.83,a)
@@ -569,6 +616,15 @@ function finisher(p){
  oval(200,214,240*E(v),72*E(v),null,white,3);end()
  }
 }
+const portraits=new WeakMap()
+function portrait(img){
+ if(!img.naturalWidth||img.naturalWidth<=192)return img
+ let p=portraits.get(img)
+ if(p)return p
+ p=document.createElement('canvas');p.width=p.height=192
+ const ctx=p.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,192,192)
+ portraits.set(img,p);return p
+}
 const skins=new Map()
 function skin(p){
  if(!parent.hsmRaidImage||!/^\.\/images\/emblems\/[\w-]+\.(webp|png)$/.test(p.image))return
@@ -579,22 +635,34 @@ function hero(i,x,y,size,hop=0,tilt=0){
  const art=skin(S.players.find(p=>p.id===i)||{});i%=4
  const loaded=art?.naturalWidth>0
 
- let s=size*(!loaded&&i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(loaded?art:heroes[i],-.5,-.96,1,1);end()
+ let s=size*(!loaded&&i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(portrait(loaded?art:heroes[i]),-.5,-.96,1,1);end()
 }
 function bar(x,y,w,h,v,col){box(x,y,w,h,h/2,'#090f26','#8281a2',1);if(v>0){let l=(w-4)*clip(v);box(x+2,y+2,l,h-4,h/2,col);box(x+3,y+3,max(0,l-2),2,2,'#ffffff55');for(let j=1;j<10*v;j++)line(x+j*w/10,y+2,x+j*w/10,y+h-2,'#1f153a55',1)}}
 let levels=['쉬움','보통','어려움','지옥'],bossName='화염룡 이그니'
 function raidHP(level,N,n){
- // HP per player per question, columns are 2 to 8 players.
- const per=[
- [53,53,52,50,51,50,49],
- [74,75,74,72,72,71,70],
- [94,97,97,96,95,94,93],
- [119,122,125,126,125,125,125]
- ][level][n-2]
- return (per+(N===10?0:N===30&&(level===1||level===2)?2:1))*N*n
+ // HP per player per question. Columns correspond to 2–8 active players.
+ // Calibrated separately for the two supported lengths. Preserve legacy rooms.
+ const per=N===20?[
+  [54,54,53,51,52,51,50],
+  [78,80,80,79,79,78,77],
+  [96,98,97,96,95,94,93],
+  [120,123,126,127,126,126,126]
+ ]:N===30?[
+  [54,54,53,51,52,51,50],
+  [79,81,81,80,80,79,78],
+  [97,99,98,97,96,95,94],
+  [120,123,126,127,126,126,126]
+ ]:[
+  [53,53,52,50,51,50,49],
+  [74,75,74,72,72,71,70],
+  [94,97,97,96,95,94,93],
+  [119,122,125,126,125,125,125]
+ ]
+ return per[level][n-2]*N*n
 }
 function live(s){return s.players.filter(a=>!a.out)}
-function header(){
+function header(){layer('header',!!muted,0,0,400,62,drawHeader)}
+function drawHeader(){
  box(0,0,400,61,0,'#11162e');box(0,59,400,2,0,gold)
  label('드래곤 레이드',200,31,18,780,white)
  label('‹  나가기',43,31,14,650,'#d6dcf2')
@@ -679,12 +747,22 @@ function battle(){
  if(ok&&a>=0&&u<2.85){add();seal(x,y-14,36,colors[i%4],t*2,.32,clip(a*4));end();if(a<.7)burst(x,y-35,a*1.6,colors[i%4],12,.62)}
  hero(p.id,x,y,rows===1?74:41,(ok?jump*14:0)+enemyHit*7,ok?-.12*jump:enemyHit*.22)
  let Y=y+9,H=rows===1?27:18
+ const tag=[p.id,x,Y,H,me,p.out,ranks[p.id],a<0,ok,!!A].join('/')
+ layer('name'+i,tag,x-42,Y-2,84,H+4,()=>{
  box(x-40,Y,80,H,9,a<0?'#323858':ok?'#116146':'#9e3644',p.id===me?gold:'#8492b6',p.id===me?2:1)
  let cy=Y+H/2
  label(p.out?'퇴장':ranks[p.id]+(p.id===me?' · 나':''),x-8,cy+1,12,700,p.id===me?gold:white,'center',57)
  let X=x+27
  if(a>=0||A){if(ok){line(X-5,cy,X-1,cy+4,mint,2.7);line(X-1,cy+4,X+5,cy-4,mint,2.7)}else txt('×',X,cy,18,red)}else txt('···',X,cy,14,'#b3b7cc')
- if(enemyHit)burst(x,y-23,burn?burn.age*4:(fx-4.09)*1.65,'#ff7542',burn?8:17,burn ? .54:.76)
+ })
+ if(enemyHit){
+  const age=burn?burn.age*4:(fx-4.09)*1.65
+  if(age>0&&age<=1){
+   at(x,y-23)
+   layer('impact',t,-81,-81,162,162,()=>burst(0,0,age,'#ff7542',burn?8:17,burn ? .54:.76))
+   end()
+  }
+ }
  }
  if(A)A.shots.forEach(({id,target},j)=>{if(Z&&target<0)return;let [X,Y]=Z?targets[target]:[168+22*(j%4),198+cos(j*3)*18],[x,y]=seat(team.findIndex(p=>p.id===id)),d=j*.018
  shot(x,y-43,X,Y,(u-2.34-d)/(.62-d),colors[id%4]===undefined?0:id%4);if(!Z)burst(X,Y,(u-2.96)*1.75,colors[id%4],16,.77)})
@@ -719,15 +797,19 @@ function battle(){
  end()
  }
  }else if(!Z&&def.need&&(u<3.04||(!g&&u<3.31))){drawDefense(def,!!A);if(roar>=0&&roar<1.35)warn(roar)}else if(msg&&(burn?.tick||Z||!A?.loss||u<3.11||u>4.17))ribbon(msg,120,tone,.86)
+ let total=enemies.length,rem=u<2.96?total:u<3.97?enemies.filter(b=>b.mid).length:u<4.09?enemies.filter(b=>b.end).length:S.army.length
+ layer('boss',[Z,rem,total,bh,S.total,r,S.N].join('/'),10,63,380,43,()=>{
  box(12,65,376,39,12,'#101531ed','#ffffff38')
  if(!Z)crest(32,84,.99,'#ffb668')
  txt(Z?'남은 적   ·   WAVE '+(floor(r*5/S.N)+1)+' / 5':bossName,Z?25:54,77,14,white,'left')
- let total=enemies.length,rem=u<2.96?total:u<3.97?enemies.filter(b=>b.mid).length:u<4.09?enemies.filter(b=>b.end).length:S.army.length
  txt(Z?rem+' / '+total+'마리':bh+' / '+S.total+' HP',375,77,14,white,'right')
  bar(Z?22:53,87,Z?356:325,11,Z?rem/max(1,total):bh/S.total,Z?'#abed65':'#ff5b61')
+ })
  if(!Z&&A&&bh<A.boss){let fade=1-smooth((u-(g?3.97:2.96)-.09)/.56);if(fade>0)box(55+321*bh/S.total,89,321*(A.boss-bh)/S.total*fade,7,3,'#ffdd86')}
+ layer('health',[Z,hp,!!(enemyHit&&burn)].join('/'),0,389,400,38,()=>{
  box(0,389,400,38,0,'#121831')
  txt(Z?'성벽 내구도':'우리 팀 체력',18,407,14,white,'left');bar(102,399,224,14,hp/100,Z?ice:mint);txt(hp+'%',380,407,15,enemyHit&&burn?'#ff9061':white,'right')
+ })
  if(burn?.tick&&burn.age<.49){
  let p=clip(burn.age/.49),x=104+2.20*hp
  c.save();c.globalAlpha=1-smooth((p-.57)/.43)
@@ -1156,5 +1238,5 @@ if(parent.hsmRaidStart){
  for(const p of S.players){ranks[p.id]=p.name;skin(p)}
  unlock()
 }
-ready.then(()=>{graphicsReady=true;if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
+ready.then(()=>{graphicsReady=true;if(S&&S.mode===0)prepareHead();if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
 </script>

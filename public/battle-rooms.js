@@ -182,7 +182,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=297':'./raid/index.html?v=298';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=297':'./raid/index.html?v=299';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -299,7 +299,62 @@ function castleRoster(side,waitingRoom){
 }
 // Draw in a shared 720 x 240 battlefield, mirrored for the blue fortress.
 let citadel,lastCeremony;
+// The sheet contains the original torch and its two animated tongues.
+// Share the decoded artwork while each field keeps its own animation clock.
+let torchSheet,torchBitmap
+function drawTorches(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const fields=root.querySelectorAll('.cb-embers.burning:not([data-lit])')
+ if(!fields.length&&!root.querySelector('.cb-scars.broken'))return
+ if(!torchSheet){
+  torchSheet=new Image()
+  torchSheet.src='./images/battle/torch.webp'
+  // Keep a decoded copy ready for the first hit below 25% HP.
+  if(window.createImageBitmap)torchSheet.addEventListener('load',()=>{
+   createImageBitmap(torchSheet).then(bitmap=>{torchBitmap=bitmap}).catch(()=>{})
+  },{once:true})
+  else torchSheet.decode?.().catch(()=>{})
+ }
+ for(const field of fields){
+  field.dataset.lit='pending'
+  const start=performance.now()
+  const light=()=>{
+   if(!field.isConnected||!torchSheet.naturalWidth)return
+   const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+   if(!g)return
+   const w=field.clientWidth,h=field.clientHeight
+   if(!w||!h){delete field.dataset.lit;return}
+   const scale=Math.min(3,devicePixelRatio||1)
+   canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale)
+   g.scale(canvas.width/w,canvas.height/h)
+   canvas.style.cssText='display:block;width:100%;height:100%'
+   const flames=[[.17,.22,.22,0],[.59,.22,.26,250],[.48,.36,.17,380]]
+   let last=-1
+   function paint(now){
+    if(!canvas.isConnected)return
+    requestAnimationFrame(paint)
+    if(now-last<15)return
+    last=now
+    const t=Math.max(0,now-start),frame=Math.floor((t%720)*44/720)
+    g.clearRect(0,0,w,h)
+    for(const [left,bottom,height,delay] of flames){
+     const phase=1-Math.abs(((t+delay)%920)/460-1)
+     const a=1-Math.pow(1-phase,2.3),size=height*h/36
+     g.save()
+     g.translate(left*w,(1-bottom)*h)
+     g.transform(size,0,-Math.tan(.20944*a)*(1+.3*a)*size,(1+.3*a)*size,0,0)
+     g.drawImage(torchBitmap||torchSheet,frame%11*168,Math.floor(frame/11)*192,168,192,-14,-54,56,64)
+     g.restore()
+    }
+   }
+   field.replaceChildren(canvas);field.dataset.lit='yes';paint(start)
+  }
+  if(torchSheet.complete)light()
+  else torchSheet.addEventListener('load',light,{once:true})
+ }
+}
 function drawSiege(){
+ drawTorches()
  const fields=root.querySelectorAll('.cb-live .cb-field:has(.cb-shot),.cb-panorama .cb-field:has(.fallen)');
  if(!fields.length)return;
  if(!citadel){
@@ -308,7 +363,7 @@ function drawSiege(){
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(const field of fields){
-  if(field.querySelector('canvas'))continue;
+  if(field.querySelector(':scope > canvas'))continue;
   const canvas=document.createElement('canvas');
   const scale=Math.min(2,Math.max(1,Math.ceil(field.clientWidth*devicePixelRatio/3)/120));
   canvas.width=Math.round(360*scale);canvas.height=Math.round(240*scale);

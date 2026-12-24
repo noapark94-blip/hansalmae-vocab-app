@@ -17,14 +17,25 @@ function defense(s){
  return {need,times,blocked:need>0&&times.length>=need,...plan(s.level,phase,s.turn)}
 }
 function raidHP(level,N,n){
- // HP per player per question, columns are 2 to 8 players.
- const per=[
- [53,53,52,50,51,50,49],
- [74,75,74,72,72,71,70],
- [94,97,97,96,95,94,93],
- [119,122,125,126,125,125,125]
- ][level][n-2]
- return (per+(N===10?0:N===30&&(level===1||level===2)?2:1))*N*n
+ // HP per player per question. Columns correspond to 2–8 active players.
+ // Calibrated separately for the two supported lengths. Preserve legacy rooms.
+ const per=N===20?[
+  [54,54,53,51,52,51,50],
+  [78,80,80,79,79,78,77],
+  [96,98,97,96,95,94,93],
+  [120,123,126,127,126,126,126]
+ ]:N===30?[
+  [54,54,53,51,52,51,50],
+  [79,81,81,80,80,79,78],
+  [97,99,98,97,96,95,94],
+  [120,123,126,127,126,126,126]
+ ]:[
+  [53,53,52,50,51,50,49],
+  [74,75,74,72,72,71,70],
+  [94,97,97,96,95,94,93],
+  [119,122,125,126,125,125,125]
+ ]
+ return per[level][n-2]*N*n
 }
 function raidExtra(n){return [0,0,25,55,100,140,180,225,270][n]||0}
 function raidLoss(level,N,n,good,phase){
