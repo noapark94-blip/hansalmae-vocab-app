@@ -999,6 +999,7 @@ function spellTile(key,w,h,paint){
 function magic(ef,freeze,buff,ultFx,combo){
  if(ultFx&&t-ultFx.time<1.8){
  let p=t-ultFx.time
+ if(p>=0&&p<.18)cue('ult'+ultFx.time,ultFx.kind===2?'Shield':'Meteor',.44)
  if(ultFx.kind===1)finisher(p)
  else{
  let j=ultFx.kind,f=[ice,ice,mint,'#ff9449'][j],alpha=span(p,0,.23,1.05,1.79)
@@ -1201,7 +1202,7 @@ function paintQuestion(z,B){
 function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  const z=game.z
  const byId=new Map(B.map(b=>[b.id,b]))
- if(stage==='rest'){scene();upgrade(w,a,P);return}
+ if(stage==='rest'){bus?.scene('Lockdown');scene();upgrade(w,a,P);return}
  for(const b of B){
   if(b.h&&fallen.size)releaseAsh(b.id)
  }
@@ -1286,9 +1287,11 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  add();glow(x,y,45,'#fff286bb')
  for(let i=0;i<10;i++){let px=j=>x+(j&&j<10?sin(j*9+t*49)*12:0),py=j=>110+(y-110)*j/10
  line(px(i),py(i),px(i+1),py(i+1),gold,5);line(px(i),py(i),px(i+1),py(i+1),white,2)}end()}
+ if(e.type==='shot'&&dt>=0&&dt<.13)cue('shot'+e.time+'/'+e.i,'Shot',.33)
  if(e.type==='shot')shot(xs[e.i],305,x,y,dt/delay,e.i)
  if(e.num&&!effects.get(e.id).some(o=>o.time===e.time&&o.left<e.left)){
  const age=dt-delay
+ if(age>=0&&age<.16)cue('impact'+e.time+'/'+e.id,'Impact',.58)
  if(age>=0&&age<.19&&e.type==='shot'){
   const q=age/.19
   add();c.globalAlpha=1-q
@@ -1319,7 +1322,9 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  bar(22,87,356,11,boss?h/cap:count/(z.total),boss?'#ff5c65':'#abed65')
  })
  // Boss events survive short polls. Two kings in one wave share an alert.
- if(alertWave!==w&&last('boss')){alertWave=w;alertAt=t}
+ bus?.scene('Lockdown',boss?'Horde':'Lockdown')
+ if(a>=0&&a<.35)cue('wave'+w,'Growl',.34)
+ if(alertWave!==w&&last('boss')){alertWave=w;alertAt=t;cue('boss'+w,'Warning',.38)}
  const warning=alertWave===w&&t-alertAt<1.56
  let msg='',col=ice
  if(combo?.combo===10&&t-combo.time<1.8&&P[combo.i].at<=combo.time){msg=''+names[combo.i]+' '+(P[combo.i].combo||10)+'연속 정답  ·  메테오!';col=gold}
@@ -1398,9 +1403,16 @@ function fit(s,x,y,width,height,f,size){
  }
  rows.forEach((v,i)=>txt(v,x,y+(i-(rows.length-1)/2)*(size+1),size,f))
 }
-function tone(freq){
- try{if(!audio)return;let v=audio.createOscillator(),g=audio.createGain();v.connect(g);g.connect(audio.destination);v.frequency.value=freq;g.gain.setValueAtTime(.052,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.23);v.start();v.stop(audio.currentTime+.24)}catch{}
+const bus=parent.HSMBattleAudio
+bus?.scene('Lockdown')
+bus?.unlock()
+const heard=new Set()
+function cue(id,name,g){
+ if(heard.has(id))return
+ if(heard.size>=512)heard.delete(heard.values().next().value)
+ heard.add(id);bus?.fx(name,g)
 }
+function tone(freq){bus?.fx(({880:'Confirm',196:'Miss',660:'Countdown',1046:'Upgrade',987:'Win',294:'Loss'})[freq],.38)}
 function leaveNow(){stopped=true;parent.hsmRaidClose()}
 async function request(op,args={}){
  const ticket=++seq
@@ -1517,7 +1529,7 @@ function frameLoop(ms){
  txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
  txt(loaded?Math.ceil(remaining):'잠시만 기다려 주세요',200,572,loaded?48:18,white)
  }else if(game.stage==='result'){
- board=game.board||[];record=game.record;badges=game.badges||[]
+ bus?.scene('Lockdown','');board=game.board||[];record=game.record;badges=game.badges||[]
  t=clock=z.time+age;finishRun(age,z.cleared,game.players,z.kills)
  }else{
  if(lastWave!==z.w){walking.clear();for(const id of fallen.keys())releaseAsh(id);damageSeen.clear();lastWave=z.w}
@@ -1582,7 +1594,7 @@ function submit(index){
 }
 el.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||stopped)return
- try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}catch{}
+ bus?.unlock()
  const rect=el.getBoundingClientRect(),x=400*(e.clientX-rect.left)/rect.width,y=800*(e.clientY-rect.top)/rect.height,z=game.z,p=game.players[me]
  if(exitPrompt){if(pending)return;if(y>=393&&y<=449){exitPrompt=false;if(x>200){pending=true;request('leave')}}return}
  if(game.stage==='result'){if(y>720)leaveNow();return}

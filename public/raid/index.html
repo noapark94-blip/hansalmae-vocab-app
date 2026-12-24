@@ -1151,43 +1151,42 @@ function frame(time){
  tapFX(tx,ty,(clock-tapAt)/.46)
 }
 let ready=Promise.all([document.fonts.load('18px BattleJua').catch(()=>[]),document.fonts.load('600 14px Pretendard').catch(()=>[]),...[D,Atex,headArt,clawArt].map(a=>a.decode()),world.decode(),...heroes.map(i=>i.decode())])
-let ctx,buffers={},played=new Set()
-function unlock(){
- if(!window.AudioContext)return
- if(ctx){if(ctx.state==='suspended')ctx.resume();return}
- ctx=new AudioContext()
- for(const key of ['ping','roar','slash','warn','hit','fire','win'])fetch(key+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>buffers[key]=b).catch(()=>{})
-}
+const bus=parent.HSMBattleAudio,played=new Set()
+function unlock(){bus?.unlock()}
 document.addEventListener('pointerdown',unlock)
-function sound(key,g=1,rate=1){
- if(muted||!buffers[key])return
- let v=ctx.createGain(),a=ctx.createBufferSource();a.buffer=buffers[key];a.playbackRate.value=rate;v.gain.value=g;a.connect(v);v.connect(ctx.destination);a.start()
+function sound(key,g=.52,rate=1){
+ if(!muted)bus?.fx(({ping:'Confirm',roar:'Roar',slash:'Claw',warn:'Warning',hit:'Impact',fire:'Breath',win:'Win'})[key]||key,g,rate)
 }
 function effects(){
- if(!S||state==='room')return
+ if(!S||!['playing','result'].includes(state))return
+ bus?.scene('Wyrm',state==='result'?'':plan(S.level,S.boss/S.total,S.turn).rage?'Fury':'Wyrm',muted)
  function once(id,at,key,g,rate){
  const tag=S.id+'-'+r+'-'+id
  if(clock>=at&&clock<at+.65&&!played.has(tag)){played.add(tag);sound(key,g,rate)}
  }
- if(state==='result'){once('result',S.finish,S.win?'win':'hit',.7);return}
+ if(state==='result'){once('result',S.finish,S.win?'win':'Loss',.7);return}
  if(!r)once('intro',S.start-2.07,'roar',.85)
  let a=S.lock===null?null:S.log.at(-1),d=a?.guard||defense(S)
  if(d.need)once('alarm',S.start,'warn',.4)
  if(d.rage&&S.log[r-1]?.boss>S.total*d.cutoff)once('angry',S.start+.45,'roar',.75)
  if(!a)return
  let at=S.lock
- once('strike',at+.72,'hit',.58)
- if(a.all)once('all',at+1.8,'hit',.8,.81)
+ once('strike',at+.66/.91,'hit',.58)
+ if(a.all)once('all',at+1.67/.91,'hit',.8,.81)
  if(!a.afterBoss){
  let fall=at+((a.all?3.97:2.96)-2.3)/.91
  once('fall',fall+.6,'hit',.75);once('fall2',fall+1.39,'hit',1,.74);return
  }
  if(!a.loss&&!a.blocked||a.all)return
- if(['tail','claw','combo'].includes(d.kind))once('swipe',at+1.65,'slash',.65)
+ if(['tail','claw','combo'].includes(d.kind)){
+ once('swipe',at+1.65,d.kind==='tail'?'Tail':'slash',.43)
+ once('contact',at+1.79/.91,a.blocked?'Shield':'hit',.58)
+ }
  if(['breath','inferno','combo'].includes(d.kind)){
  let start=at+1.23+(a.combo?3.35/.91:0)
  once('fire',start,'fire',.7)
- for(let j=0;j<4;j++)once('tick'+j,start+.48+j*.54,a.blocked?'ping':'hit',.29,a.blocked?1.25:1.4)
+ const count=a.blocked?1:Math.min(4,a.hp,a.combo?a.loss-Math.floor(a.loss/3):a.loss)
+ for(let j=0;j<count;j++)once('tick'+j,start-1.23+(1.56+j*1.5/Math.max(1,count-1))/.91,a.blocked?'Shield':'hit',.32)
  }
 }
 let nextFrame=0,lastFrame=0,slowFrames=0,lowPower=false,stableMs=0

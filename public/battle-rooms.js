@@ -162,7 +162,7 @@ function renderSpectator(){
 let raidDialog=null;
 function closeRaid(){
  if(!raidDialog)return;
- raidDialog.close();raidDialog.remove();raidDialog=null;
+ window.HSMBattleAudio?.stop();raidDialog.close();raidDialog.remove();raidDialog=null;
  delete window.hsmRaidStart;delete window.hsmRaidImage;delete window.hsmRaidRequest;delete window.hsmRaidClose;
  lastPoll=0;
 }
@@ -173,6 +173,7 @@ function openRaid(combat){
  dialog.style.cssText='padding:0;border:none;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#090f22;margin:0';
  frame.style.cssText='border:0;display:block;width:100%;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box';
  const zombie=combat.settings?.game==='zombie';frame.title=zombie?'좀비 디펜스':'드래곤 레이드';
+ window.HSMBattleAudio?.scene(zombie?'Lockdown':'Wyrm','');
  window.hsmRaidRequest=(op,payload)=>{
   if(student!==who()||raidDialog!==dialog)throw Error('로그인이 변경됐어요.');
   return op==='catalog'?api('Catalog'):api('Dragon',{...payload,op});
@@ -182,7 +183,7 @@ function openRaid(combat){
  window.hsmRaidClose=()=>{window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=304':'./raid/index.html?v=299';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=305':'./raid/index.html?v=305';frame.allow='autoplay';
  dialog.append(frame);document.body.append(dialog);dialog.showModal();
 }
 function lobbyHtml(){const rooms=(lobby?.rooms||[]).filter(r=>selectedGame==='all'||(r.settings.game||'solo')===selectedGame).filter(r=>filter==='all'||(filter==='open'?r.status==='waiting'&&r.members.length<r.capacity:r.status==='playing'));return '<div class="br-lobby-heading"><h2>대전방 <span>'+rooms.length+'</span></h2>'+btn('+ 방 만들기','create','br-primary')+'</div>'+gameBanner()+(lobby?.raidUnavailable?'<p>레이드 목록을 다시 불러오고 있어요.</p>':'')+'<div class="br-lobby-bar"><div class="br-filters" role="group" aria-label="방 목록 필터">'+[['all','전체'],['open','입장 가능'],['playing','진행 중']].map(([v,label])=>btn(label,'filter',filter===v?'is-active':'','data-filter="'+v+'" aria-pressed="'+(filter===v)+'"')).join('')+'</div><span class="br-lobby-hint">함께 풀고, 함께 성장해요</span></div><div class="br-room-grid">'+(rooms.length?rooms.map(listedRoom).join(''):'<div class="br-empty-lobby br-lobby-empty"><h2>'+(lobby?(filter==='playing'?'진행 중인 대전이 없어요':filter==='open'?'입장 가능한 방이 없어요':'아직 열린 대전방이 없어요'):'대전방을 찾고 있어요')+'</h2><p>'+(lobby?'방을 만들고 친구와 첫 대전을 시작해 보세요.':'잠시만 기다려 주세요.')+'</p></div>')+'</div>';}
@@ -375,6 +376,7 @@ function drawSiege(){
   g.scale(scale,scale);
   if(blue){g.translate(360,0);g.scale(-1,1);}
   g.translate(-360,0);
+  const shotId=room?.id+"/"+room?.round;let sounded=false;
   const finalScene=field.closest(".cb-panorama");
   const start=performance.now();
   function frame(now){
@@ -387,6 +389,9 @@ function drawSiege(){
    }
    g.clearRect(360,0,360,240);
    paintImpact(g,citadel,blue,fall,t-.45);
+   if(!sounded&&!finalScene&&!room?.spectator&&room?.id+"/"+room?.round===shotId){
+    sounded=true;window.HSMBattleAudio?.wall(shotId,fall||room.castle?.red===0||room.castle?.blue===0)
+   }
    if(t<(fall?1.88:1.4))requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

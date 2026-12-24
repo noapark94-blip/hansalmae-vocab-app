@@ -167,6 +167,7 @@ self.addEventListener('fetch', function (event) {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (url.pathname.includes('/sound24/BGM/')) return;
   // Already open tabs may request a PNG after this worker takes control.
   if (url.origin === self.location.origin && /\/images\/emblems\/[\w-]+\.png$/.test(url.pathname)) {
     url.pathname = url.pathname.replace(/\.png$/, '.webp');
