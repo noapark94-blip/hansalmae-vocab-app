@@ -108,8 +108,27 @@
     return span;
   }
 
+  const schoolTitles = '.hsm-school-page-title, .hsm-ct-title, [data-study-heading]';
+
+  function decorateStudyHeading(element) {
+    if (element.querySelector(':scope > .hsm-ui-icon')) return;
+    const key = element.dataset.studyHeading ||
+      (element.classList.contains('hsm-ct-title') ? 'schoolContent' : 'schoolVocab');
+    const tile = document.querySelector('[data-study-tile="' + CSS.escape(key) + '"]');
+    const svg = tile && tile.querySelector('.hsm-launcher-icon svg');
+    if (!svg) return;
+    const icon = document.createElement('span');
+    icon.className = 'hsm-ui-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.style.setProperty('--study-icon-color', tile.style.getPropertyValue('--tile-color'));
+    icon.appendChild(svg.cloneNode(true));
+    element.classList.add('hsm-study-heading', 'hsm-icon-label');
+    element.prepend(icon);
+  }
+
   function decorateElement(element) {
     if (!element || element.nodeType !== 1) return;
+    if (element.matches(schoolTitles)) return decorateStudyHeading(element);
     if (element.closest('.bc-tools, .bc-panel, #recordsPanel, .tr-dialog')) return;
     // Vocabulary can contain menu labels like 알림 and 삭제. Preserve quiz text on every render.
     if (element.closest('.br-question-card, .cb-prompt, .fb-question, .fb-options, .choice, .teacher-option-button, .hsm-sv-option, .fc-card, [data-br="answer"], [data-action="answer"], [data-fc="answer"], [data-answer], [data-hsm-sv-answer], [data-pool-id], [data-answer-id]')) return;
@@ -143,7 +162,7 @@
 
   function decorateRoot(root) {
     if (!root || root.nodeType !== 1) return;
-    const selector = 'button, h2, h3, .hsm-picker-book-icon, .hsm-emblem-status, [data-hsm-icon]';
+    const selector = 'button, h2, h3, .hsm-picker-book-icon, .hsm-emblem-status, [data-hsm-icon], ' + schoolTitles;
     if (root.matches(selector)) decorateElement(root);
     root.querySelectorAll(selector).forEach(decorateElement);
   }
@@ -155,7 +174,7 @@
       mutations.forEach(function (mutation) {
         mutation.addedNodes.forEach(decorateRoot);
         const target = mutation.target && mutation.target.nodeType === 1
-          ? mutation.target.closest('button, h2, h3, [data-hsm-icon]')
+          ? mutation.target.closest('button, h2, h3, [data-hsm-icon], ' + schoolTitles)
           : null;
         if (target && keepOwnHeadingIconOnly(target)) return;
         const hasDirectIcon = target && Array.prototype.some.call(target.children, function (child) {

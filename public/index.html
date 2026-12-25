@@ -5146,13 +5146,13 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
             </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#fff0d8;--tile-color:#d18b13" onclick="hsmLauncherOpenFeature_('vocab')">
               <span class="hsm-launcher-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></svg></span>
               <span class="hsm-launcher-tile-copy"><strong>단어장</strong><span>Day별 단어·발음</span></span>
-            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#fff0d8;--tile-color:#d18b13" onclick="hsmLauncherOpenFeature_('schoolVocab')">
+            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#fff0d8;--tile-color:#d18b13" data-study-tile="schoolVocab" onclick="hsmLauncherOpenFeature_('schoolVocab')">
               <span class="hsm-launcher-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-6 9 6v10H3Z"/><path d="M9 20v-6h6v6M8 10h8"/></svg></span>
               <span class="hsm-launcher-tile-copy"><strong>학교 수행평가</strong><span>학교 단어·연습시험</span></span>
-            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#ecf4fb;--tile-color:#516bb8" onclick="hsmLauncherOpenFeature_('schoolContent')">
+            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#ecf4fb;--tile-color:#516bb8" data-study-tile="schoolContent" onclick="hsmLauncherOpenFeature_('schoolContent')">
               <span class="hsm-launcher-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></span>
               <span class="hsm-launcher-tile-copy"><strong>학교 내신 본문</strong><span>청크 배열·어형 연습</span></span>
-            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#e7f6f0;--tile-color:#27866a" onclick="hsmLauncherOpenFeature_('smart')">
+            </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#e7f6f0;--tile-color:#27866a" data-study-tile="smart" onclick="hsmLauncherOpenFeature_('smart')">
               <span class="hsm-launcher-icon"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.74V19h8v-3.26A7 7 0 0 0 12 3Z"/><path d="M9 22h6"/><path d="m9 10 2 2 4-4"/></svg></span>
               <span class="hsm-launcher-tile-copy"><strong>스마트 복습</strong><span>틀린 단어 다시 익히기</span></span>
             </button><button type="button" class="hsm-launcher-tile" style="--tile-soft:#ecf4fb;--tile-color:#516bb8" onclick="hsmLauncherOpenFeature_('teacherExam')">
@@ -5971,7 +5971,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
       >
         <div class="wrong-note-header">
           <div>
-            <h2 data-hsm-icon-ready="1">스마트 복습</h2>
+            <h2 data-study-heading="smart">스마트 복습</h2>
             <div
               id="smartReviewSummary"
               class="wrong-note-summary"
@@ -16559,7 +16559,7 @@ window.hsmEmblemUrl_=function(path){
 })();
 </script>
 
-<script src="./ui-icons.js?v=20261223-297"></script>
+<script src="./ui-icons.js?v=20261225-317"></script>
 
 <div id="hsmInstallModal" class="hsm-install-modal hidden" aria-hidden="true">
   <div class="hsm-install-panel" role="dialog" aria-modal="true" aria-labelledby="hsmInstallTitle">
@@ -16646,6 +16646,8 @@ body #hsmSchoolContentPage .hsm-ct-translation{background:#f6f8fa;color:#616571;
 
 
 <style id="hsm-school-embedded-layout">
+#mainApp .hsm-study-heading{display:flex!important;align-items:center;justify-content:flex-start;gap:7px}
+#mainApp .hsm-study-heading>.hsm-ui-icon{color:var(--study-icon-color);display:inline-grid!important}
 body #mainApp #hsmSchoolStudentPage.hsm-embedded-study,body #mainApp #hsmSchoolContentPage.hsm-embedded-study{position:relative!important;inset:auto!important;z-index:auto!important;overflow:visible!important;width:100%;max-width:none;padding:24px!important;background:#fff!important;color:inherit;margin:0 0 20px;box-sizing:border-box}
 body #mainApp .hsm-embedded-study[hidden]{display:none!important}
 body #mainApp .hsm-embedded-study .hsm-school-page-inner,body #mainApp .hsm-embedded-study .hsm-ct-inner{width:100%;max-width:none}
