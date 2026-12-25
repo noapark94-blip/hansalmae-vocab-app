@@ -120,7 +120,6 @@
     const icon = document.createElement('span');
     icon.className = 'hsm-ui-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.style.setProperty('--study-icon-color', tile.style.getPropertyValue('--tile-color'));
     icon.appendChild(svg.cloneNode(true));
     element.classList.add('hsm-study-heading', 'hsm-icon-label');
     element.prepend(icon);

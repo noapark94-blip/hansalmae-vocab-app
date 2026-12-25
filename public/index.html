@@ -16559,7 +16559,7 @@ window.hsmEmblemUrl_=function(path){
 })();
 </script>
 
-<script src="./ui-icons.js?v=20261225-317"></script>
+<script src="./ui-icons.js?v=20261225-318"></script>
 
 <div id="hsmInstallModal" class="hsm-install-modal hidden" aria-hidden="true">
   <div class="hsm-install-panel" role="dialog" aria-modal="true" aria-labelledby="hsmInstallTitle">
@@ -16647,7 +16647,11 @@ body #hsmSchoolContentPage .hsm-ct-translation{background:#f6f8fa;color:#616571;
 
 <style id="hsm-school-embedded-layout">
 #mainApp .hsm-study-heading{display:flex!important;align-items:center;justify-content:flex-start;gap:7px}
-#mainApp .hsm-study-heading>.hsm-ui-icon{color:var(--study-icon-color);display:inline-grid!important}
+:root{--study-icon-color:#445893}
+#hsmLauncherHome .hsm-launcher-study-grid .hsm-launcher-icon,
+#mainApp #startScreen>h2>.hsm-ui-icon,
+#mainApp .hsm-study-heading>.hsm-ui-icon{color:var(--study-icon-color)}
+#mainApp .hsm-study-heading>.hsm-ui-icon{display:inline-grid!important}
 body #mainApp #hsmSchoolStudentPage.hsm-embedded-study,body #mainApp #hsmSchoolContentPage.hsm-embedded-study{position:relative!important;inset:auto!important;z-index:auto!important;overflow:visible!important;width:100%;max-width:none;padding:24px!important;background:#fff!important;color:inherit;margin:0 0 20px;box-sizing:border-box}
 body #mainApp .hsm-embedded-study[hidden]{display:none!important}
 body #mainApp .hsm-embedded-study .hsm-school-page-inner,body #mainApp .hsm-embedded-study .hsm-ct-inner{width:100%;max-width:none}
