@@ -253,7 +253,7 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(zombie&&!combat.N&&combat.me>=0)window.hsmZombiePlayed_?.();if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=320':'./raid/index.html?v=319';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=321':'./raid/index.html?v=319';frame.allow='autoplay';
  dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
 let budgetKey='',budgetUntil=0,budgetText='';
@@ -1111,6 +1111,12 @@ async function createForm(editing=null){
   
   note.textContent=all?'무한 생존 · 이 단어장 전체 고정 ('+days.length+'일치) · 소진 후 오답 우선':days.length<5?'5일치 이상인 단어장을 선택해주세요.':'최소 5일치 · 정답 즉시 다음 문제 · 오답은 '+(cap.value==='1'?1:2)+'초 재정비'
   if(cap.value==='1')note.textContent='1인 도전 · '+note.textContent
+  if(all||days.length>=5){
+   const tier=Number($('brLevel').value)
+   note.textContent+=' · 독안개 최대 '+[8,16,20,24][tier]+'%'
+   if(all||+count.value>=4)note.textContent+=' · 자폭 '+[10,15,18,22][tier]+'%'
+   if(all||+count.value>=5)note.textContent+=' · 근접 소환 '+[1.8,1.2,1,.8][tier]+'초'
+  }
  }
  for(const el of [mode,cap,count,$('brLevel'),$('brSource'),$('brStart'),$('brEnd')])el.addEventListener('change',updateZombie)
  updateZombie()

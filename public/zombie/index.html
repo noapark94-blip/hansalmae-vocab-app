@@ -1038,6 +1038,7 @@ function breathCloud(b,x,y,k,freeze){
 }
 
 function unit(b,ef,freeze){
+ const cast=game.z.castSeconds??1.2
  let [x,y,k]=pos(b),j=b.k,kind=[0,1,2,3,4,1,0][j],i=b.id
  if(j===5){roller(b,x,y,k,freeze);return}
  const delay=flight(j),elapsed=t-b.dead,impactAge=t-b.hit-delay
@@ -1047,9 +1048,9 @@ function unit(b,ef,freeze){
  const direction=i%2?1:-1
  if(dead>=1)return
  const pose=attackPose(b,freeze)
- const casting=j===6&&(b.nearCast&&!b.calls)&&b.next-t<1.2&&b.h
+ const casting=j===6&&(b.nearCast&&!b.calls)&&b.next-t<cast&&b.h
  if(j===4||casting){
-  pose.lift=casting?smooth(1-(b.next-t)/1.2):b.gas!=null&&t<b.gas?smooth(1+(t-b.gas)/1.5):0
+  pose.lift=casting?smooth(1-(b.next-t)/cast):b.gas!=null&&t<b.gas?smooth(1+(t-b.gas)/1.5):0
   pose.slam=0;pose.age=9
  }
  if(dead>0){
@@ -1075,7 +1076,7 @@ function unit(b,ef,freeze){
  end();end()
  if(j===4)breathCloud(b,x,y,k,freeze)
  else if(casting){
-  const r=clip(1-(b.next-t)/1.2)
+  const r=clip(1-(b.next-t)/cast)
   add();seal(x,y-6,52*k,'#c080ff',t*4,.37,.9);end()
   glow(x,y-61*k,30*r+12,'#af76ffa0')
   for(let n=0;n<4;n++)spark(x+cos(n*1.57+t*4)*28*k,y-40*k+sin(n*1.57+t*4)*21*k,6,'#e8b6ff',t)
@@ -1522,15 +1523,16 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  let msg='',col=ice
  const armed=B.find(b=>b.k===5&&b.h&&b.fuse!=null)
  const toxic=B.find(b=>b.k===4&&b.h&&b.gas!=null)
- const caller=B.find(b=>b.k===6&&b.h&&(b.nearCast&&!b.calls)&&b.next-t<1.2)
+ const cast=z.castSeconds??1.2
+ const caller=B.find(b=>b.k===6&&b.h&&(b.nearCast&&!b.calls)&&b.next-t<cast)
  const chain=last('blast'),summon=last('summon'),poison=last('poison')
  const active=activeSounds;active.clear()
  if(freeze<=t)for(const b of B){
   if(!b.h)continue
   if(b.k===5&&b.fuse!=null&&b.fuse>t){
    const key='f'+b.id;active.add(key);phaseSound(key,'Fuse',.31,t-b.fuse+.8)
-  }else if(b.k===6&&(b.nearCast&&!b.calls)&&b.next-t<=1.2&&t<b.next){
-   const key='r'+b.id+'/'+(b.calls||0);active.add(key);phaseSound(key,'Ritual',.4,t-b.next+1.2)
+  }else if(b.k===6&&(b.nearCast&&!b.calls)&&b.next-t<=cast&&t<b.next){
+   const key='r'+b.id+'/'+(b.calls||0);active.add(key);phaseSound(key,'Ritual',.4,t-b.next+cast,1.2/cast)
   }else if(b.k===4&&b.gas!=null&&t-b.gas<4){
    const prep=t<b.gas,key=(prep?'i':'m')+b.id;active.add(key)
    phaseSound(key,prep?'Inhale':'Miasma',prep?.26:.36,t-b.gas+(prep?1.5:0))
@@ -1541,11 +1543,11 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
   if(e.type==='summon'&&t-e.time<.45)cue('rise'+e.child,'Raise',.51)
   if(e.type==='interrupt'&&t-e.time>=.32&&t-e.time<.65)cue('break'+e.id,'Dispel',.4)
  }
- if(armed&&freeze<=t){msg='자폭 임박!  지금 처치하세요';col='#ff995e'}
+ if(armed&&freeze<=t){msg='자폭 임박!  성벽 −'+(z.blastDamage??15)+'%';col='#ff995e'}
  else if(toxic&&freeze<=t){
   col='#c6ff7e'
   if(t<toxic.gas){msg='독안개 준비!  보스를 막으세요'}
-  else {msg='독안개  ·  0.5초마다 성벽 −2%'}
+  else {msg='독안개  ·  4초간 최대 −'+(z.mistDamage??16)+'%'}
  }else if(chain&&t-chain.time>.34&&t-chain.time<1.6){msg='연쇄 폭발!  주변 좀비 피해';col=gold}
  else if(last('interrupt')&&t-last('interrupt').time>.3&&t-last('interrupt').time<1.5){msg='근접 소환 차단 성공!';col=ice}
  else if(caller&&freeze<=t){msg='근접 소환!  처치하면 차단';col='#e1afff'}
@@ -1631,9 +1633,9 @@ const bus=parent.HSMBattleAudio
 bus?.scene('Lockdown')
 bus?.unlock()
 const heard=new Set(),voices=new Map(),activeSounds=new Set()
-function phaseSound(key,name,gain,offset){
+function phaseSound(key,name,gain,offset,rate=1){
  if(voices.has(key))return
- const stop=bus?.fx(name,gain,1,Math.max(0,offset))
+ const stop=bus?.fx(name,gain,rate,Math.max(0,offset)*rate)
  if(stop)voices.set(key,stop)
 }
 function pruneVoices(active){

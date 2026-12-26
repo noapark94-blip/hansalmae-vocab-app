@@ -61,7 +61,14 @@ function wave(s){
  let z=s.z,w=z.w,n=live(s).length
  let pool=w<1?'0':w<2?'0001':w<3?'0000102':w<5?'00001023':w<10?'0000010122356':'0001010223563'
  z.solo=s.size===1
- z.types=Array.from({length:z.solo?5+2*w:Math.round((10+2*w)*n/4)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
+ const tier=s.level
+ z.bossScale=[1,1.1,1.3,1.6][tier]
+ z.blastDamage=[10,15,18,22][tier]
+ z.mistDamage=[8,16,20,24][tier]
+ z.castSeconds=[1.8,1.2,1,.8][tier]
+ const base=z.solo?5+2*w:Math.round((10+2*w)*n/4)
+ const mult=z.solo?(w>=3?.8:1):n===3?1.15:n===4?1.25:1
+ z.types=Array.from({length:Math.round(base*mult)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
  // Introduce each special enemy once before mixing them in later waves.
  if(w===3)z.types[Math.floor(z.types.length/2)]=5
  if(w===4)z.types[1]=6
@@ -72,6 +79,14 @@ function wave(s){
  if(w%5===4||s.N===w+1){z.types.push(4);if(w===14)z.types.push(4)}
  z.speed=(z.solo?.8:1)*(1+.09*w)*[.82,1,1.14,1.3][s.level]
  z.gap=(z.solo?.96:1)*Math.max(1.2,3.1-.12*w)/[.85,1,1.1,1.2][s.level]
+ // Pace each group separately. Keep adjacent four-player groups from overlapping.
+ const pace=[
+  [1.5,1.01,.94,.82],
+  [1.12,.74,.56,.48],
+  [1.10,.60,.60,.54],
+  [1.1,.64,.62,.59]
+ ][n-1][tier]
+ z.gap=Math.max(.22*(n-1)+.21,z.gap*pace)
  z.phase='fight';z.begin=z.time;z.sent=0;z.total=z.types.length;z.rem=z.total;z.B=[];z.bossMax=z.bossHp=0;z.n=n;z.clear=null
  for(let v of s.players){v.pick=null;v.offer=[]}
 }
@@ -92,6 +107,7 @@ export function begin(s,pool,now){
 }
 function spawn(z,k){
  let life=[1,1,2,3,z.solo?5+Math.floor(z.w/5)*2:Math.max(3,Math.round((z.w<9?10:z.w<14?18:z.w<19?14:26+Math.floor((z.w-19)/5)*3)*z.n/4)),1,2][k]
+ if(k===4)life=Math.round(life*(z.bossScale??1))
  let lane=k===4?(z.w===14?(z.bossMax?3:1):2):[1,3,0,4,2][z.id%5]
  z.B.push({k,id:z.id++,lane,h:life,m:life,d:0,walk:0,slow:0,hit:-4,next:z.time+3.4})
  if(k===4){z.bossMax+=life;z.bossHp+=life;emit(z,'boss')}
@@ -199,7 +215,7 @@ export function step(s,user,op,arg,now,pool){
    // Only one summon per caster, triggered at close range. It never counts down at range.
    if(!b.nearCast){
     if(b.d<.82)continue
-    b.nearCast=true;b.next=z.time+1.2;dirty=true
+    b.nearCast=true;b.next=z.time+(z.castSeconds??1.2);dirty=true
    }
    if(z.time>=b.next){
     spawn(z,0);const minion=z.B.at(-1)
@@ -216,7 +232,8 @@ export function step(s,user,op,arg,now,pool){
    if(b.fuse==null){b.fuse=z.time+.8;dirty=true}
    if(z.time+1e-7<b.fuse)continue
    b.h=0;b.dead=z.time;b.exploded=true;z.rem--
-   z.hp=Math.max(0,z.hp-15);emit(z,'hurt',{n:15,id:b.id});dirty=true
+   const damage=z.blastDamage??15
+   z.hp=Math.max(0,z.hp-damage);emit(z,'hurt',{n:damage,id:b.id});dirty=true
    if(!z.hp){finish(s);return true}
    continue
   }
@@ -226,7 +243,10 @@ export function step(s,user,op,arg,now,pool){
     b.gas=z.time+1.5;b.ticks=0;dirty=true
    }
    if(b.gas!=null&&z.time+1e-7>=b.gas+(b.ticks+1)*.5){
-    b.ticks++;z.hp=Math.max(0,z.hp-2);emit(z,'poison',{id:b.id,n:2});dirty=true
+    // Integer ticks preserve exact damage, including 20% over eight ticks.
+    const rate=(z.mistDamage??16)/8
+    const damage=Math.floor((b.ticks+1)*rate)-Math.floor(b.ticks*rate)
+    b.ticks++;z.hp=Math.max(0,z.hp-damage);emit(z,'poison',{id:b.id,n:damage});dirty=true
     if(!z.hp){finish(s);return true}
     if(b.ticks===8){b.vent=z.time+Math.max(1,3-(s.N?0:z.w*.06));delete b.gas}
    }
