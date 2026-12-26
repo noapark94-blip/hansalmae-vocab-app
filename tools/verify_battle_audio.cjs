@@ -7,6 +7,7 @@ const window={navigator:{audioSession:{type:'auto'}},AudioContext:function(){ret
 class Audio {
  paused=true;
  constructor(url){this.url=url}
+ set src(url){this.url=url}
  async play(){assert(this.loop);assert(this.url.includes('sound24/BGM/'));this.paused=false;this.run={loop:true,started:true,url:this.url};sources.push(this.run)}
  pause(){this.paused=true;if(this.run)this.run.stopped=true}
  removeAttribute(){} load(){}
@@ -25,7 +26,10 @@ r.status='finished';a.update(r,true);assert(sources.at(-1).stopped);assert.equal
 // Simulate iOS interruption and resumption without a document visibility event.
 r={...r,status:'playing',revealUntil:null,round:3};a.update(r,true);await flush();const interrupted=sources.at(-1);context.state='interrupted';context.onstatechange();assert(interrupted.stopped);
 context.state='running';context.onstatechange();await flush();assert.notEqual(sources.at(-1),interrupted);assert(sources.at(-1).loop);
-const before=resume;events.touchend({isTrusted:true,target:{closest:()=>true}});await flush();assert(resume>before);
+const before=resume;events.touchend({isTrusted:true,target:{closest:()=>true}});await flush();assert.equal(resume,before,'no repeated resume while running');
+context.state='suspended';context.onstatechange();
+events.touchend({target:{closest:()=>true}});await flush();assert(resume>before,'resume on next touch after suspension');
+context.state='running';context.onstatechange();
 a.stop();
 for(const game of ['solo','castle','dragon','zombie']){
  const waiting={...r,id:game,settings:{game},status:'waiting',revealUntil:null};
@@ -37,7 +41,13 @@ for(const game of ['solo','castle','dragon','zombie']){
  a.update(waiting,true);await flush();assert(sources.at(-1).stopped,game+' return to waiting stops music');
  a.stop();
 }
-delete window.navigator.audioSession;a.unlock();await flush();assert(resume>before,'unsupported audioSession does not block Android');
+a.toggle('sfx');
+for(const [game,cue] of [['dragon','Roar'],['zombie','Shot'],['castle','Cannon']]){
+ const count=sources.length;
+ a.update({...r,id:game,status:'waiting',settings:{game}},true);await flush();
+ assert(fetches.includes('./sound24/SFX/'+cue+'.mp3'));assert.equal(sources.length,count);
+}
+a.stop();const prior=resume;context.state='suspended';delete window.navigator.audioSession;a.unlock();await flush();assert(resume>prior,'unsupported audioSession does not block Android');
 assert(storage.has('hsmBattleAudio:v1'));assert(resume>0);console.log('PASS battle audio: gesture unlock, one loop, correct/wrong once, independent settings, visibility, finish stop, persistence');
 })().catch(e=>{console.error(e);process.exit(1)});
 

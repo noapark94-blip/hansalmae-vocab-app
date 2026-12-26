@@ -1075,7 +1075,7 @@ function press(x,y){
  else request('ready',{ready:!S.players.find(v=>v.id===me).ready})
  }
  }else if(state==='playing'&&S.q&&clock>=S.start&&clock<S.start+S.limit&&S.lock===null&&y>=542&&y<782&&(y-542)%60<51&&x>=20&&x<380&&!S.answers[me]&&me>=0){
- request('answer',{turn:S.turn,index:floor((y-542)/60)})
+ if(!working)sound('ping',.23);request('answer',{turn:S.turn,index:floor((y-542)/60)})
  }else if(state==='result'&&y>680)goList()
 }
 let touch=null
@@ -1088,7 +1088,7 @@ el.onpointerup=e=>{
  let p=touch;held=false;touch=null
  if(!p||p.id!==e.pointerId||state!==p.state||p.turn!==S?.turn)return
  let b=el.getBoundingClientRect()
- if(Math.hypot(p.x-(e.clientX-b.left)*400/b.width,p.y-(e.clientY-b.top)*800/b.height)<24){press(p.x,p.y);sound('ping',.23)}
+ if(Math.hypot(p.x-(e.clientX-b.left)*400/b.width,p.y-(e.clientY-b.top)*800/b.height)<24){press(p.x,p.y);if(p.state!=='playing')sound('ping',.23)}
 }
 function setup(){
  scene();box(0,194,400,606,0,'#171e37')
