@@ -93,8 +93,8 @@ function wave(s){
 export function begin(s,pool,now){
  s.stage='playing';s.start=now+3.5
  // Party combat is frozen until every active player renders a playable scene.
- if(s.players.length>1){
-  s.entry={deadline:now+40,ready:{}}
+ if(s.players.length>1||s.settings?.game==='zombie'){
+  s.entry={deadline:now+65,ready:{}}
   s.start=s.entry.deadline+3.5
  }
  s.z={w:0,time:0,hp:100,mana:0,ult:0,kills:0,cleared:0,freeze:-1,buff:-1,ev:[],id:0}
@@ -181,7 +181,7 @@ export function step(s,user,op,arg,now,pool){
   if(op!=='poll'||!user||user.out||arg.screenReady!==true)return false
   if(ready[user.id]!=null&&now-ready[user.id]<2)return false
   ready[user.id]=now
-  if(live(s).every(p=>ready[p.id]!=null&&now-ready[p.id]<=6)){
+  if(live(s).every(p=>ready[p.id]!=null&&now-ready[p.id]<=10)){
    delete s.entry;s.start=now+3.5
   }
   return true

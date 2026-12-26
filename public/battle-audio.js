@@ -33,7 +33,7 @@ function pump(){
   const n=queue.shift();
   if(data.has(n))continue;
   decoding++;data.set(n,null);
-  fetch('./sound24/SFX/'+n+'.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
+  fetch('./sound24/SFX/'+n+'.mp3',{priority:'low'}).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
    .then(b=>ctx.decodeAudioData(b)).then(b=>data.set(n,b))
    .catch(()=>{data.delete(n);warming=''}).finally(()=>{decoding--;pump()});
  }
@@ -102,7 +102,7 @@ function update(r,visible,type,streak=0,fast=false){
  scene(m,playing?m:'');
  if(r.status==='waiting'){
   warm();
-  if(!window.navigator?.connection?.saveData&&player?.title!==m)prepareTrack(m);
+  if(!window.navigator?.connection?.saveData&&!/2g|3g/.test(window.navigator?.connection?.effectiveType||'')&&player?.title!==m)prepareTrack(m);
  }
  previous=r.id;round=r.round;
  if(r.status==='finished'&&ending!==r.id){

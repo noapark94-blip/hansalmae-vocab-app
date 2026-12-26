@@ -1,5 +1,5 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>시엔보카 · 협동전</title><link rel="stylesheet" href="../fonts/battle-jua.css"><style>
-@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2);font-weight:45 920}
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>시엔보카 · 협동전</title><link rel="stylesheet" href="../fonts/battle-jua.css" media="print" onload="this.media='all'"><style>
+@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2);font-weight:45 920;font-display:swap}
 *{margin:0}body{background:#090f22;display:grid;place-items:center;height:100dvh}canvas{height:min(100dvh,200vw);width:auto;touch-action:none}</style><canvas width=900 height=1800></canvas><script>
 let el=document.querySelector('canvas'),c=el.getContext('2d',{alpha:false}),heroes=[],{PI,sin,cos,max,min,abs,floor,pow}=Math
 let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],xs=[57,152,248,343],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
@@ -1607,8 +1607,8 @@ function show(stage,w,a,hp,energy,ult,P,B,ef,kills,freeze,buff){
  })
 }
 const accent=()=>ice,title=()=>"좀비 디펜스"
-let screenReady=false,simpleArt=false
-let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=false,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
+let reportedFrame=false,screenReady=false,simpleArt=false
+let game=parent.hsmRaidStart,readyAt=performance.now(),pending=false,stopped=false,loaded=true,feedback='',lastFrame=-1,pollAt=0,seq=0,latest=0,answering=false,pickTime=0,loadingPoll=false,audio,exitPrompt=false
 let me=game.players.findIndex(p=>p.id===game.me),clock=0,S,runtime=0
 const fitCache=new Map()
 function fit(s,x,y,width,height,f,size){
@@ -1727,7 +1727,7 @@ function frameLoop(ms){
  requestAnimationFrame(frameLoop)
  if(document.hidden)return
  if(buffered.length&&!pending)drainAnswers()
- if(!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
+ if((!game.entry||screenReady||me<0)&&!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
  loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll',game.entry&&me>=0?{screenReady:screenReady&&!exitPrompt}:{})
  }
  const gap=ms-lastFrame
@@ -1766,19 +1766,19 @@ function frameLoop(ms){
    c.save();c.translate(-2000,0)
    try{zombie(0,0,1,0,warmKind++)}catch{simpleArt=true}finally{c.restore()}
   }
-  if(game.entry&&warmKind>=9&&!screenReady&&me>=0&&game.q?.length===5){
+  if(game.entry&&!screenReady&&me>=0&&game.q?.length===5){
    c.save();c.translate(-2000,0)
    try{paintQuestion(z,z.B);screenReady=true;pollAt=0}finally{c.restore();panelKey='';visibleTurn=-1}
   }
  }
  if(game.entry){
-  const now=game.serverTime+age,waiting=game.players.filter(v=>!v.out&&(game.entry.ready[v.id]==null||now-game.entry.ready[v.id]>6))
+  const now=game.serverTime+age,waiting=game.players.filter(v=>!v.out&&(game.entry.ready[v.id]==null||now-game.entry.ready[v.id]>10))
   const total=game.players.filter(v=>!v.out).length
   txt('전투 화면 확인 중  '+(total-waiting.length)+' / '+total,200,480,23,gold)
   fit(waiting.length?'대기 중 · '+waiting.map(v=>v.name).join(', '):'시작 시각을 맞추고 있어요',200,530,360,32,white,17)
   txt('모두 입장하면 함께 시작해요',200,581,16,ice)
   txt('입장 제한 시간  '+max(0,Math.ceil(game.entry.deadline-now))+'초',200,618,15,white)
-  if(age>5||now>game.entry.deadline-33){box(105,660,190,48,14,'#354d70');txt('화면 다시 불러오기',200,685,16,white)}
+  if(age>5||now>game.entry.deadline-57){box(105,660,190,48,14,'#354d70');txt('화면 다시 불러오기',200,685,16,white)}
  }else{
   if(loaded)rally(remaining)
   txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
@@ -1830,6 +1830,7 @@ function frameLoop(ms){
  }
  if(feedback||age>3) {box(14,105,372,38,10,ink);fit(feedback||'다시 연결 중',200,124,350,32,gold,14)}
  }
+ if(!reportedFrame){reportedFrame=true;window.frameElement?.dispatchEvent(new Event('battlepaint'))}
  if(exitPrompt){
  panelKey='';visibleTurn=-1;box(0,0,400,800,0,'#060822bf');box(27,311,346,163,19,'#243055',gold)
  const save=!game.N&&me>=0&&!game.players[me].out&&game.players[me].n>0
@@ -1856,7 +1857,7 @@ el.addEventListener('pointerdown',e=>{
  if(game.stage==='result'){if(y>720)leaveNow();return}
  if((z.phase!=='rest'||!game.N)&&x>308&&y<58){exitPrompt=true;return}
  if(game.entry){
-  if(y>=660&&y<=708&&x>=105&&x<=295&&(performance.now()-readyAt>5000||game.serverTime+(performance.now()-readyAt)/1000>game.entry.deadline-33)){
+  if(y>=660&&y<=708&&x>=105&&x<=295&&(performance.now()-readyAt>5000||game.serverTime+(performance.now()-readyAt)/1000>game.entry.deadline-57)){
    stopped=true;parent.hsmRaidStart=game;location.reload()
   }
   return
@@ -1885,25 +1886,28 @@ el.addEventListener('pointerdown',e=>{
  // Paint the new question in this input task, even if the scene misses a frame.
  paintQuestion(z,z.B)
 })
-setTimeout(()=>loadGlossary().catch(()=>{}),900)
+function startGlossary(){
+ if(stopped||game.stage!=='playing')return
+ if(game.entry){setTimeout(startGlossary,1000);return}
+ loadGlossary().catch(()=>{})
+}
+setTimeout(startGlossary,1200)
 // A slow avatar must not delay the first playable question.
 game.players.forEach(async(p,i)=>{
  try{heroes[i]=await portrait(p.image)}
  catch{heroes[i]=await portrait(null).catch(()=>null)}
 })
-async function prepareArt(img,path){
- for(let attempt=0;attempt<3&&!stopped;attempt++){
-  const ok=await new Promise(resolve=>{
-   const timer=setTimeout(()=>finish(false),attempt?5000:2300)
-   function finish(done){clearTimeout(timer);img.onload=img.onerror=null;resolve(done)}
-   img.onload=()=>finish(!!img.naturalWidth);img.onerror=()=>finish(false)
-   img.src=path+(attempt?'?retry='+Date.now():'')
-  })
-  if(ok){backdrop=null;return}
+function prepareArt(img,path){
+ let attempts=0
+ img.onload=()=>{backdrop=null}
+ img.onerror=()=>{
+  if(stopped||attempts>=2)return
+  const n=++attempts
+  setTimeout(()=>{if(!stopped&&!img.naturalWidth)img.src=path+'?retry='+n},1500*n)
  }
+ img.src=path
 }
-const art=Promise.all([prepareArt(world,'../raid/world.webp'),prepareArt(U,'z.webp')])
-Promise.race([art,new Promise(resolve=>setTimeout(resolve,2600))]).then(()=>{loaded=true})
-if(document.fonts?.load)Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')]).then(()=>{panelKey='';fitCache.clear();hudLayers.clear()})
+prepareArt(U,'z.webp');prepareArt(world,'../raid/world.webp')
+document.fonts?.addEventListener('loadingdone',()=>{panelKey='';fitCache.clear();hudLayers.clear()})
 requestAnimationFrame(frameLoop)
 </script>

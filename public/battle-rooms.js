@@ -85,11 +85,23 @@ async function api(action,payload={}){
   throw e;
  }
 }
-async function baseApi(action,payload={}){const account=who();if(!account)throw Error('로그인 후 이용해주세요.');const token=await window.hsmEnsureStudentSession_(false);if(account!==who())throw Error('계정이 변경됐어요.');payload=syncPayload(payload);const sent=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'room'+action,payload}),signal:controller.signal});const data=await res.json();if(account!==who())throw Error('계정이 변경됐어요.');if(!res.ok||!data.success)throw Error(data.message||'연결을 다시 확인해주세요.');if(data.result?.serverNow){const estimate=clockSample(data.result.serverNow,sent,Date.now());if(estimate!==null)responseClocks.set(data.result,estimate);}return data.result;}finally{clearTimeout(timer);}}
+async function baseApi(action,payload={}){const account=who();if(!account)throw Error('로그인 후 이용해주세요.');const token=await window.hsmEnsureStudentSession_(false);if(account!==who())throw Error('계정이 변경됐어요.');payload=syncPayload(payload);const sent=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),['Poll','WatchPoll'].includes(action)||action==='Dragon'&&payload.op==='poll'?6000:15000);try{const res=await fetch(window.HANSALMAE_CONFIG.apiUrl.replace(/\/api\/?$/,'/word-battle'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action:'room'+action,payload}),signal:controller.signal});const data=await res.json();if(account!==who())throw Error('계정이 변경됐어요.');if(!res.ok||!data.success)throw Error(data.message||'연결을 다시 확인해주세요.');if(data.result?.serverNow){const estimate=clockSample(data.result.serverNow,sent,Date.now());if(estimate!==null)responseClocks.set(data.result,estimate);}return data.result;}finally{clearTimeout(timer);}}
 function reset(){budgetKey='';budgetText='';closeRaid();rewardObserver?.disconnect();rewardObserver=null;resetEntrances();window.HSMBattleAudio?.stop();connectionLost=false;clockSamples.length=0;pendingSync.clear();endChatKeyboard();room=null;lobby=null;epoch++;signature='';lastPoll=0;lastMessage=0;readMessage=0;introId='';chatOpen=false;closeModal();root?.classList.add('hidden');}
 function exitToLobby(message){
  closeModal();endChatKeyboard();resetEntrances();window.HSMBattleAudio?.stop();
  room=null;lobby=null;epoch++;signature='';lastPoll=0;render();toast(message);
+}
+const gameFrames={dragon:'./raid/index.html?v=323',zombie:'./zombie/index.html?v=323'};
+const warmedGames=new Set();
+function prepareBattle(kind){
+ if(!gameFrames[kind]||warmedGames.has(kind)||document.hidden||window.navigator?.connection?.saveData)return;
+ warmedGames.add(kind);
+ const page=document.createElement('link');
+ page.rel='prefetch';page.href=gameFrames[kind];page.fetchPriority='low';document.head.appendChild(page);
+ const paths=kind==='dragon'?['raid/d.webp','raid/turn.webp','raid/world.webp']:['zombie/z.webp','raid/world.webp'];
+ for(const path of paths){
+  const img=new Image();img.fetchPriority='low';img.decoding='async';img.src='./'+path;
+ }
 }
 function accept(data){if(data.combat){
  if(raidDialog)return;
@@ -98,7 +110,7 @@ function accept(data){if(data.combat){
  if(!data.spectator&&data.members?.some(m=>m.id===data.me&&m.left&&m.unansweredRun===3)){
   exitToLobby('3문제 연속으로 답을 제출하지 않아 자동 퇴장했어요.');return;
  }
- connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
+ connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(data.status==='waiting')prepareBattle(data.settings?.game);if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
 if(previous?.status!==room.status&&['playing','finished'].includes(room.status))window.scrollTo?.(0,0);
  if(!changed && castleMode() && previous.status==='waiting' && data.status==='waiting' &&
     data.members.some(m=>previous.members.some(old=>old.id===m.id&&old.side!==m.side)))toast('팀 편성이 바뀌었어요. 내 팀을 확인해주세요.');
@@ -120,7 +132,7 @@ function pollInterval(){
  if(!room)return 5000;
  if(room.spectator)return room.status==='finished'?Infinity:room.status==='waiting'?2000:750;
  if(room.status==='playing')return room.soloWaitUntil?1200:room.preparing||!room.question?300:1200;
- if(room.status==='waiting')return 2000;
+ if(room.status==='waiting')return room.members?.some(m=>m.id===room.me&&m.ready&&m.id!==room.host)?1000:2000;
  if(room.status==='finished')return room.reward&&room.nextRoom?Infinity:room.reward?5000:2000;
  return Infinity;
 }
@@ -253,7 +265,23 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(zombie&&!combat.N&&combat.me>=0)window.hsmZombiePlayed_?.();if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=321':'./raid/index.html?v=319';frame.allow='autoplay';
+ const src=zombie?gameFrames.zombie:gameFrames.dragon;
+ const veil=document.createElement('div');
+ veil.style.cssText='position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:18px;background:#101730;color:white';
+ const message=document.createElement('strong'),retry=document.createElement('button');
+ message.textContent=frame.title+' 입장 중…';
+ retry.type='button';retry.textContent='화면 다시 불러오기';retry.hidden=true;
+ retry.style.cssText='padding:12px 18px;background:#344980;color:white;border-radius:12px;border:0';
+ veil.append(message,retry);dialog.append(veil);
+ let warnTimer;
+ function loadFrame(){
+  clearTimeout(warnTimer);retry.hidden=true;message.textContent=frame.title+' 입장 중…';
+  warnTimer=setTimeout(()=>{if(veil.isConnected){message.textContent='연결이 느려요. 다시 불러올 수 있어요.';retry.hidden=false}},8000);
+  frame.src=src;
+ }
+ retry.onclick=loadFrame;
+ frame.addEventListener('battlepaint',()=>{clearTimeout(warnTimer);veil.remove()},{once:true});
+ frame.allow='autoplay';loadFrame();
  dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
 let budgetKey='',budgetUntil=0,budgetText='';
@@ -770,7 +798,7 @@ function resetEntrances(){
 function playEntrance(button,key,delay){
  const festive=key==='event-christmas';
  const columns=festive?15:6, frames=festive?180:36, size=festive?128:160;
- const sheet=new Image();
+ const sheet=new Image();sheet.fetchPriority='low';
  let canvas,frame,timeout,done=false;
  function stop(){
   if(done)return;
@@ -844,7 +872,7 @@ function syncEntrances(){
   if((first?id!==String(room.me):occupants.has(id))||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)continue;
   button.closest('.br-podium').classList.add('br-arrive');
   const key=entranceKey(button);
-  if(!key||navigator.connection?.saveData||!window.requestAnimationFrame)continue;
+  if(!key||navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'')||!window.requestAnimationFrame)continue;
   playEntrance(button,key,delay);
   delay+=160;
  }

@@ -227,7 +227,7 @@ function transition(s,uid,name,op,p,now){
   if(op!=='poll'||!user||user.out||p.screenReady!==true)return false
   if(ready[user.id]!=null&&now-ready[user.id]<2)return false
   ready[user.id]=now
-  if(live(s).every(v=>ready[v.id]!=null&&now-ready[v.id]<=6)){
+  if(live(s).every(v=>ready[v.id]!=null&&now-ready[v.id]<=10)){
    delete s.entry;s.start=now+3.5
   }
   return true
@@ -256,7 +256,7 @@ function transition(s,uid,name,op,p,now){
    if(s.players.length<(s.size===1?1:2)||!s.players.every(v=>v.ready&&(!s.seen?.[v.uid]||now-s.seen[v.uid]<24)))fail(s.size===1?'준비 완료 후 시작해주세요.':'두 명 이상 모두 준비해야 해요.')
    if(s.settings?.game==='zombie')zombie.begin(s,s.pool,now)
    else{
-    s.entry={deadline:now+40,ready:{}}
+    s.entry={deadline:now+65,ready:{}}
     start(s,s.entry.deadline+3.5)
    }
    return true

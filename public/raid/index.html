@@ -1,13 +1,13 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>드래곤 레이드</title>
-<link rel="stylesheet" href="../fonts/battle-jua.css"><style>
-@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2);font-weight:45 920}
+<link rel="stylesheet" href="../fonts/battle-jua.css" media="print" onload="this.media='all'"><style>
+@font-face{font-family:Pretendard;src:url(../fonts/PretendardVariable.woff2);font-weight:45 920;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#090f22;color:white;display:grid;place-items:center;height:100dvh;font:15px Pretendard,sans-serif}canvas{height:min(100dvh,200vw);width:auto;touch-action:none}
 [hidden]{display:none!important}#panel,dialog{color:white;background:linear-gradient(#202d51,#10162b);width:min(100%,460px);padding:22px;border:0}#panel{position:fixed;inset:0;margin:auto;overflow:auto;height:100%}button,select{font:inherit;font-weight:650;color:white;background:#31446e;border:1px solid #ffffff22;border-radius:13px;padding:13px;cursor:pointer}button:active{transform:translateY(2px)}button:disabled{opacity:.55}h2{font-size:21px}#banner{background:linear-gradient(0deg,#141c36,transparent),url(world.webp) top center/100% auto;height:125px;display:flex;align-items:end;padding:16px;border-radius:20px;font:27px BattleJua;color:#ffdf87}p{font-size:14px;color:#c2cee8;line-height:1.6}.primary{background:linear-gradient(#ffe596,#ffbc46);color:#482803;width:100%;box-shadow:0 3px #ab661f;margin:8px 0}dialog{border-radius:20px;width:min(90%,395px)}dialog::backdrop{background:#020618bb}select{width:100%;margin:7px 0 15px}.row button{white-space:nowrap}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.room{padding:14px;background:#ffffff0d;border-radius:17px;margin-bottom:10px}#msg{position:fixed;bottom:14%;margin:auto;background:#09112ded;border:1px solid #ffffff44;padding:12px;border-radius:12px;max-width:94%;z-index:20;pointer-events:none}
 </style><canvas width="720" height="1440"></canvas>
 <section id="panel"><div class="row"><button id="back">‹ 대전방</button><button id="reload">새로고침</button></div><h2 id="banner">드래곤 레이드</h2><p>1인 도전 · 2~8인 협동 · 관전 최대 3명<br>각자 다른 단어를 풀고 함께 용을 쓰러뜨려요.</p><button class="primary" id="makeRoom" disabled>방 만들기</button><h2>레이드 목록</h2><div id="rooms">불러오는 중…</div></section>
 <dialog id="book"><h2>출제 범위</h2>단어장<select id="source"></select>시작 Day<select id="first"></select>마지막 Day<select id="last"></select><div class="row"><button id="cancel">취소</button><button class="primary" id="apply">선택하기</button></div></dialog>
 <div hidden id="msg"></div><script>
-let el=document.querySelector('canvas'),c=el.getContext('2d'),heroes=['p0.webp','p1.webp','p2.webp','p3.webp'].map(a=>{let im=new Image();im.src=a;return im}),{PI,sin,cos,max,min,abs,floor,pow}=Math
+let el=document.querySelector('canvas'),c=el.getContext('2d'),heroes=['p0.webp','p1.webp','p2.webp','p3.webp'].map(()=>new Image()),{PI,sin,cos,max,min,abs,floor,pow}=Math
 let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
 function gr(y,h,...a){let g=c.createLinearGradient(0,y,0,y+h);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 function draw(f,s,w){if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
@@ -44,7 +44,8 @@ function scene(){
  let zoom=Z?1:1+.021*sin(t*.92),dx=Z?0:sin(t*.77)*4
  let y=Z?172:184
  let w=Z?425:491,h=Z?274:282
- c.drawImage(world,0,b,900,Z?603:514,200-w*zoom/2+dx,y-(Z?.38:.575)*h*zoom,w*zoom,h*zoom)
+ if(available(world))c.drawImage(world,0,b,900,Z?603:514,200-w*zoom/2+dx,y-(Z?.38:.575)*h*zoom,w*zoom,h*zoom)
+ else box(0,0,400,409,0,gr(0,409,'#191833','#683545','#21142e'))
  box(0,307,400,102,0,gr(307,38,'#10132600','#10152f'))
  box(0,54,400,70,0,gr(54,70,'#10142ca0','#12162b00'))
  if(Z){
@@ -65,6 +66,7 @@ function scene(){
 }
 const layers={},ax0=m=>m.filter((_,i)=>!(i%2)).reduce((a,b)=>a+b)*2/m.length,ay0=m=>m.filter((_,i)=>i%2).reduce((a,b)=>a+b)*2/m.length
 function limb(img,id,points,x,y,a=0,s=1,h=s,dx=0,dy=0){
+ if(!available(img))return
  let l=layers[id]
  if(!l){
  let d=img.width/(img===clawArt?1312:img===D?1774:2172),X=[],Y=[]
@@ -196,6 +198,10 @@ let muzzle=[200,206]
 function smooth(a){let x=clip(a);return x*x*(3-2*x)}
 function span(p,a,b,d,e){return smooth((p-a)/(b-a))*(1-smooth((p-d)/(e-d)))}
 function dragon(x,y,k,hit,attack,roar=-1,die=0){
+ if(!available(D)||!available(headArt)){
+  glow(x,y,90,'#ff7a36');txt('화염룡 이그니',x,y,23,gold)
+  return
+ }
  let fire=attack===1?span(u,2.55,3.19,5.78,6.37):0,open=attack===1?span(u,3.16,3.43,5.75,6.28):0
  if(roar>=0){
  fire=span(roar,.01,.47,1.52,2.58)
@@ -273,6 +279,7 @@ const tailKeys=[
 [6.21,82,-36,144,-27,137,12,74,21],
 [6.38,82,-34,144,-24,138,14,76,22]]
 function tailRig(p,front,die=0){
+ if(!available(Atex))return
  const action=span(p,2.65,3.33,5.82,6.38)
  let K=spline(p,tailKeys),pts=[[0,0]],charge=span(p,3.24,3.86,4.46,5.25)
  for(let j=0;j<4;j++)pts.push([K[2*j],K[2*j+1]+(1-action)*sin(t*2.2-j*.58)*2.6*(j+1)+smooth(die)*6])
@@ -640,7 +647,14 @@ function skin(p){
 }
 function hero(i,x,y,size,hop=0,tilt=0){
  const art=skin(S.players.find(p=>p.id===i)||{});i%=4
- const loaded=art?.naturalWidth>0
+ const loaded=available(art)
+ if(!loaded&&!heroes[i].src&&(!art||art.complete)){
+  heroes[i].fetchPriority='low';heroes[i].src='p'+i+'.webp'
+ }
+ if(!loaded&&!available(heroes[i])){
+  glow(x,y-size*.45,size*.52,'#76caff');oval(x,y-size*.4,size*.26,size*.26,'#2a426b')
+  txt(String(i+1),x,y-size*.4,16,white);return
+ }
 
  let s=size*(!loaded&&i===2?1.14:1);at(x,y-hop-abs(sin(t*3+i))*2,tilt,s,s);c.drawImage(portrait(loaded?art:heroes[i]),-.5,-.96,1,1);end()
 }
@@ -1014,7 +1028,7 @@ async function list(){
  range={source:volume.id,fromDay:volume.days[0],toDay:volume.days[0]}
  $('source').replaceChildren(...catalog.map(b=>new Option(b.title.replace(/DB$/,''),b.id)))
  }
- await ready;$('makeRoom').disabled=false
+ $('makeRoom').disabled=false
  const rooms=await api('list')
  if(state!=='lobby'||ev!==epoch)return
  $('rooms').replaceChildren()
@@ -1147,7 +1161,7 @@ function frame(time){
  if(state==='playing'){
  if(S.entry){
   u=0;battle()
-  const team=live(S),waiting=team.filter(p=>S.entry.ready[p.id]==null||time-S.entry.ready[p.id]>6)
+  const team=live(S),waiting=team.filter(p=>S.entry.ready[p.id]==null||time-S.entry.ready[p.id]>10)
   box(0,427,400,373,0,gr(427,373,'#171831','#080e20'))
   txt('전투 화면 확인 중  '+(team.length-waiting.length)+' / '+team.length,200,515,23,gold)
   label(waiting.length?'대기 중 · '+waiting.map(p=>p.name).join(', '):'시작 시각을 맞추고 있어요',200,568,16,650,white,'center',355)
@@ -1171,17 +1185,20 @@ function frame(time){
  }
  tapFX(tx,ty,(clock-tapAt)/.46)
 }
-async function loadArt(img){
- const path=img.src
- for(let i=0;i<3;i++){
-  if(i)img.src=path+'?retry='+Date.now()
-  try{await Promise.race([img.decode(),new Promise((_,fail)=>setTimeout(fail,9500))]);return}
-  catch{if(img.complete&&img.naturalWidth)return}
+// Let slow artwork finish without restarting active transfers or gating the controls.
+function available(img){return !!(img?.complete&&img.naturalWidth)}
+function watchArt(img){
+ const src=img.src
+ let retries=0
+ function retry(){
+  if(retries>=2)return
+  const wait=++retries*1600
+  setTimeout(()=>{if(!available(img)&&img.complete&&state!=='result')img.src=src+'?retry='+retries},wait)
  }
- throw Error('image')
+ img.onerror=retry
+ if(img.complete&&!img.naturalWidth)retry()
 }
-const ready=Promise.all([D,Atex,headArt,clawArt,world,...heroes].map(loadArt))
-Promise.allSettled([document.fonts.load('18px BattleJua'),document.fonts.load('600 14px Pretendard')])
+for(const img of [D,headArt,clawArt,Atex,world])watchArt(img)
 const bus=parent.HSMBattleAudio,played=new Set()
 function unlock(){bus?.unlock()}
 document.addEventListener('pointerdown',unlock)
@@ -1237,7 +1254,7 @@ function checkState(){
  if(state==='playing'&&me>=0&&!S.q&&now>=S.start)interval=210
  if(performance.now()-lastPoll>=interval)request('poll')
 }
-let graphicsReady=false,screenReady=false
+let reportedFrame=false,graphicsReady=false,screenReady=false
 setInterval(()=>{if(graphicsReady)checkState()},120)
 document.addEventListener('visibilitychange',()=>{if(graphicsReady&&!document.hidden){lastPoll=0;checkState()}})
 function loop(ms){
@@ -1259,7 +1276,8 @@ function loop(ms){
  }
  lastFrame=ms
  frame(Date.now()/1000+delta)
- if(S?.entry&&!screenReady){screenReady=true;lastPoll=0}
+ if(!reportedFrame){reportedFrame=true;window.frameElement?.dispatchEvent(new Event('battlepaint'))}
+ if(S?.entry&&!screenReady&&me>=0){screenReady=true;lastPoll=0;request('poll')}
  effects()
 }
 setInterval(()=>{if(!document.hidden&&state==='lobby')list()},5500)
@@ -1270,16 +1288,16 @@ if(parent.hsmRaidStart){
  for(const p of S.players){ranks[p.id]=p.name;skin(p)}
  unlock()
 }
-if(S?.entry){
- const loading=setInterval(()=>{
-  if(graphicsReady||!S?.entry){clearInterval(loading);return}
-  c.setTransform(el.width/400,0,0,el.width/400,0,0)
-  box(0,0,400,800,0,'#14172f')
-  txt('드래곤 레이드',200,336,27,gold)
-  txt('전투 화면을 불러오는 중이에요',200,397,17,white)
-  txt('입장 제한 시간  '+max(0,Math.ceil(S.entry.deadline-Date.now()/1000-delta))+'초',200,437,15,ice)
-  checkState()
- },350)
+function boot(){
+ if(graphicsReady)return
+ graphicsReady=true
+ if(S&&S.mode===0){
+  if(available(headArt))prepareHead()
+  else headArt.addEventListener('load',prepareHead,{once:true})
+ }
+ if(!S)list()
+ else if(!S.entry||me<0)request('poll')
+ requestAnimationFrame(loop)
 }
-ready.then(()=>{graphicsReady=true;if(S&&S.mode===0)prepareHead();if(S)request('poll');else list();requestAnimationFrame(loop)}).catch(()=>notice('그래픽을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'))
+boot()
 </script>
