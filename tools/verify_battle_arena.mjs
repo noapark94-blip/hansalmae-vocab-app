@@ -42,8 +42,8 @@ for(let n=2;n<=8;n++){
 }
 const css=readFileSync('public/battle-rooms.css','utf8');assert(css.includes('transform-origin:left center'));assert(css.includes('.br-game-layout .br-game-chat{order:1'));assert(css.includes('prefers-reduced-motion'));
 // First snapshot animates only the arriving student, then only new occupants.
-const arrivals=[];
-w.Image=class{set src(path){arrivals.push(path)} removeAttribute(){}};
+const arrivals=[],prefetchedArt=[];
+w.Image=class{set src(path){(path.startsWith('./images/battle/')?prefetchedArt:arrivals).push(path)} removeAttribute(){}};
 const waiting={...state,id:'wait',status:'waiting',capacity:8,members:members.slice(0,2),question:null};
 const settle=()=>new Promise(resolve=>setTimeout(resolve,20));
 accept(waiting);await settle();
@@ -63,6 +63,8 @@ const castle={...waiting,id:'castle',settings:{...state.settings,game:'castle',t
 accept(castle);
 assert.equal(d.querySelectorAll('.cb-replay').length,castle.members.length);
 d.querySelector('.cb-me .cb-replay').click();await settle();
+assert(prefetchedArt.includes('./images/battle/citadel-v1.webp'));
+assert(prefetchedArt.includes('./images/battle/torch.webp'));
 assert.equal(arrivals[3],'./images/emblems/entrance/title-chick.webp');
 d.querySelector('.cb-knight:not(.cb-me) .cb-replay').click();await settle();
 assert.equal(arrivals[4],'./images/emblems/entrance/title-chick.webp');

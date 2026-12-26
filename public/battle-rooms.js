@@ -126,7 +126,7 @@ function accept(data){if(data.combat){
  if(!data.spectator&&data.members?.some(m=>m.id===data.me&&m.left&&m.unansweredRun===3)){
   exitToLobby('3문제 연속으로 답을 제출하지 않아 자동 퇴장했어요.');return;
  }
- connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(data.status==='waiting')prepareBattle(data.settings?.game);if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
+ connectionLost=false;const previous=room,changed=room?.id!==data.id;offset=responseClocks.get(data)??(new Date(data.serverNow).getTime()-Date.now());if(data.syncEnabled&&!data.revealUntil){data.question=data.roundAt&&Date.now()+offset>=new Date(data.roundAt).getTime()?data.preparedQuestion:null;}room=data;if(data.status==='waiting'&&(changed||previous?.status!=='waiting'||previous?.settings?.game!==data.settings?.game))prepareBattle(data.settings?.game);if(room.spectator){resetEntrances();render();return;}trackFestival(previous,changed);
 if(previous?.status!==room.status&&['playing','finished'].includes(room.status))window.scrollTo?.(0,0);
  if(!changed && castleMode() && previous.status==='waiting' && data.status==='waiting' &&
     data.members.some(m=>previous.members.some(old=>old.id===m.id&&old.side!==m.side)))toast('팀 편성이 바뀌었어요. 내 팀을 확인해주세요.');
