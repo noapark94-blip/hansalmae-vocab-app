@@ -91,17 +91,33 @@ function exitToLobby(message){
  closeModal();endChatKeyboard();resetEntrances();window.HSMBattleAudio?.stop();
  room=null;lobby=null;epoch++;signature='';lastPoll=0;render();toast(message);
 }
-const gameFrames={dragon:'./raid/index.html?v=323',zombie:'./zombie/index.html?v=323'};
-const warmedGames=new Set();
-function prepareBattle(kind){
- if(!gameFrames[kind]||warmedGames.has(kind)||document.hidden||window.navigator?.connection?.saveData)return;
- warmedGames.add(kind);
- const page=document.createElement('link');
- page.rel='prefetch';page.href=gameFrames[kind];page.fetchPriority='low';document.head.appendChild(page);
- const paths=kind==='dragon'?['raid/d.webp','raid/turn.webp','raid/world.webp']:['zombie/z.webp','raid/world.webp'];
- for(const path of paths){
-  const img=new Image();img.fetchPriority='low';img.decoding='async';img.src='./'+path;
+const gameFrames={dragon:'./raid/index.html?v=324',zombie:'./zombie/index.html?v=324'};
+const battleImages=new Map(),prefetched=new Set();
+const battleAssets={
+ dragon:['raid/d.webp','raid/turn.webp','raid/world.webp','raid/arm.webp','raid/heads.webp'],
+ zombie:['zombie/z.webp','raid/world.webp'],
+ castle:['images/battle/citadel-v1.webp','images/battle/torch.webp','images/battle/wood-deck-v1.svg','images/battle/wood-scoreboard-v1.svg'],
+ solo:['images/battle/festival.webp','images/battle/farm-arena-v1.svg']
+};
+function prepareBattle(kind,early=false){
+ if(!Array.isArray(battleAssets[kind])||document.hidden||typeof Image==='undefined')return;
+ if(gameFrames[kind]&&!prefetched.has(kind)){
+  prefetched.add(kind);
+  const page=document.createElement('link');
+  page.rel='prefetch';page.href=gameFrames[kind];page.fetchPriority='low';document.head.appendChild(page);
  }
+ for(const path of battleAssets[kind]){
+  let img=battleImages.get(path);
+  if(!img||img.complete&&!img.naturalWidth){
+   img=new Image();img.fetchPriority=early?'low':'high';img.decoding='async';img.src='./'+path;
+   battleImages.set(path,img);
+  }else if(!early)img.fetchPriority='high';
+ }
+}
+function prepareLobby(){
+ const net=window.navigator?.connection;
+ if(net?.saveData||/2g/.test(net?.effectiveType||''))return;
+ for(const kind of ['zombie','dragon','castle','solo'])prepareBattle(kind,true);
 }
 function accept(data){if(data.combat){
  if(raidDialog)return;
@@ -137,7 +153,7 @@ function pollInterval(){
  return Infinity;
 }
 async function refresh(force=false){if(raidDialog)return;if(!visible()||!who()||document.hidden||busy||polling)return;const interval=pollInterval();if(!force&&Date.now()-lastPoll<interval)return;lastPoll=Date.now();polling=true;const version=epoch,id=room?.id;try{if(room?.spectator&&room.status==='finished')return;const data=await api(room?.spectator?'WatchPoll':id?'Poll':'Lobby',id?{id}:{});if(version!==epoch||id!==room?.id)return;connectionLost=false;if(data.kicked){exitToLobby(data.expired||'방장에 의해 퇴장되었습니다.');return;}if(room?.spectator&&data.error){room=null;lobby=null;epoch++;signature='';lastPoll=0;toast(data.error);render();return;}if(id)accept(data);else{lobby=data;render();}updateRecovery();const status=$('brConnection');if(status){status.textContent=room?.spectator?(room.status==='finished'?'대전이 끝났어요.':'관전 중에는 답안 제출과 채팅이 제한돼요.'):'실시간 연결';status.classList.remove('is-reconnecting');}}catch(e){if(version===epoch){connectionLost=true;updateRecovery();const status=$('brConnection');if(status){status.textContent='연결 재시도 중';status.classList.add('is-reconnecting');}if(force)toast(e.message);}}finally{polling=false;}}
-async function open(){if(!who())return;owner=who();window.hsmRememberCurrentScreen_?.();window.hsmUnmountSchoolStudy_?.();window.hideAllStudentMainScreens_();root.classList.remove('hidden');window.setActiveMenu?.('mypage');window.scrollTo(0,0);signature='';render();await refresh(true);}
+async function open(){if(!who())return;prepareLobby();owner=who();window.hsmRememberCurrentScreen_?.();window.hsmUnmountSchoolStudy_?.();window.hideAllStudentMainScreens_();root.classList.remove('hidden');window.setActiveMenu?.('mypage');window.scrollTo(0,0);signature='';render();await refresh(true);}
 function header(){if(!room||['finished','closed'].includes(room.status))return '';const waiting=room.status==='waiting';return '<header class="br-header '+(waiting?'br-wait-header':'')+'"><div>'+(waiting?'<span class="br-room-eyebrow">대전 대기실</span>':'')+'<h1>'+esc(room.title)+'</h1>'+(waiting?'<div class="br-room-meta"><p>'+summary(room.settings).replace(/ · [0-9]+문제$/,'')+'</p><div class="br-room-badges"><span>'+(room.settings.game==='zombie'?waves(room.settings)+'</span><span>시간 무제한':esc(room.settings.count)+'문제</span><span>'+esc(room.settings.seconds)+'초')+'</span></div></div>':'<p>'+summary(room.settings)+' · '+esc(room.settings.seconds)+'초</p>')+'</div>'+(room.status==='finished'?'':'<div class="br-header-actions">'+(room.status==='playing'&&canManage()&&castleMode()?watchButton():'')+(waiting&&!room.spectator&&room.host===room.me?btn('방 설정','edit','br-quiet'):'')+btn('소리','audioSettings','br-quiet')+btn('나가기','leave','br-quiet')+'</div>')+'</header>';}
 function roomCard(r){const full=r.members.length>=r.capacity,playing=r.status==='playing',unavailable=!r.joined&&(full||playing),settings=r.settings;return '<button type="button" class="br-room-tile'+(playing?' is-playing':'')+'" data-br="join" data-id="'+esc(r.id)+'" '+(unavailable?'disabled':'')+' aria-label="'+esc(r.title)+' · '+(r.joined?'이어 들어가기':playing?'대전 중':full?'만석':'입장하기')+'"><span class="br-tile-top"><span class="br-tile-status">'+(r.joined?'참여 중':playing?'대전 중':full?'만석':'대기 중')+'</span><span class="br-tile-count">'+r.members.length+'<span>/'+r.capacity+'명</span></span></span><strong class="br-tile-title">'+(settings.game==='zombie'?'좀비 · '+levels[settings.level]+' · ':isRaid(r)?'레이드 · '+levels[settings.level]+' · ':settings.game==='castle'?'🏰 캐슬 배틀 · ':'')+esc(r.title)+'</strong><span class="br-tile-source">'+esc(String(settings.title||'단어 대전').replace(/DB$/,''))+'<span class="br-tile-range">'+(settings.kind==='school'?'':' · D'+esc(settings.start)+(settings.start===settings.end?'':'–'+esc(settings.end)))+'</span></span><span class="br-tile-settings">'+(settings.game==='zombie'?waves(settings)+' · '+(settings.count?'시간 무제한':'DB 전체'):esc(settings.count)+'문제 · '+esc(settings.seconds)+'초')+'</span><span class="br-tile-bottom"><span class="br-tile-host">'+art(r.host)+'<span>'+esc(r.host?.name||'친구')+'</span></span>'+(r.locked?'<svg class="br-tile-lock" viewBox="0 0 20 20" role="img" aria-label="비밀방"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg>':'<span class="br-tile-arrow" aria-hidden="true">'+(unavailable?'':'↗')+'</span>')+'</span></button>';}
 
@@ -1189,7 +1205,7 @@ function kickButton(kind,p){
 function watcherList(){
  sheet('관전자 · '+room.watchers.length+'/3',room.watchers.map(p=>'<div class="br-watch-row"><strong>'+esc(p.name)+'</strong>'+kickButton('watcher',p)+'</div>').join('')||'<p>현재 관전자가 없어요.</p>');
 }
-async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.preventDefault();const act=el.dataset.br;window.HSMBattleAudio?.unlock();if(act==='game'){selectedGame=el.dataset.game;signature='';render();return;}if(act==='audioSettings'){audioSettings();return;}if(act==='bgm'||act==='sfx'){window.HSMBattleAudio?.toggle(act);audioSettings();return;}if(act==='replay'){replayEntrance(el.closest('.cb-knight>div'));return;}
+async function handle(e){const el=e.target.closest('[data-br]');if(!el)return;e.preventDefault();const act=el.dataset.br;window.HSMBattleAudio?.unlock();if(act==='game'){selectedGame=el.dataset.game;prepareBattle(selectedGame);signature='';render();return;}if(act==='audioSettings'){audioSettings();return;}if(act==='bgm'||act==='sfx'){window.HSMBattleAudio?.toggle(act);audioSettings();return;}if(act==='replay'){replayEntrance(el.closest('.cb-knight>div'));return;}
  if(act==='watchers'&&canManage()&&room.watchers){watcherList();return;}
  if(act==='askKick'){
   const {kind,target,visit}=el.dataset,p=kickTarget(kind,target);

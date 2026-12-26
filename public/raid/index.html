@@ -649,7 +649,7 @@ function hero(i,x,y,size,hop=0,tilt=0){
  const art=skin(S.players.find(p=>p.id===i)||{});i%=4
  const loaded=available(art)
  if(!loaded&&!heroes[i].src&&(!art||art.complete)){
-  heroes[i].fetchPriority='low';heroes[i].src='p'+i+'.webp'
+  heroes[i].fetchPriority='high';heroes[i].src='p'+i+'.webp';watchArt(heroes[i])
  }
  if(!loaded&&!available(heroes[i])){
   glow(x,y-size*.45,size*.52,'#76caff');oval(x,y-size*.4,size*.26,size*.26,'#2a426b')
@@ -1068,6 +1068,7 @@ async function request(op,p={}){
 }
 function press(x,y){
  tx=x;ty=y;tapAt=clock
+ if(S?.entry&&y>=696&&y<=744&&x>=110&&x<=290&&performance.now()-loadSince>8000&&!screenReady){retryGraphics();return}
  if(y<60&&x>290){muted=!muted;return}
  if(y<60&&x<105){
  if(S&&state!=='result'){
@@ -1165,7 +1166,11 @@ function frame(time){
   box(0,427,400,373,0,gr(427,373,'#171831','#080e20'))
   txt('전투 화면 확인 중  '+(team.length-waiting.length)+' / '+team.length,200,515,23,gold)
   label(waiting.length?'대기 중 · '+waiting.map(p=>p.name).join(', '):'시작 시각을 맞추고 있어요',200,568,16,650,white,'center',355)
-  txt(S.size===1?'화면 준비가 끝나면 시작해요':'모두 입장하면 함께 시작해요',200,621,16,ice)
+  const progress=raidProgress()
+  if(!progress.done){
+   txt('게임 준비 중 · '+progress.n+'/'+progress.total,200,621,18,ice)
+   if(performance.now()-loadSince>8000&&retryAvailable()){box(110,696,180,48,14,'#354d70');txt('다시 받기',200,720,16,white)}
+  }else txt(S.size===1?'화면 준비가 끝나면 시작해요':'모두 입장하면 함께 시작해요',200,621,16,ice)
   txt('입장 제한 시간  '+max(0,Math.ceil(S.entry.deadline-time))+'초',200,660,14,white)
  }else if(!Z&&r===0&&t<S.start){
  u=0;battle()
@@ -1187,6 +1192,23 @@ function frame(time){
 }
 // Let slow artwork finish without restarting active transfers or gating the controls.
 function available(img){return !!(img?.complete&&img.naturalWidth)}
+const loadSince=performance.now()
+const battleArt=[D,headArt,clawArt,Atex,world]
+function raidProgress(){
+ const team=live(S),total=battleArt.length+team.length
+ let n=battleArt.filter(available).length
+ for(const p of team){
+  const im=skin(p),fallback=heroes[p.id%4]
+  if(available(im)||available(fallback))n++
+  else if((!im||im.complete)&&!fallback.src){fallback.src='p'+(p.id%4)+'.webp';watchArt(fallback)}
+ }
+ return {n,total,done:n===total}
+}
+function retryGraphics(){
+ for(const im of [...battleArt,...heroes]){
+  if(im.src&&im.complete&&!available(im))im.src=im.src.split('?')[0]+'?retry='+Date.now()
+ }
+}
 function watchArt(img){
  const src=img.src
  let retries=0
@@ -1198,7 +1220,10 @@ function watchArt(img){
  img.onerror=retry
  if(img.complete&&!img.naturalWidth)retry()
 }
-for(const img of [D,headArt,clawArt,Atex,world])watchArt(img)
+function retryAvailable(){
+ return [...battleArt,...heroes].some(im=>im.src&&im.complete&&!available(im))
+}
+for(const img of battleArt)watchArt(img)
 const bus=parent.HSMBattleAudio,played=new Set()
 function unlock(){bus?.unlock()}
 document.addEventListener('pointerdown',unlock)
@@ -1245,7 +1270,7 @@ function resolution(){
 function checkState(){
  if(!S||document.hidden||state==='lobby'||state==='result'||pending||working)return
  const now=Date.now()/1000+delta
- let interval=state==='playing'?(me<0?1050:610):1500
+ let interval=S.entry&&!screenReady?1800:state==='playing'?(me<0?1050:610):1500
  if(state==='playing'&&S.lock!==null){
   const left=S.lock+(S.log.at(-1)?.combo?4.5+3.35/.91:4.5)-now
   if(left>.2)interval=me<0?1900:1350
@@ -1277,7 +1302,7 @@ function loop(ms){
  lastFrame=ms
  frame(Date.now()/1000+delta)
  if(!reportedFrame){reportedFrame=true;window.frameElement?.dispatchEvent(new Event('battlepaint'))}
- if(S?.entry&&!screenReady&&me>=0){screenReady=true;lastPoll=0;request('poll')}
+ if(S?.entry&&!screenReady&&me>=0&&raidProgress().done){screenReady=true;lastPoll=0;request('poll')}
  effects()
 }
 setInterval(()=>{if(!document.hidden&&state==='lobby')list()},5500)

@@ -581,7 +581,7 @@ function portrait(path){
   g.imageSmoothingQuality='high'
   g.drawImage(img,0,0,200,200)
   return sprite
- })())
+ })().catch(err=>{portraits.delete(key);throw err}))
  return portraits.get(key)
 }
 function hero(i,x,y,size,hop=0,tilt=0){
@@ -1727,8 +1727,8 @@ function frameLoop(ms){
  requestAnimationFrame(frameLoop)
  if(document.hidden)return
  if(buffered.length&&!pending)drainAnswers()
- if((!game.entry||screenReady||me<0)&&!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
- loadingPoll=true;pollAt=ms+(me<0?720:420);request('poll',game.entry&&me>=0?{screenReady:screenReady&&!exitPrompt}:{})
+ if(!pending&&!loadingPoll&&game.stage==='playing'&&ms>pollAt){
+ loadingPoll=true;pollAt=ms+(game.entry&&!screenReady?1800:me<0?720:420);request('poll',game.entry&&me>=0?{screenReady:screenReady&&!exitPrompt}:{})
  }
  const gap=ms-lastFrame
  // Keep combat responsive even if the backing store is reduced. Carry the
@@ -1761,12 +1761,12 @@ function frameLoop(ms){
   scene();party(game.players,0,null)
   if(warmKind===8){bombTile();warmKind++}
   else if(warmKind>=5&&warmKind<8)fogPatch(warmKind++-5)
-  if(warmKind<5){
+  if(warmKind<5&&U.complete&&U.naturalWidth){
    // Prepare one set of masked limbs per countdown frame, outside the viewport.
    c.save();c.translate(-2000,0)
    try{zombie(0,0,1,0,warmKind++)}catch{simpleArt=true}finally{c.restore()}
   }
-  if(game.entry&&!screenReady&&me>=0&&game.q?.length===5){
+  if(game.entry&&!screenReady&&me>=0&&game.q?.length===5&&warmKind>=9&&artProgress().done){
    c.save();c.translate(-2000,0)
    try{paintQuestion(z,z.B);screenReady=true;pollAt=0}finally{c.restore();panelKey='';visibleTurn=-1}
   }
@@ -1776,9 +1776,10 @@ function frameLoop(ms){
   const total=game.players.filter(v=>!v.out).length
   txt('전투 화면 확인 중  '+(total-waiting.length)+' / '+total,200,480,23,gold)
   fit(waiting.length?'대기 중 · '+waiting.map(v=>v.name).join(', '):'시작 시각을 맞추고 있어요',200,530,360,32,white,17)
-  txt('모두 입장하면 함께 시작해요',200,581,16,ice)
+  const progress=artProgress()
+  txt(progress.done?'모두 입장하면 함께 시작해요':'게임 준비 중 · '+progress.n+'/'+progress.total,200,581,16,ice)
   txt('입장 제한 시간  '+max(0,Math.ceil(game.entry.deadline-now))+'초',200,618,15,white)
-  if(age>5||now>game.entry.deadline-57){box(105,660,190,48,14,'#354d70');txt('화면 다시 불러오기',200,685,16,white)}
+  if(!progress.done&&performance.now()-loadSince>8000&&retryAvailable()){box(105,660,190,48,14,'#354d70');txt('다시 받기',200,685,16,white)}
  }else{
   if(loaded)rally(remaining)
   txt(loaded?'전투 시작까지':'전투 준비 중',200,498,24,gold)
@@ -1857,8 +1858,8 @@ el.addEventListener('pointerdown',e=>{
  if(game.stage==='result'){if(y>720)leaveNow();return}
  if((z.phase!=='rest'||!game.N)&&x>308&&y<58){exitPrompt=true;return}
  if(game.entry){
-  if(y>=660&&y<=708&&x>=105&&x<=295&&(performance.now()-readyAt>5000||game.serverTime+(performance.now()-readyAt)/1000>game.entry.deadline-57)){
-   stopped=true;parent.hsmRaidStart=game;location.reload()
+  if(y>=660&&y<=708&&x>=105&&x<=295&&!screenReady&&performance.now()-loadSince>8000){
+   retryGraphics()
   }
   return
  }
@@ -1892,11 +1893,29 @@ function startGlossary(){
  loadGlossary().catch(()=>{})
 }
 setTimeout(startGlossary,1200)
-// A slow avatar must not delay the first playable question.
-game.players.forEach(async(p,i)=>{
+const loadSince=performance.now(),receiving=new Set()
+function artProgress(){
+ const team=game.players.filter(p=>!p.out)
+ const n=[U,world].filter(img=>img.complete&&img.naturalWidth).length+game.players.filter((p,i)=>!p.out&&heroes[i]).length
+ return {n,total:2+team.length,done:n===2+team.length}
+}
+async function loadPlayer(p,i,attempt=0){
+ if(stopped||heroes[i]||receiving.has(i))return
+ receiving.add(i)
  try{heroes[i]=await portrait(p.image)}
  catch{heroes[i]=await portrait(null).catch(()=>null)}
-})
+ finally{receiving.delete(i)}
+ if(!heroes[i]&&attempt<2)setTimeout(()=>loadPlayer(p,i,attempt+1),1000*(attempt+1))
+}
+function retryAvailable(){
+ return [U,world].some(im=>im.complete&&!im.naturalWidth)||game.players.some((p,i)=>!p.out&&!heroes[i]&&!receiving.has(i))
+}
+function retryGraphics(){
+ if(U.complete&&!U.naturalWidth)prepareArt(U,'z.webp')
+ if(world.complete&&!world.naturalWidth)prepareArt(world,'../raid/world.webp')
+ game.players.forEach((p,i)=>loadPlayer(p,i))
+}
+game.players.forEach((p,i)=>loadPlayer(p,i))
 function prepareArt(img,path){
  let attempts=0
  img.onload=()=>{backdrop=null}
