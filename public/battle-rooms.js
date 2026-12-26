@@ -253,7 +253,7 @@ function openRaid(combat){
  window.hsmRaidClose=(notice)=>{if(zombie&&!combat.N&&combat.me>=0)window.hsmZombiePlayed_?.();if(typeof notice==="string")toast(notice);window.refreshExperienceUi_?.();window.HSMEmblems?.load(true);try{localStorage.removeItem('hsmMonthlyRankingCacheV2')}catch{}closeRaid();signature='';render();refresh(true);};
  
  dialog.addEventListener('cancel',e=>{e.preventDefault();frame.contentWindow?.raidExit?.()});
- frame.src=zombie?'./zombie/index.html?v=313':'./raid/index.html?v=319';frame.allow='autoplay';
+ frame.src=zombie?'./zombie/index.html?v=320':'./raid/index.html?v=319';frame.allow='autoplay';
  dialog.append(frame);installRaidReactions(dialog,frame,zombie,combat);document.body.append(dialog);dialog.showModal();
 }
 let budgetKey='',budgetUntil=0,budgetText='';

@@ -4,7 +4,7 @@
 const key="hsmBattleAudio:v1";
 let prefs={bgm:true,sfx:true};try{const p=JSON.parse(localStorage.getItem(key));for(const k of ['bgm','sfx'])if(typeof p?.[k]==='boolean')prefs[k]=p[k];}catch(_){}
 const modes={solo:'Sprint',castle:'Siege',dragon:'Wyrm',zombie:'Lockdown'};
-const bank={Sprint:'Confirm Combo Miss',Siege:'Cannon Wall Confirm Miss Collapse Shield',Wyrm:'Roar Impact Confirm Claw Breath Tail Shield Warning Miss',Lockdown:'Growl Shot Impact Confirm Miss Upgrade Meteor Warning Shield'};
+const bank={Sprint:'Confirm Combo Miss',Siege:'Cannon Wall Confirm Miss Collapse Shield',Wyrm:'Roar Impact Confirm Claw Breath Tail Shield Warning Miss',Lockdown:'Growl Shot Impact Confirm Miss Upgrade Meteor Warning Shield Fuse Detonate Ritual Raise Dispel Inhale Miasma'};
 const data=new Map(), live=new Set(), recent=new Map();
 let ctx,mode='',song='',silent=false,player=null,previous='',round=-1,seen='',ending='',impact='';
 let resuming=false, warming='', queue=[], decoding=0, sessionReady=false;
@@ -45,8 +45,8 @@ function warm(){
  pump();
 }
 const lead={Combo:.122,Claw:.024,Tail:.016,Breath:.016,Growl:.015,Warning:.016,Meteor:.018,Roar:.03,Wall:.035,Shot:.018,Shield:.018,Cannon:.019,Collapse:.022,Confirm:.016,Miss:.017,Upgrade:.018,Countdown:.022};
-const critical=new Set(['Impact','Shot','Wall','Collapse','Shield','Win','Loss']);
-function fx(n,v=.52,rate=1){
+const critical=new Set(['Detonate','Raise','Miasma','Impact','Shot','Wall','Collapse','Shield','Win','Loss']);
+function fx(n,v=.52,rate=1,offset=0){
  if(!mode||silent||document.hidden||!prefs.sfx||ctx?.state!=='running'||!data.get(n)||live.size>=8)return;
  // Reserve two voices for hits, defense and result cues.
  if(live.size>=6&&!critical.has(n))return;
@@ -55,12 +55,17 @@ function fx(n,v=.52,rate=1){
  recent.set(n,now);
  const a=ctx.createBufferSource(),g=ctx.createGain();
  a.buffer=data.get(n);a.playbackRate.value=rate;g.gain.value=Math.min(.65,v);
- a.connect(g);g.connect(ctx.destination);live.add(a);a.onended=()=>{live.delete(a);a.disconnect();g.disconnect()};a.start(0,lead[n]||0);
+ a.connect(g);g.connect(ctx.destination);live.add(a);a.onended=()=>{live.delete(a);a.disconnect();g.disconnect()};a.start(0,(lead[n]||0)+offset);
  // During rapid defense volleys, fade only the tail of a busy voice.
  if(mode==='Lockdown'&&live.size>=3&&['Confirm','Impact','Shot'].includes(n)&&g.gain.linearRampToValueAtTime){
   const end=ctx.currentTime+(n==='Shot'?.31:.27);
   g.gain.setValueAtTime(g.gain.value,end-.045);
   g.gain.linearRampToValueAtTime(0,end);a.stop(end);
+ }
+ return ()=>{if(!live.has(a))return;
+  const at=ctx.currentTime;
+  g.gain.cancelScheduledValues(at);g.gain.setValueAtTime(g.gain.value,at);
+  g.gain.linearRampToValueAtTime(0,at+.05);a.stop(at+.05)
  }
 }
 function quiet(){for(const a of live)a.stop();live.clear();recent.clear()}

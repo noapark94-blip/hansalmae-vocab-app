@@ -62,6 +62,13 @@ function wave(s){
  let pool=w<1?'0':w<2?'0001':w<3?'0000102':w<5?'00001023':w<10?'0000010122356':'0001010223563'
  z.solo=s.size===1
  z.types=Array.from({length:z.solo?5+2*w:Math.round((10+2*w)*n/4)},()=>Number(pool[Math.floor(Math.random()*pool.length)]))
+ // Introduce each special enemy once before mixing them in later waves.
+ if(w===3)z.types[Math.floor(z.types.length/2)]=5
+ if(w===4)z.types[1]=6
+ if(w>=5&&s.N===0){
+  const chance=Math.min(.14,(w-4)*.007)
+  for(let i=0;i<z.types.length;i++)if(!z.types[i]&&Math.random()<chance)z.types[i]=5
+ }
  if(w%5===4||s.N===w+1){z.types.push(4);if(w===14)z.types.push(4)}
  z.speed=(z.solo?.8:1)*(1+.09*w)*[.82,1,1.14,1.3][s.level]
  z.gap=(z.solo?.96:1)*Math.max(1.2,3.1-.12*w)/[.85,1,1.1,1.2][s.level]
@@ -89,13 +96,25 @@ function spawn(z,k){
  z.B.push({k,id:z.id++,lane,h:life,m:life,d:0,walk:0,slow:0,hit:-4,next:z.time+3.4})
  if(k===4){z.bossMax+=life;z.bossHp+=life;emit(z,'boss')}
 }
-function target(z){return z.B.filter(b=>b.h).sort((a,b)=>b.d-a.d||a.h-b.h)[0]}
+function target(z){
+ let best
+ for(const b of z.B)if(b.h&&(!best||b.d>best.d||b.d===best.d&&b.h<best.h))best=b
+ return best
+}
 function strike(z,b,p,num=1,fx='shot'){
  if(!b?.h)return
  num=Math.min(num,b.h);b.h-=num;b.hit=z.time
  if(b.k===4)z.bossHp-=num
+ if(!b.h&&b.k===6&&b.nearCast&&!b.calls)emit(z,'interrupt',{id:b.id})
  emit(z,fx,{left:b.h,i:p?.i??-1,id:b.id,num,k:b.k,dead:!b.h})
- if(!b.h){b.dead=z.time;z.rem--;z.kills++}
+ if(!b.h){
+  b.dead=z.time;z.rem--;z.kills++
+  if(b.k===5){
+   // Consume the source before visiting neighbours so chains cannot hit it twice.
+   for(const other of z.B)if(other.h&&Math.abs(other.lane-b.lane)<=1&&Math.abs(other.d-b.d)<=.24)
+    strike(z,other,p,1,'blast')
+  }
+ }
 }
 // Keep previews in the private room state. The answer key never goes to the client.
 function preload(s,p,pool){
@@ -170,12 +189,54 @@ export function step(s,user,op,arg,now,pool){
  if(!b.h)continue
  let move=dt*z.speed*(z.time<z.freeze?0:z.time<b.slow?.5:1)
  b.walk+=move;b.d=Math.min(1,b.d+move/[6.1,3.9,6.8,7.2,8,4.9,7][b.k])
- if(b.k===6&&z.time>=b.next&&b.d<1){spawn(z,0);z.total++;z.rem++;b.next=z.time+5}
+ if(b.k===5||b.k===4||b.k===6){
+  if(z.time<z.freeze){
+   b.next+=dt
+   for(const key of ['fuse','gas','vent'])if(b[key]!=null)b[key]+=dt
+   continue
+  }
+  if(b.k===6&&!b.calls){
+   // Only one summon per caster, triggered at close range. It never counts down at range.
+   if(!b.nearCast){
+    if(b.d<.82)continue
+    b.nearCast=true;b.next=z.time+1.2;dirty=true
+   }
+   if(z.time>=b.next){
+    spawn(z,0);const minion=z.B.at(-1)
+    minion.lane=b.lane<2?b.lane+1:b.lane-1
+    minion.d=.28;minion.raised=z.time
+    minion.reinforcement=true
+    z.total++;z.rem++;b.calls=1;b.next=z.time+1.8
+    emit(z,'summon',{id:b.id,child:minion.id,near:true});dirty=true
+   }
+   continue
+  }
+  if(b.k===5){
+   if(b.d<1)continue
+   if(b.fuse==null){b.fuse=z.time+.8;dirty=true}
+   if(z.time+1e-7<b.fuse)continue
+   b.h=0;b.dead=z.time;b.exploded=true;z.rem--
+   z.hp=Math.max(0,z.hp-15);emit(z,'hurt',{n:15,id:b.id});dirty=true
+   if(!z.hp){finish(s);return true}
+   continue
+  }
+  if(b.k===4){
+   if(b.d<.82)continue
+   if(b.gas==null&&z.time>=(b.vent||0)){
+    b.gas=z.time+1.5;b.ticks=0;dirty=true
+   }
+   if(b.gas!=null&&z.time+1e-7>=b.gas+(b.ticks+1)*.5){
+    b.ticks++;z.hp=Math.max(0,z.hp-2);emit(z,'poison',{id:b.id,n:2});dirty=true
+    if(!z.hp){finish(s);return true}
+    if(b.ticks===8){b.vent=z.time+Math.max(1,3-(s.N?0:z.w*.06));delete b.gas}
+   }
+   continue
+  }
+ }
  if(b.d>=1&&z.time>=b.next){
- let n=[2,2,4,5,8,11,2][b.k]+Math.max(0,z.w-10)*2
- z.hp=Math.max(0,z.hp-n);emit(z,'hurt',{n,id:b.id});b.next=z.time+1.8
- if(b.k===5){b.h=0;b.dead=z.time;z.rem--}
- if(!z.hp){finish(s);return true}
+  const n=[5,4,6,10,0,0,2][b.k]
+  z.hp=Math.max(0,z.hp-n);emit(z,'hurt',{n,id:b.id});b.next=z.time+1.8;dirty=true
+  if(!z.hp){finish(s);return true}
  }
  }
  if(z.time<z.buff&&Math.floor(z.time)>Math.floor(prev))for(let x of z.B)strike(z,x,null,1,'fire')
