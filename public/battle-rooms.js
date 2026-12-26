@@ -32,7 +32,7 @@ let timerKey='',timerFraction=1,phaseRefreshKey='';
 const btn=(text,act,cls='',extra='')=>'<button type="button" class="br-btn '+cls+'" data-br="'+act+'" '+extra+'>'+text+'</button>';
 const art=p=>'<img src="'+esc(/^\.\/images\/[\w/.-]+\.(?:png|webp)$/.test(p?.image||'')? (window.hsmEmblemUrl_||String)(p.image):'./images/emblems/title-chick.webp')+'" alt="'+esc(p?.name||'병아리')+'" draggable="false">';
 const waves=s=>s.count?s.count+'웨이브':'∞ 무한'
-const summary=s=>s.game==='zombie'?'좀비 · '+levels[s.level]+' · '+esc(s.title)+' · '+(s.count?'Day '+s.start+'–'+s.end:'DB 전체')+' · '+modes[s.mode]:(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+(s.endless?' · 토벌전':' · '+s.count+'문제');
+const summary=s=>s.game==='zombie'?'좀비 · '+levels[s.level]+' · '+esc(s.title)+' · '+(s.count?'Day '+s.start+'–'+s.end:'DB 전체')+' · '+modes[s.mode]:(s.game==='dragon'?'레이드 · '+levels[s.level]+' · '+modes[s.mode]+' · ':s.game==='castle'?'캐슬 배틀 · ':'')+esc(String(s.title||'단어 대전').replace(/DB$/,''))+(s.game==='dragon'&&s.fullRange?' · 전 범위':'')+(s.kind==='school'?'':' · Day '+esc(s.start)+'–'+esc(s.end))+(s.endless?' · 토벌전':' · '+s.count+'문제');
 function toast(t){let box=$('brToast');if(!box){box=document.createElement('div');box.id='brToast';box.className='br-toast';box.setAttribute('role','status');document.body.appendChild(box);}box.textContent=t;box.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,3500);}
 let selectedGame='all';
 const levels=['쉬움','보통','어려움','지옥'];
@@ -1028,7 +1028,7 @@ async function createForm(editing=null){
  const rematch=editing?.status==='finished';
  catalog=await api('Catalog');
  const heading=editing?(rematch?'조건 변경 후 다시하기':'방 설정'):'새 대전방 만들기';
- sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option><option value="zombie">좀비</option></select></label><label>난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
+ sheet(heading,'<form id="brCreateForm" autocomplete="off"><label>대전 방식<select id="brGame"><option value="solo">개인전</option><option value="castle">캐슬 배틀</option><option value="dragon">레이드</option><option value="zombie">좀비</option></select></label><label>난이도<select id="brLevel">'+levels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label><label>팀 배정 방식<select id="brTeamMode"><option value="host">방장 지정</option><option value="free">자유 팀 선택</option><option value="random">랜덤 배정</option></select></label><label>방 이름<input id="brTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="같이 단어 한 판 할까요?"></label><div class="br-form-row"><label>최대 인원<select id="brCapacity">'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===8?'selected':'')+'>'+n+'명</option>').join('')+'</select></label><label>문제 수<select id="brCount">'+[10,20,30].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><label>단어장<select id="brSource">'+catalog.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select></label><div id="brRaidRange" hidden aria-live="polite" style="color:#294581;font-weight:700;font-size:14px"></div><div class="br-form-row" id="brDays"><label>시작 Day<select id="brStart"></select></label><label>마지막 Day<select id="brEnd"></select></label></div><div class="br-form-row"><label>문제 유형<select id="brMode">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>문제당 시간<select id="brSeconds">'+[10,15,20].map(n=>'<option value="'+n+'">'+n+'초</option>').join('')+'</select></label></div><label>비밀번호 <small>선택 · 비워 두면 공개방</small><input id="brPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="친구끼리만 모이고 싶을 때"></label><p class="br-form-note">정원만큼 단상이 생겨요. 2명 이상 준비되면 시작할 수 있어요.</p>'+btn('방 만들고 친구 기다리기','save','br-primary','type="submit"')+'</form>');const sync=()=>{const source=catalog.find(s=>s.id===$('brSource').value),days=source?.days||[1];$('brDays').hidden=source?.kind==='school';for(const id of ['brStart','brEnd'])$(id).innerHTML=days.map(d=>'<option value="'+d+'">Day '+d+'</option>').join('');};$('brSource').onchange=sync;
  if(editing){
    const form=$('brCreateForm');
    form.dataset.roomId=editing.id;
@@ -1063,7 +1063,7 @@ async function createForm(editing=null){
    form.querySelector('[data-br="save"]').textContent=rematch?'다음 대기실 열기':'설정 저장';
  }
  const mode=$('brGame'),count=$('brCount'),cap=$('brCapacity'),form=$('brCreateForm'),note=form.querySelector('.br-form-note'),normalNote=note.textContent
- let initial=true,prior='normal'
+ let initial=true,prior='normal',manualRange=null
  function updateZombie(){
   const z=mode.value==='zombie',book=catalog.find(x=>x.id===$('brSource').value)
   const kind=z?'zombie':mode.value==='dragon'?'dragon':'normal'
@@ -1084,7 +1084,21 @@ async function createForm(editing=null){
   }
   initial=false
   const days=book?.days||[],all=z&&count.value==='0'
-  $('brDays').hidden=all||book?.kind==='school'
+  const fullRaid=kind==='dragon'&&+$('brLevel').value>=2
+  const label=$('brRaidRange'),start=$('brStart'),end=$('brEnd')
+  $('brDays').hidden=all||fullRaid||book?.kind==='school'
+  label.hidden=!fullRaid
+  if(fullRaid&&book&&days.length){
+   if(manualRange?.id!==book.id)manualRange={id:book.id,start:start.value,end:end.value}
+   start.value=days[0];end.value=days.at(-1)
+   label.textContent='선택한 단어장 전 범위 고정'+(book.kind==='school'?'':' · Day '+days[0]+'–'+days.at(-1))
+  }else if(manualRange){
+   if(manualRange.id===book?.id){
+    start.value=manualRange.start;end.value=manualRange.end
+    start._drawChoices();end._drawChoices()
+   }
+   manualRange=null
+  }
   note.textContent=normalNote
   let help=form.querySelector('.br-guide')
   if(!help){help=document.createElement('details');help.className='br-guide reward-help';note.after(help)}
@@ -1260,3 +1274,4 @@ window.addEventListener('online',()=>{lastPoll=0;refresh(true);});
 window.addEventListener('offline',()=>{connectionLost=true;updateRecovery();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+

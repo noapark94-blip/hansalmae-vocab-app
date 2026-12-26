@@ -291,6 +291,15 @@ export async function dragon(db,uid,p,rpc){
    return [{id:s.id,stage:s.stage,title:s.title,size:s.size,n:live(s).length,level:s.level,N:s.nq,joined,watch:s.watch.length,watching,host:profile(s.players[0]),settings:s.settings,locked:!!s.locked}]
   })
  }
+ async function raidDeck(source,school,fromDay,toDay,size,full){
+  const rows=[]
+  for(let offset=0;full||offset<20000;offset+=1000){
+   let q=db.from(school?'school_vocab_words':'words').select('word,meaning').eq(school?'book_id':'word_set_id',source)
+   if(!school)q=q.gte('day',fromDay).lte('day',toDay)
+   const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
+  }
+  return deck(rows,0,size)
+ }
  async function configure(old){
   let {size,level,N,limit,source,fromDay,toDay,mode='engToKor'}=p
   const isZ=old?old.settings.game==='zombie':p.game==='zombie'
@@ -300,20 +309,16 @@ export async function dragon(db,uid,p,rpc){
   const book=(await catalog(uid)).find(x=>x.id===source)
   const school=book?.kind==='school'
   if(isZ)zombie.validate(book,fromDay,toDay,N,size)
+  const full=!isZ&&level>=2
+  if(full&&book){fromDay=book.days[0];toDay=book.days.at(-1)}
   if(school)fromDay=toDay=1
   if(!book||!book.days.includes(fromDay)||!book.days.includes(toDay)||fromDay>toDay)fail('단어장과 Day를 확인해주세요.')
   const title=String(p.title??('드래곤 레이드 · '+book.title)).trim()
   if(!title||title.length>40)fail('방 이름을 1~40자로 입력해주세요.')
-  const rows=[]
-  if(!isZ)
-  for(let offset=0;offset<20000;offset+=1000){
-   let q=db.from(school?'school_vocab_words':'words').select('word,meaning').eq(school?'book_id':'word_set_id',source)
-   if(!school)q=q.gte('day',fromDay).lte('day',toDay)
-   const batch=check(await q.order('id').range(offset,offset+999));rows.push(...batch);if(batch.length<1000)break
-  }
-  const settings={game:isZ?'zombie':'dragon',level,mode,...(isZ?{count:N}:{count:0,endless:true}),seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
+  const pool=isZ?null:await raidDeck(source,school,fromDay,toDay,size,full)
+  const settings={game:isZ?'zombie':'dragon',level,mode,...(full?{fullRange:true}:{}),...(isZ?{count:N}:{count:0,endless:true}),seconds:limit,source,title:book.title,kind:book.kind,start:fromDay,end:toDay}
   const secret=p.clearPassword?null:password?await secretFor(password):old?.secret
-  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool:isZ?null:deck(rows,0,size)}
+  return {title,source,fromDay,toDay,settings,size,level,N,limit,secret,locked:!!secret,pool}
  }
  if(op==='create'){
   const cfg=await configure(),host=await person()
@@ -343,7 +348,19 @@ export async function dragon(db,uid,p,rpc){
   if(s.stage==='room'&&host&&(op==='edit'||op==='start')){
    const cfg=op==='edit'?await configure(s):s
    const people=[...s.players.map(x=>x.uid),...s.watch]
-   if(!(await Promise.all(people.map(async id=>(await catalog(id)).some(b=>b.id===cfg.source)))).every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
+   const books=await Promise.all(people.map(async id=>(await catalog(id)).find(b=>b.id===cfg.source)))
+   if(!books.every(Boolean))fail('모두에게 배정된 단어장을 선택해주세요.')
+   // Upgrade waiting rooms created before full-book raids, without changing live battles.
+   if(!isZ&&op==='start'&&s.level>=2){
+    const book=books[0],school=book.kind==='school'
+    const first=school?1:book.days[0],last=school?1:book.days.at(-1)
+    if(first==null||last==null)fail('출제 가능한 단어장이 없어요.')
+    if(!s.settings.fullRange||s.fromDay!==first||s.toDay!==last){
+     s.pool=await raidDeck(s.source,school,first,last,s.size,true)
+     s.fromDay=first;s.toDay=last
+     Object.assign(s.settings,{start:first,end:last,fullRange:true})
+    }
+   }
    if(isZ&&op==='start'){
     const book=(await catalog(uid)).find(x=>x.id===s.source)
     zombie.validate(book,s.fromDay,s.toDay,s.N,s.size)
