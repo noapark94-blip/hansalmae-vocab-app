@@ -55,6 +55,11 @@
  #zrPanel .zrPlayer b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:#1b2946;font-weight:700}
  #zrPanel .zrPlayer.self b{color:#224bb4;text-decoration:underline;text-underline-offset:3px}
  #zrPanel .zrPlayer img{display:block;flex:none;width:24px;height:24px;object-fit:contain;max-width:none}
+ #zrPanel .zrBadges,#zrDetail .zrBadges{display:flex;grid-column:1/-1;gap:5px;flex-wrap:wrap;min-width:0}
+ #zrDetail .zrBadges{justify-content:center;font-size:13px}
+ #zrPanel .zrBadges{font-size:11.5px}
+ #zrPanel .zrBadges span,#zrDetail .zrBadges span{padding:3px 8px;line-height:1.4;background:#e4edff;color:#254987;border-radius:8px;font-weight:700;overflow-wrap:anywhere}
+ #zrPanel .zrBadges span+span,#zrDetail .zrBadges span+span{background:#fff0d6;color:#854606}
  #zrPanel .zrMetric{grid-column:1/-1;font-size:11.5px;color:#5e6b83;line-height:1.45}
  #zrPanel .zrScore{font-size:11px;color:#60718d;text-align:center}
  #zrPanel .zrScore b{overflow-wrap:anywhere;display:block;font-size:21px;color:#20366d;line-height:1.25}
@@ -83,15 +88,21 @@
  for(const el of [root,detail])el.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.getAttribute('src')!==fallback)e.target.src=fallback},true);
  const kind=()=>seats===1?'개인':seats+'인 파티',period=()=>weekly?'이번 주':'역대';
  const short=b=>b.title.replace(/단어\s*DB$/i,'');
+ const levels=['쉬움','보통','어려움','지옥'];
+ const difficulty=r=>Number.isInteger(r.difficulty)&&levels[r.difficulty]||'난이도 미기록';
+ function badges(r){
+  const book=short(books.find(b=>b.id===source));
+  return '<span class="zrBadges"><span>'+esc(book)+'</span><span>'+difficulty(r)+'</span></span>';
+ }
  function openRow(r){
   if(!r||owner!==who())return;
   const stats=[['웨이브',r.waves],['총 정답',r.correct],['정답률',r.accuracy+'%']];
-  detail.innerHTML='<small>'+period()+' · '+kind()+' · '+esc(r.played)+'</small><strong id="zrName">'+r.rank+'위 전투 기록</strong><div class="zrMembers">'+r.members.map((m,i)=>'<div>'+avatar(m,i)+'<b>'+esc(m.name)+(m.me?' (나)':'')+'</b>'+m.correct+' / '+m.attempts+' 정답<br>정답률 '+(100*m.correct/m.attempts).toFixed(1)+'%'+(seats>1?'<br>팀 정답 기여도 '+(r.correct?(100*m.correct/r.correct).toFixed(1)+'%':'–'):'')+'</div>').join('')+'</div><div class="zrStats">'+stats.map(([n,v])=>'<div>'+n+'<b>'+v+'</b></div>').join('')+'</div><button type="button" data-hsm-icon-ready="1">닫기</button>';
+  detail.innerHTML='<small>'+period()+' · '+kind()+' · '+esc(r.played)+'</small><strong id="zrName">'+r.rank+'위 전투 기록</strong>'+badges(r)+'<div class="zrMembers">'+r.members.map((m,i)=>'<div>'+avatar(m,i)+'<b>'+esc(m.name)+(m.me?' (나)':'')+'</b>'+m.correct+' / '+m.attempts+' 정답<br>정답률 '+(100*m.correct/m.attempts).toFixed(1)+'%'+(seats>1?'<br>팀 정답 기여도 '+(r.correct?(100*m.correct/r.correct).toFixed(1)+'%':'–'):'')+'</div>').join('')+'</div><div class="zrStats">'+stats.map(([n,v])=>'<div>'+n+'<b>'+v+'</b></div>').join('')+'</div><button type="button" data-hsm-icon-ready="1">닫기</button>';
   detail.setAttribute('aria-labelledby','zrName');detail.querySelector('button').onclick=()=>detail.close();detail.showModal();
  }
  function row(r,i){
   const members=r.members.map((m,j)=>'<span class="zrPlayer '+(m.me?'self':'')+'">'+avatar(m,j)+'<b>'+esc(m.name)+'</b></span>').join('');
-  return '<button type="button" data-hsm-icon-ready="1" data-row="'+i+'" class="zrRow '+(r.mine?'mine':'')+'"><span class="zrPlace '+(r.rank===1?'zrFirst':'')+'">'+r.rank+'위</span><span class="zrTeam">'+members+'<span class="zrMetric">'+(r.mine?(seats===1?'나':'우리 팀')+' · ':'')+'정답 '+r.correct+'개 · '+r.accuracy+'%</span></span><span class="zrScore"><b>'+r.waves+'</b>웨이브</span></button>';
+  return '<button type="button" data-hsm-icon-ready="1" data-row="'+i+'" class="zrRow '+(r.mine?'mine':'')+'"><span class="zrPlace '+(r.rank===1?'zrFirst':'')+'">'+r.rank+'위</span><span class="zrTeam">'+badges(r)+members+'<span class="zrMetric">'+(r.mine?(seats===1?'나':'우리 팀')+' · ':'')+'정답 '+r.correct+'개 · '+r.accuracy+'%</span></span><span class="zrScore"><b>'+r.waves+'</b>웨이브</span></button>';
  }
  function group(title,items,cls=''){return '<div class="zrGroup '+cls+'" role="group" aria-label="'+title+'">'+items.join('')+'</div>'}
  function controls(){
@@ -105,7 +116,7 @@
   rows=data.rows;
   const best=rows.find(r=>r.mine),last=data.recent;
   const book=esc(short(books.find(b=>b.id===source)));
-  $('#zrBest').innerHTML='<small>'+book+' · '+kind()+' · '+period()+' 내 최고 기록</small><b>'+(best?best.waves+' 웨이브　'+best.rank+'위':'무한 웨이브')+'</b><small>'+(best?(seats>1?'팀 ':'')+'정답 '+best.correct+'개 · 정답률 '+best.accuracy+'%':last?'내 기록의 집계 상태를 확인하세요.':'아직 내 순위가 없어요.')+'</small>';
+  $('#zrBest').innerHTML='<small>'+book+(best?' · '+difficulty(best):'')+' · '+kind()+' · '+period()+' 내 최고 기록</small><b>'+(best?best.waves+' 웨이브　'+best.rank+'위':'무한 웨이브')+'</b><small>'+(best?(seats>1?'팀 ':'')+'정답 '+best.correct+'개 · 정답률 '+best.accuracy+'%':last?'내 기록의 집계 상태를 확인하세요.':'아직 내 순위가 없어요.')+'</small>';
   let notice='';
   if(last){
    const msg=last.state==='review'?'기록 확인 중이거나 순위 집계에서 제외됐어요.':last.state==='partial'?'참여 기록이 '+last.participants+'/'+seats+'명만 확인돼 파티 순위에 반영되지 않았어요.':last.teamWaves<last.waves?'함께 깬 '+last.teamWaves+'웨이브까지 파티 기록에 반영돼요.':'';
