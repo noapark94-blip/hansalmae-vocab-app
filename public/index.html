@@ -16531,7 +16531,8 @@ window.hsmEmblemUrl_=function(path){
     }
   };
 
-  window.hsmLauncherOpenFeature_ = function (feature,game) {
+  window.hsmLauncherOpenFeature_ = function (feature) {
+    const game = arguments[1];
     const actions = {
       test: window.showTestHome,
       vocab: window.showVocabHome,
