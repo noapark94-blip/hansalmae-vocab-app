@@ -6027,6 +6027,17 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
         </div>
 
         <style>
+#mainApp #dailyRewards{padding:0 15px}
+#mainApp #dailyRewards[open]{padding-bottom:10px}
+#mainApp #dailyRewards>summary.dr-top{display:flex;align-items:center;justify-content:flex-start;list-style:none;min-height:50px;gap:8px;flex-wrap:nowrap;margin:0 -15px;padding:8px 15px;font-weight:500;color:#292650;border-radius:inherit;touch-action:manipulation}
+#dailyRewards>.dr-top::-webkit-details-marker{display:none}
+#dailyRewards>.dr-top strong{flex:none}
+#dailyRewards>.dr-top span{margin-left:auto;text-align:right;line-height:1.35}
+#dailyRewards>.dr-top::after{content:"";width:8px;height:8px;flex:none;border:solid #5944c6;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px 0 4px}
+#dailyRewards[open]>.dr-top::after{transform:translateY(2px) rotate(225deg)}
+#dailyRewards>.dr-top:focus-visible{outline:3px solid #9382e3;outline-offset:2px}
+#dailyRewards[open] #dailyValues>div:first-child .dr-line{margin-top:0}
+@media(max-width:355px){#dailyRewards>.dr-top span{font-size:11px}#dailyRewards>.dr-top strong{font-size:15px}}
 #dailyRewards{margin:12px 0 16px;padding:15px 16px 10px;border:1px solid #dfe6f1;border-radius:18px;background:#f7f9fd;color:#24345e;text-align:left;font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 #dailyRewards .dr-top,#dailyRewards .dr-line{display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
 #dailyRewards .dr-top strong{font-size:16px}
@@ -6046,8 +6057,8 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
 .reward-help th{color:#283d6e}
 .reward-help b{color:#203c72}
 </style>
-<section id="dailyRewards" aria-label="오늘의 보상">
- <div class="dr-top"><strong>오늘의 보상</strong><span>한국 시간 자정에 초기화</span></div>
+<details id="dailyRewards">
+ <summary class="dr-top"><strong>오늘의 보상</strong><span>한국 시간 자정에 초기화</span></summary>
  <div id="dailyValues" aria-live="polite">보상 내역을 확인하고 있어요.</div>
  <details class="ranking-rule reward-help"><summary>경험치와 포인트는 어떻게 쌓이나요?</summary>
  <p><b>XP</b>는 레벨을 올리는 경험치예요. <b>P</b>는 이번 달 랭킹에 반영되는 포인트예요. 위 막대는 오늘 한도에서 받은 비율을 보여줘요.</p>
@@ -6083,7 +6094,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
  <p>한 판 최대 200 XP·15P예요. 중도 퇴장하면 보상이 없어요.</p>
  </div></details>
  </details>
-</section>
+</details>
         <div class="ranking-tabs" role="group" aria-label="랭킹 부문">
           <button
             id="middleRankingButton"
@@ -10427,6 +10438,7 @@ body.hsm-launcher-open #mainApp > :not(#hsmLauncherHome){display:none!important}
     });
 
     function showRankingHome() {
+      document.querySelectorAll('#dailyRewards[open], #dailyRewards details[open]').forEach(panel => { panel.open = false; });
       hideExtraStudyScreens();
       document
         .getElementById('wrongNotebookScreen')
