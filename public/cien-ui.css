@@ -269,3 +269,48 @@ body dialog.hsm-app-dialog button[data-accept],body dialog.hsm-app-dialog[data-e
 body dialog.hsm-app-dialog button[data-accept].is-danger,body dialog.hsm-app-dialog[data-exam-exit] button[data-accept]{color:#a23653;background:#fff4f6;border:1px solid #f4d1da}
 body dialog.hsm-app-dialog button:focus-visible{outline:3px solid #9881ec!important;outline-offset:2px}
 body dialog.hsm-app-dialog button:active{filter:brightness(.93)}
+
+
+/* 대전방 생성·설정 폼의 보상 안내와 실행 버튼 */
+.br-overlay #brCreateForm details.br-guide {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin:12px 0 16px!important;
+  padding:0;
+  background:#fff;
+  border:1px solid #ded9f2;
+  border-radius:13px;
+  color:#433e62;
+  overflow-wrap:anywhere;
+}
+.br-overlay #brCreateForm details.br-guide > summary {
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  list-style:none;
+  font-size:14px;
+  line-height:1.45;
+  font-weight:700;
+  min-height:46px;
+  padding:11px 15px!important;
+  margin:0;
+  box-sizing:border-box;
+  background:transparent;
+  border:0!important;
+  cursor:pointer;
+  color:#433e62;
+}
+.br-overlay #brCreateForm .br-guide > summary::-webkit-details-marker{display:none}
+.br-overlay #brCreateForm .br-guide > summary::after {
+  content:"";width:8px;height:8px;flex:none;margin:0 2px 3px 0;
+  border:solid #614ec0;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+.br-overlay #brCreateForm .br-guide[open] > summary::after{transform:rotate(225deg);margin:3px 2px 0 0}
+.br-overlay #brCreateForm .br-guide > summary:focus-visible{outline:3px solid #9d8deb;outline-offset:2px}
+.br-overlay #brCreateForm details.br-guide[open]{padding-bottom:12px}
+.br-overlay #brCreateForm details.br-guide[open] > summary{border-bottom:1px solid #eeeaf8!important;border-radius:12px 12px 0 0;margin-bottom:10px}
+.br-overlay #brCreateForm details.br-guide > :not(summary){margin-inline:14px;max-width:calc(100% - 28px);line-height:1.65}
+.br-overlay #brCreateForm details.br-guide > :last-child:not(summary){margin-bottom:0}
+.br-overlay #brCreateForm .br-guide + [data-br="save"]{position:static;margin-top:0!important}
