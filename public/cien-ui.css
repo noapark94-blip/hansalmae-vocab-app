@@ -197,7 +197,6 @@ body.hsm-student-app-open{background:linear-gradient(165deg,#f1edff,#f9f9ff 45%,
 #mainApp .smart-review-reason{background:#fff3d1!important;color:#7c510b!important;border-radius:13px;padding:5px 9px}
 #mainApp #myPageScreen .learning-shortcuts .learning-shortcut{border:1px solid #e7e2f5!important;border-radius:18px!important;background:linear-gradient(110deg,#faf8ff,#fff)!important;box-shadow:0 3px 8px #382d6306!important}
 #mainApp #myPageScreen .learning-shortcut .shortcut-count{color:#6450b5!important}
-#mainApp #myPageScreen #myExperienceCard,#mainApp #myEmblemCard,#mainApp #hsmMyEmblemCard{border:1px solid #e5defb!important;border-radius:21px!important;background:linear-gradient(120deg,#fff9e7,#f3efff 68%,#ece6ff)!important}
 #mainApp #myExperienceProgress{background:linear-gradient(90deg,#523dbc,#a588ff)!important}
 #mainApp #rankingScreen #zrModes{display:grid!important;grid-template-columns:1.2fr 1fr;gap:5px;padding:5px;border:0!important;border-radius:18px;background:var(--tint);margin:0 0 12px}
 #mainApp #rankingScreen #zrModes button{display:flex!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:10px 1px!important;font-size:clamp(12px,3.6vw,17px)!important;color:#625b79;border:0!important;border-radius:14px!important;margin:0;min-width:0;width:100%;letter-spacing:-.055em}
@@ -230,3 +229,43 @@ body #mainApp .topbar #loggedInStudent{font-size:12px!important}
 #mainApp #testScreen .question-info{padding-top:6px}
 #mainApp #rankingList .ci-award:focus-visible, #mainApp .hsm-launcher-tile:focus-visible{outline:3px solid #7b61da;outline-offset:2px}
 #mainApp .card h2:has(.ci-section-icon) > .section-icon{display:none!important}
+
+/* My learning – home retains the battle launcher. */
+#mainApp #myPageScreen .learning-shortcuts #fbShortcut{display:none!important}
+#mainApp #myPageScreen .my-growth-panel{
+  grid-template-columns:clamp(84px,29%,124px) minmax(0,1fr);align-items:stretch;
+  gap:clamp(10px,4vw,22px);padding:14px clamp(10px,4vw,22px) 6px;
+  background:radial-gradient(circle at 15% 35%,#fff3ce,transparent 34%),linear-gradient(112deg,#fffdf9,#f1edff);
+  border:1px solid #e3dcf8;border-radius:22px
+}
+#mainApp #myPageScreen .my-growth-panel #myExperienceCard{display:flex;flex-direction:column;justify-content:center;padding-top:8px!important}
+#mainApp #myPageScreen .my-growth-panel .experience-head{align-items:center;gap:4px 8px;margin:auto 0 12px}
+#mainApp #myPageScreen .my-growth-panel .experience-level{font-size:clamp(23px,7vw,32px);line-height:1.2;color:#392d74}
+#mainApp #myPageScreen .my-growth-panel .experience-title{font-size:12px;color:#59469c;font-weight:700;word-break:keep-all}
+#mainApp #myPageScreen .my-growth-panel .experience-progress-wrap{height:8px;background:#dfdaf1}
+#mainApp #myPageScreen .my-growth-panel .experience-meta{font-size:12px;color:#595174;word-break:keep-all}
+#mainApp #myPageScreen .my-growth-panel .hsm-emblem-current{height:100%;justify-content:flex-end}
+#mainApp #myPageScreen .my-growth-panel .hsm-emblem-current-name{color:#645979;font-size:11px;word-break:keep-all}
+#mainApp #myPageScreen .my-growth-panel :is(.experience-card-guide,.hsm-emblem-open){color:#563caa!important;font-size:12px!important;font-weight:700;min-height:44px;margin:0;padding:0!important}
+#mainApp #myPageScreen .my-growth-panel .experience-card-guide{margin-top:auto}
+#mainApp #myPageScreen .my-summary-label{color:#706985}
+#mainApp #myPageScreen .my-summary-value{color:#342e59}
+@media(max-width:360px){
+  #mainApp #myPageScreen .my-growth-panel{padding-inline:9px;gap:8px}
+  #mainApp #myPageScreen .my-summary{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+  #mainApp #myPageScreen .my-summary-card:nth-child(3)::before{display:none}
+}
+
+/* Shared notices, confirmations and input dialogs */
+body dialog.hsm-app-dialog{width:min(390px,calc(100% - 32px));padding:clamp(17px,5vw,24px);border:1px solid #ebe6fc;border-radius:24px;background:linear-gradient(160deg,#f5f1ff,#fff 58%);box-shadow:0 20px 65px #21154b33}
+body dialog.hsm-app-dialog::backdrop{background:#1e173e70;backdrop-filter:blur(4px)}
+body dialog.hsm-app-dialog .hsm-dialog-mark{display:block;float:left;width:42px;height:42px;margin:0 12px 0 0;border-radius:14px;background:#c1affa url("./icon-chick-192.png") center/cover;font-size:0}
+body dialog.hsm-app-dialog h2{display:flex;align-items:center;width:auto;min-height:42px;color:#28204e;font-size:clamp(17px,5vw,20px);line-height:1.35}
+body dialog.hsm-app-dialog .hsm-dialog-message{clear:both;margin-top:15px;color:#59546e;font-size:15px;line-height:1.58}
+body dialog.hsm-app-dialog input{border-radius:14px;border-color:#dad4ef}
+body dialog.hsm-app-dialog button{min-height:48px;padding:11px 8px;border-radius:15px;font-size:15px;font-weight:700}
+body dialog.hsm-app-dialog button[data-cancel]{background:#f1eefe;color:#52418b}
+body dialog.hsm-app-dialog button[data-accept],body dialog.hsm-app-dialog[data-exam-exit] button[data-cancel]{background:linear-gradient(115deg,#7052de,#563abd);color:white}
+body dialog.hsm-app-dialog button[data-accept].is-danger,body dialog.hsm-app-dialog[data-exam-exit] button[data-accept]{color:#a23653;background:#fff4f6;border:1px solid #f4d1da}
+body dialog.hsm-app-dialog button:focus-visible{outline:3px solid #9881ec!important;outline-offset:2px}
+body dialog.hsm-app-dialog button:active{filter:brightness(.93)}
