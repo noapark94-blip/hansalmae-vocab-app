@@ -109,4 +109,23 @@ assert.ok(grid.querySelector('.edition-tag'));
 w.HSMEmblems.filter('all');
 await loadGift(false);
 assert.doesNotMatch(grid.textContent,/루돌삐/);
+const truck={emblemId:'achievement_last_survivor',emblemName:'최후의 생존자',imagePath:'./images/emblems/achievement-last-survivor.png'};
+const motion='./images/emblems/achievement-last-survivor.webp?v=motion335';
+const bytes=readFileSync(new URL('../public/'+motion.split('?')[0],import.meta.url),'latin1');
+assert.ok(bytes.includes('ANIM'));assert.equal(bytes.split('ANMF').length-1,100);
+for (const owned of [false,true]){
+ const e={...truck,owned,equipped:owned};
+ const request=w.HSMEmblems.load(true);
+ pending.at(-1).ok({success:true,emblems:[e],equippedEmblem:owned?e:null});
+ await request;
+ w.HSMEmblems.filter('all');
+ assert.equal(grid.querySelector('.collection-tile img').getAttribute('src'),motion);
+ if(owned)assert.equal(w.document.getElementById('hsmHomeEmblemImage').getAttribute('src'),motion);
+ w.HSMEmblems.showDetail(e.emblemId);
+ assert.equal(w.document.querySelector('.collection-detail-image').getAttribute('src'),motion);
+ assert.equal(w.document.querySelector('.collection-detail-action').disabled,true);
+}
+assert.equal(w.hsmEmblemUrl_(motion),motion);
+w.matchMedia=()=>({matches:true});
+assert.match(w.hsmEmblemUrl_(truck.imagePath),/intro\//);
 dom.window.close();console.log('PASS collection filters, locked details, equip failure/retry, duplicate guard and modal state');

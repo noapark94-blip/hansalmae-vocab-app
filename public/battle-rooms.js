@@ -814,7 +814,9 @@ function resetEntrances(){
 }
 function playEntrance(button,key,delay){
  const festive=key==='event-christmas';
- const columns=festive?15:6, frames=festive?180:36, size=festive?128:160;
+ const truck=key==='achievement-last-survivor';
+ if(truck && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const columns=festive||truck?15:6, frames=truck?75:festive?180:36, size=truck?144:festive?128:160;
  const sheet=new Image();sheet.fetchPriority='low';
  let canvas,frame,timeout,done=false;
  function stop(){
@@ -840,7 +842,7 @@ function playEntrance(button,key,delay){
 
    const ctx=canvas.getContext('2d');
    if(!ctx)return stop();
-   const duration=festive?6000:key==='achievement-conqueror'?3000:2400;
+   const duration=truck?5000:festive?6000:key==='achievement-conqueror'?3000:2400;
    let start,last=-1;
    function draw(now){
     if(done||!visible()||!button.isConnected||document.hidden)return stop();
@@ -863,7 +865,7 @@ function playEntrance(button,key,delay){
  };
  timeout=setTimeout(()=>{
   if(!button.isConnected||document.hidden||!visible())return stop();
-  timeout=setTimeout(stop,festive?8000:3000);
+  timeout=setTimeout(stop,festive||truck?8000:3000);
   sheet.src='./images/emblems/entrance/'+key+'.webp'+(key==='event-christmas'?'?v=seam278':['achievement-wrong-hunter','achievement-conqueror','achievement-battle-chick','title-slayer'].includes(key)?'?v=matte274':'');
  },delay);
 }
