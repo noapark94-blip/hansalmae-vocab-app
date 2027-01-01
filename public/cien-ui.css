@@ -160,3 +160,73 @@ svg.ci-glyph{pointer-events:none;flex-shrink:0;vertical-align:middle;stroke:none
 #mainApp #zrModes button[aria-pressed=true]{color:#5743bd;border-color:#5743bd}
 #mainApp #zrMonthly .ranking-rule{background:#f5f3ff;border-radius:14px}
 #mainApp .hsm-study-heading svg.ci-glyph{width:25px!important;height:25px!important}
+
+/* CIEN • shared student palette */
+#mainApp,#hsmSchoolStudentPage,#hsmSchoolContentPage,#zrDetail{--grape:#5942c2;--deep:#302757;--tint:#f1eeff;--border:#e3def6;--ink:#252349;--muted:#64617c;--paper:#faf9ff}
+body.hsm-student-app-open{background:linear-gradient(165deg,#f1edff,#f9f9ff 45%,#efeffa) fixed!important}
+#mainApp .topbar{background:#fffefffa!important;border:1px solid var(--border)!important;box-shadow:0 6px 18px #47368408!important}
+#mainApp .topbar #hsmGlobalBackButton{background:var(--tint)!important;color:#5b42ae!important;border:0!important;border-radius:14px!important}
+#mainApp .topbar-title>span:first-of-type{color:var(--ink)!important;letter-spacing:-.05em}
+#mainApp .topbar #loggedInExperience{color:var(--grape)!important}
+#mainApp > .card:not(.br-root),body #hsmSchoolStudentPage .hsm-school-card,body #hsmSchoolContentPage .hsm-ct-card{border-radius:24px!important;background:#fff!important;border:1px solid var(--border)!important;box-shadow:0 9px 24px #392c7508!important}
+#mainApp>.card:before,#mainApp #testScreen.card:before,#mainApp #resultScreen.card:before{display:none!important}
+#mainApp > .card h2,#mainApp .my-section-title{color:var(--ink)!important;letter-spacing:-.045em!important}
+#mainApp .card .subtitle{color:var(--muted);line-height:1.55}
+#mainApp .ci-section-icon{display:inline-grid;vertical-align:middle;place-items:center;width:38px;height:38px;background:var(--tint);border-radius:13px;margin-right:9px;flex:none}
+#mainApp .ci-section-icon svg{width:29px!important;height:29px!important}
+#mainApp > .card h2:has(.ci-section-icon){display:flex;align-items:center;gap:0!important;flex-wrap:wrap}
+#mainApp > .card h2:has(.ci-section-icon)>.hsm-ui-icon{display:none!important}
+#mainApp :is(#startScreen,#vocabScreen,#wrongTestSetupScreen,#personalTestSetupScreen) :is(.hsm-setup-choices,.hsm-wrong-counts) button,#mainApp #startScreen .hsm-day-trigger,#mainApp #vocabScreen .hsm-day-trigger{border-radius:13px!important;border-color:var(--border)!important}
+#mainApp #startScreen .hsm-setup-choices button[aria-pressed=true],#mainApp #vocabScreen .hsm-setup-choices button[aria-pressed=true],#mainApp .hsm-wrong-counts button[aria-pressed=true],#mainApp #zrMonthly .ranking-tabs .ranking-tab.active,#mainApp #wrongNotebookScreen .wrong-note-filter button.active{background:var(--grape)!important;color:white!important;border-color:var(--grape)!important;box-shadow:0 3px 7px #4e38961c!important}
+#mainApp #startScreen #hsmSetupSummary{background:var(--paper);color:var(--grape);padding:10px;border-radius:14px;font-weight:650}
+#mainApp :is(#startButton,#smartReviewStartButton,#personalTestButton,#wrongTestOpenButton,#teacherExamList .teacher-exam-actions button,#resultScreen>button,#zrDetail button):enabled,body #hsmSchoolStudentPage :is(.hsm-school-primary,#hsmSchoolTestButton,#hsmSchoolStartNow),body #hsmSchoolContentPage .hsm-ct-primary,body #zrDetail>button{background:linear-gradient(120deg,#654add,#5136b0)!important;border:0!important;border-radius:15px!important;box-shadow:0 3px 0 #3c2b87!important;color:white!important;font-weight:750!important}
+#mainApp #testScreen .progress-wrap{height:9px!important;border-radius:20px;background:#eeeafc}
+#mainApp #testScreen #questionText{font-weight:850!important;color:var(--ink)!important;letter-spacing:-.02em}
+#mainApp #testScreen #choices{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+#mainApp #testScreen #choices .choice{margin:0!important;white-space:normal!important;height:auto!important;min-height:54px;line-height:1.45}
+#mainApp #testScreen #choices .choice:enabled:not(.correct):not(.wrong),#mainApp #teacherExamTakingScreen .teacher-option-button:not(.selected){background:linear-gradient(105deg,#f6f3ff,#fff 56%)!important;border:1px solid #dcd6f2!important;color:var(--ink)!important;border-radius:16px!important}
+#mainApp #testScreen #choices .choice:enabled:active,#mainApp #teacherExamTakingScreen .teacher-option-button.selected{background:#e7e1ff!important;border-color:#7456e1!important;color:#4935a9!important}
+#mainApp #integrityNotice{line-height:1.55}
+#mainApp :is(#resultScreen,#teacherExamResultScreen) .result-score{width:fit-content;max-width:100%;margin:15px auto;padding:12px 26px;border-radius:24px;background:linear-gradient(135deg,#fff3cc,#f0eaff);color:#5441b6!important}
+#mainApp #resultScreen .wrong-item,#mainApp .teacher-review-item,#mainApp .teacher-exam-card,#mainApp .notification-item,#mainApp .personal-item,#mainApp .wrong-note-item,#mainApp .history-item{border-radius:18px!important;border-color:var(--border)!important;box-shadow:0 4px 12px #43316c06}
+#mainApp #vocabScreen #wordList .word-card{border:1px solid var(--border)!important;box-shadow:0 5px 16px #47389309!important;border-radius:20px!important;background:linear-gradient(145deg,#fbfaff,#fff 46%)!important}
+#mainApp #vocabScreen #wordList .word-card.checked{border:2px solid #8069de!important}
+#mainApp #vocabScreen .word-title,#mainApp #smartReviewScreen .personal-word{color:var(--deep)!important}
+#mainApp #vocabScreen .word-number,#mainApp .smart-review-number{color:#7962c9!important;font-weight:750}
+#mainApp #wordList .word-card .hsm-word-example,#mainApp .smart-review-example,#mainApp .personal-item .word-details{background:#f6f4fe!important;border-radius:16px!important}
+#mainApp .smart-review-reason{background:#fff3d1!important;color:#7c510b!important;border-radius:13px;padding:5px 9px}
+#mainApp #myPageScreen .learning-shortcuts .learning-shortcut{border:1px solid #e7e2f5!important;border-radius:18px!important;background:linear-gradient(110deg,#faf8ff,#fff)!important;box-shadow:0 3px 8px #382d6306!important}
+#mainApp #myPageScreen .learning-shortcut .shortcut-count{color:#6450b5!important}
+#mainApp #myPageScreen #myExperienceCard,#mainApp #myEmblemCard,#mainApp #hsmMyEmblemCard{border:1px solid #e5defb!important;border-radius:21px!important;background:linear-gradient(120deg,#fff9e7,#f3efff 68%,#ece6ff)!important}
+#mainApp #myExperienceProgress{background:linear-gradient(90deg,#523dbc,#a588ff)!important}
+#mainApp #rankingScreen #zrModes{display:grid!important;grid-template-columns:1.2fr 1fr;gap:5px;padding:5px;border:0!important;border-radius:18px;background:var(--tint);margin:0 0 12px}
+#mainApp #rankingScreen #zrModes button{display:flex!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:10px 1px!important;font-size:clamp(12px,3.6vw,17px)!important;color:#625b79;border:0!important;border-radius:14px!important;margin:0;min-width:0;width:100%;letter-spacing:-.055em}
+#mainApp #rankingScreen #zrModes button[aria-pressed=true]{background:white!important;color:#543bb3!important;box-shadow:0 2px 6px #45357617}
+#mainApp #rankingScreen #zrModes button:after,#mainApp #rankingScreen #zrModes button>.hsm-ui-icon{display:none!important}
+#mainApp #rankingScreen #zrModes svg.ci-glyph{width:22px;height:22px}
+#mainApp #zrMonthly #dailyRewards{background:linear-gradient(115deg,#f5f0ff,#fffaf0);border-color:#eadff9;border-radius:19px}
+#mainApp #zrMonthly .ranking-tabs{background:var(--tint)!important;border-radius:15px!important}
+#mainApp #zrMonthly #rankingMonth{color:#5847a5;font-weight:700}
+#mainApp #rankingList .ranking-item{border-radius:17px!important}
+#mainApp #rankingList .ranking-self{box-shadow:0 4px 12px #4e29ab12}
+#mainApp #rankingList .ci-podium{background:radial-gradient(ellipse at 50% 20%,#fff7d5,transparent 48%),linear-gradient(130deg,#ebe5ff,#f5f2ff 58%,#dcd7ff);padding-top:24px;isolation:isolate;position:relative}
+#mainApp #rankingList .ci-podium:before{content:"✦   ✧";position:absolute;top:9px;left:9%;color:#a48be9;font-size:17px;pointer-events:none;z-index:-1}
+#mainApp #rankingList .ci-podium:after{content:"✧  ✦";position:absolute;top:16px;right:7%;color:#dfa428;font-size:17px;pointer-events:none;z-index:-1}
+#mainApp #zrPanel .zrRow,#mainApp #zrPanel #zrBest{border-radius:19px}
+body #zrDetail .zrMembers>div{background:#f7f5ff;border-radius:19px}
+body #hsmMobileNav{background:#fffefffa!important;border-top:1px solid #e8e3f8!important;box-shadow:0 -6px 23px #3930690b!important}
+body #hsmMobileNav .hsm-mobile-nav-item.active{color:#563abb!important}
+body #hsmMobileNav .hsm-mobile-nav-item.active:before{background:#7b61db!important}
+body :is(#hsmSchoolStudentPage,#hsmSchoolContentPage) :is(.hsm-ct-head,.hsm-school-head,.hsm-ct-book,.hsm-school-book,.hsm-ct-zone,.hsm-school-word-row){border-color:#e1daf7!important;border-radius:17px!important}
+body :is(#hsmSchoolStudentPage,#hsmSchoolContentPage) :is(.hsm-ct-note,.hsm-school-note){background:#f5f1ff!important;color:#544585!important;padding:13px!important;border-radius:15px!important}
+@media(max-width:360px){#mainApp #rankingScreen #zrModes svg.ci-glyph{width:17px;height:17px}#mainApp > .card h2:has(.ci-section-icon){font-size:19px!important}#mainApp .ci-section-icon{width:31px;height:31px}}
+#hsmMobileMore .hsm-mobile-more-grid button:has(.ci-glyph) .hsm-ui-icon{display:none!important}
+#hsmMobileMore .hsm-mobile-more-grid button .ci-glyph{display:inline-block;width:26px!important;height:26px!important}
+body #mainApp .topbar #loggedInStudent{font-size:12px!important}
+#mainApp #myPageScreen .learning-shortcuts button.learning-shortcut .section-icon .ci-glyph{width:25px!important;height:25px!important}
+#mainApp #myPageScreen .learning-shortcuts button.learning-shortcut .section-icon{background:#f3f0ff!important}
+#mainApp #startScreen .hsm-setup-choices [aria-pressed=true] svg{stroke:currentColor!important}
+#mainApp #myPageScreen .learning-shortcuts .learning-shortcut .shortcut-count{color:#62509a!important}
+#mainApp #testScreen .question-info{padding-top:6px}
+#mainApp #rankingList .ci-award:focus-visible, #mainApp .hsm-launcher-tile:focus-visible{outline:3px solid #7b61da;outline-offset:2px}
+#mainApp .card h2:has(.ci-section-icon) > .section-icon{display:none!important}
