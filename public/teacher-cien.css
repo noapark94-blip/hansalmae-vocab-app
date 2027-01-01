@@ -1,0 +1,132 @@
+body.hsm-teacher-workspace{--ink:#252249;--blue:#5944c6;--primary:#5944c6;--primary-dark:#4432a8;--primary-soft:#f0edff;--slate:#67637e;--line:#e4e1f2;--text:var(--ink);background:#f6f6fc!important;color:var(--ink);font-family:"Pretendard Variable","Apple SD Gothic Neo",sans-serif}
+body.hsm-teacher-workspace .app{width:min(1140px,100%)!important;padding:12px 22px 64px!important;margin:auto}
+.reportTools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.hsm-teacher-workspace .topbar{background:white!important;padding:16px 20px 12px!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:0 4px 18px #45287a06!important;margin:0 0 24px}
+body.hsm-teacher-workspace .topbar .brand-mark{border-radius:13px}
+body.hsm-teacher-workspace .brand h1{color:var(--ink);font-size:22px}
+body.hsm-teacher-workspace .brand h1 small{color:var(--blue);font-weight:720}
+body.hsm-teacher-workspace .topbar .tabs{grid-template-columns:repeat(8,minmax(0,1fr));background:#f6f5fc!important;padding:5px;border-radius:16px;overflow:visible;height:auto}
+body.hsm-teacher-workspace .topbar .tabs .tab-btn{margin:0!important;gap:6px;align-items:center;border-radius:12px!important;border:none!important;background:transparent!important;color:#59556e!important;font-weight:650;min-width:0}
+body.hsm-teacher-workspace .topbar .tabs .tab-btn.active,body.hsm-teacher-workspace :is(#quickNew,#createBtn,.hub-tools .hub-blue,.tr-grades button[aria-pressed=true],dialog.hsm-app-dialog button[data-accept]:not(.is-danger),.hub-modal .hub-blue){background:var(--blue)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 3px 7px #402ba11c}
+body.hsm-teacher-workspace :is(.card,.hub-metric,.hub-exam,.hub-box,.hsm-sv-card,.hsm-sc-card,dialog,.modal-content){border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:0 4px 16px #44288507!important}
+body.hsm-teacher-workspace :is(button,input,select,textarea){font-family:inherit;accent-color:var(--blue)}
+body.hsm-teacher-workspace :is(.outline-btn,.primary-btn,.hub-tools button,.hub-btn,dialog button,.hsm-sc-actions button,.hsm-sv-actions button){border-radius:12px!important;min-height:42px;white-space:normal}
+body.hsm-teacher-workspace :is(.outline-btn:not(#quickNew),.hub-tools button:not(.hub-blue,.hub-red),.hub-pill,.hub-note,.hsm-dialog-mark){background:#f1efff!important;color:#5342ae!important;border-color:#e4dffb!important}
+body.hsm-teacher-workspace :is(.hub-red,.is-danger){background:#fff0f4!important;color:#a12948!important}
+body.hsm-teacher-workspace .hub-week{width:100%;background:linear-gradient(108deg,#443398,#6752ce)!important;border:0;min-height:96px;color:white!important;padding:20px 24px;box-shadow:0 7px 18px #3f298e1b}
+body.hsm-teacher-workspace .hub-week small{color:#eeeaff}
+body.hsm-teacher-workspace .hub-week b{color:white}
+body.hsm-teacher-workspace .hub-metric{--accent:#5641b2;--wash:#eeeaff;background:linear-gradient(130deg,white 35%,var(--wash));text-align:left;gap:9px}
+.hub-metric[data-hub=missing]{--accent:#19629b!important;--wash:#e5f4ff!important}
+.hub-metric[data-hub=failed]{--accent:#a14e15!important;--wash:#fff0de!important}
+.hub-metric[data-hub=risk]{--accent:#16715d!important;--wash:#dff7f0!important}
+body.hsm-teacher-workspace .hub-metric :is(strong,span:last-child){color:var(--accent);background:none}
+body.hsm-teacher-workspace .hub-metric span:last-child{background:white}
+body.hsm-teacher-workspace .hub-exam progress{accent-color:#7963d9;border:none;overflow:hidden;border-radius:8px}
+.hub-exam progress::-webkit-progress-bar{background:#eeeafa}
+.hub-exam progress::-webkit-progress-value{background:#7863da;border-radius:8px}
+body.hsm-teacher-workspace button:enabled{cursor:pointer}
+body.hsm-teacher-workspace button:enabled:hover{filter:brightness(.96)}
+body.hsm-teacher-workspace :is(button,a,input,select,textarea):focus-visible{outline:3px solid #a699f6!important;outline-offset:2px}
+body.hsm-teacher-workspace dialog::backdrop{background:#1c143a63;backdrop-filter:blur(3px)}
+#reportPanel select{width:auto;max-width:50%;min-width:0}
+#reportPanel .rankRow{display:grid;grid-template-columns:46px minmax(0,1fr) 110px 100px 20px;align-items:center;width:100%;margin:0;padding:13px 4px;background:white;color:var(--ink);font-size:15px;text-align:right;gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#reportPanel .rankRow span:first-child{text-align:center;background:#f3f2fa;border-radius:10px;padding:6px 0}
+#reportPanel .rankRow:nth-child(-n+3) span:first-child{background:#fff1c6;color:#855410}
+#reportPanel .rankRow span:nth-child(2){text-align:left;font-weight:700}
+#reportPanel .rankRow span:nth-child(4){color:var(--blue);font-weight:750}
+#sessionNoticeLog p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#reportPanel .card{margin-bottom:16px}
+#libraryPanel .hub-box{text-align:left;background:linear-gradient(115deg,#fff,#f0ecff);padding:25px}
+#libraryPanel .hub-box+button{background:linear-gradient(115deg,#fff,#e1f7f1)}
+@media(max-width:960px){body.hsm-teacher-workspace .topbar .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){
+ body.hsm-teacher-workspace .app{padding:6px 12px 48px!important}
+ body.hsm-teacher-workspace .topbar{padding:12px 9px 9px!important;gap:10px;margin-bottom:16px}
+ body.hsm-teacher-workspace .topbar .tabs .tab-btn{flex-direction:column;gap:4px;min-height:56px;font-size:12px;padding:4px 0;letter-spacing:-.055em}
+ body.hsm-teacher-workspace .topbar .tabs{gap:2px;padding:3px}
+ body.hsm-teacher-workspace .brand h1{font-size:18px}
+ body.hsm-teacher-workspace #quickNew{padding:8px 10px;font-size:13px}
+ body.hsm-teacher-workspace .hub-week{padding:16px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;font-size:12px}
+ body.hsm-teacher-workspace .hub-week div:first-child{grid-column:1/-1;text-align:left}
+ body.hsm-teacher-workspace .hub-week b{display:block;font-size:16px}
+ body.hsm-teacher-workspace .hub-metric{padding:14px}
+ #reportPanel .rankRow{grid-template-columns:30px minmax(0,1fr) 65px 48px 10px;gap:4px;font-size:12px}
+ #reportPanel .card{padding:13px!important}
+ body.hsm-teacher-workspace :is(input,select,textarea){font-size:16px!important}
+ body.hsm-teacher-workspace dialog{max-width:94vw;max-height:88dvh;overflow:auto}
+}
+body.hsm-teacher-workspace .topbar .tabs .tab-btn[data-tab]:not([data-tab^=hsm]){display:flex!important;justify-content:center;align-items:center}
+body.hsm-teacher-workspace .topbar .tabs .tab-btn svg{display:block!important;flex:none}
+body.hsm-teacher-workspace .hub-week>svg,body.hsm-teacher-workspace .hub-week>[aria-hidden=true],body.hsm-teacher-workspace .rankRow>svg{display:none!important}
+body.hsm-teacher-workspace .hub-week>div:first-of-type{grid-column:1/-1}
+body.hsm-teacher-workspace :is(.panel,.card,.hub-tools,.hub-exam,.form-grid,.field,.topbar,.app,.hub-week div,.tr-heading,.tr-controls,.tr-summary button){min-width:0;overflow-wrap:anywhere}
+body.hsm-teacher-workspace :is(.panel,dialog) :is(input:not([type=checkbox],[type=radio]),textarea,select){max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:650px){
+ body.hsm-teacher-workspace .hub-week>div:not(:first-of-type){text-align:center}
+ body.hsm-teacher-workspace .topbar nav.tabs .tab-btn{white-space:nowrap!important;letter-spacing:-.05em;font-size:clamp(11px,3.25vw,13px)!important}
+ body.hsm-teacher-workspace .hub-tools>button{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+ body.hsm-teacher-workspace .hub-submit small{line-height:1.35}
+ body.hsm-teacher-workspace #createPanel.active{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+ body.hsm-teacher-workspace button{touch-action:manipulation}
+ body.hsm-teacher-workspace .hub-week>div b{font-size:clamp(13px,3.8vw,16px)}
+ body.hsm-teacher-workspace .hub-week>div:first-of-type b{font-size:16px}
+}
+body.hsm-teacher-workspace #libraryPanel button.hub-box{display:block!important;text-align:left!important}
+#libraryPanel button.hub-box>svg{display:none!important}
+body.hsm-teacher-workspace #homeBody button.hub-week{display:grid!important;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));align-items:center}
+body.hsm-teacher-workspace #homeBody .hub-week>div:first-of-type{grid-column:auto}
+body.hsm-teacher-workspace #homeBody .hub-week>div:not(:first-of-type){text-align:center}
+#reportPanel .reportTools h3{margin:0}
+#reportPanel #reportSort{max-width:100%;width:auto}
+#reportPanel .reportTools{flex-wrap:wrap;margin-bottom:10px}
+#reportPanel .rankRow{display:grid!important;overflow-wrap:anywhere}
+#reportPanel #reportNote,#reportPanel #sessionNoticeLog{color:var(--slate);font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#reportPanel #reportNote{margin:12px 0}
+#reportPanel #reportRefresh{margin-left:auto}
+#recordsPanel .tr-mobile-tools small{font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+body.hsm-teacher-workspace :is(dialog,.modal,.hub-modal,.hub-exam,.hsm-sc-card,.hsm-sv-card) :is(p,h2,h3,strong,summary,.hub-note){word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+body.hsm-teacher-workspace .hub-head .hub-pill{flex-shrink:0}
+body.hsm-teacher-workspace #enrollmentDetail .hub-profile{max-width:100%;overflow-x:auto}
+body.hsm-teacher-workspace .hub-profile table :is(th,td){white-space:nowrap}
+@media(max-width:900px){
+ body.hsm-teacher-workspace #homeBody button.hub-week{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 3px}
+ body.hsm-teacher-workspace #homeBody .hub-week>div:first-of-type{grid-column:1/-1;text-align:left}
+ body.hsm-teacher-workspace #homeBody .hub-week>div:not(:first-of-type) b{display:block;font-variant-numeric:tabular-nums}
+ body.hsm-teacher-workspace .topbar .tabs .tab-btn{flex-direction:column;gap:4px;min-height:56px}
+ body.hsm-teacher-workspace #createPanel .hub-tools:has(#templates),body.hsm-teacher-workspace #createPanel .hub-tools:has(#groups){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #createPanel .hub-tools :is(#templates,#groups,#dropGroup){grid-column:1/-1;width:100%}
+ #createPanel .hub-tools button{width:100%;margin:0}
+ #createPanel #rewardEstimate{word-break:keep-all;text-wrap:balance}
+}
+@media(max-width:700px){
+ #recordsPanel .tr-mobile-tools{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+ #recordsPanel .tr-mobile-tools label,#recordsPanel .tr-mobile-tools button,#recordsPanel .tr-mobile-tools select{width:100%;max-width:100%}
+ #recordsPanel .tr-filters{display:grid;grid-template-columns:1fr 1.65fr 1.25fr 1.25fr 1fr;gap:4px;width:100%}
+ #recordsPanel .tr-filters button{padding:8px 1px;min-width:0;font-size:clamp(11px,3.3vw,14px);white-space:nowrap;min-height:40px}
+ #recordsPanel .tr-filters button svg{display:none!important}
+ #recordsPanel .tr-bulk{flex-wrap:wrap;bottom:env(safe-area-inset-bottom)}
+ #reportPanel #reportSort{width:100%}
+ #reportPanel .reportTools{display:grid;grid-template-columns:minmax(0,1fr)}
+ #reportPanel .hub-head{display:grid;grid-template-columns:1fr auto}
+ #reportPanel #reportGrade{max-width:100%;width:100%;grid-column:1/-1}
+ #reportPanel #reportRefresh{grid-area:1/2}
+ #reportPanel .rankRow{grid-template-columns:32px minmax(0,1fr) auto 12px;gap:4px 8px;font-size:14px;padding:12px 0}
+ #reportPanel .rankRow span:first-child{grid-row:1/3}
+ #reportPanel .rankRow span:nth-child(2){grid-column:2;grid-row:1/3;word-break:keep-all}
+ #reportPanel .rankRow span:nth-child(3){grid-area:2/3;color:var(--slate);font-size:12px}
+ #reportPanel .rankRow span:nth-child(4){grid-area:1/3}
+ #reportPanel .rankRow span:last-child{grid-column:4;grid-row:1/3}
+ #reportPanel .rankRow span:nth-child(3),#reportPanel .rankRow span:nth-child(4){white-space:nowrap}
+ #statusModal .modal-header :is(h2,h3){flex:1;min-width:0}
+ #statusModal .modal-header button{flex:none}
+ body.hsm-teacher-workspace :is(.modal,dialog) input[type=datetime-local]{width:100%;min-width:0;box-sizing:border-box}
+}
+@media(max-width:365px){
+ body.hsm-teacher-workspace #homeBody button.hub-week{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #createPanel #sourceTypeChoices{display:grid!important;grid-template-columns:1fr!important}
+ #createPanel #sourceTypeChoices label{width:100%}
+ #statusModal .hub-tools,#listPanel .hub-tools:has(#listQuery){display:grid;grid-template-columns:minmax(0,1fr)}
+ #statusModal .hub-tools>* ,#listPanel .hub-tools:has(#listQuery)>*{width:100%}
+}
+#recordsPanel .tr-mobile-tools small[hidden]{display:none!important}

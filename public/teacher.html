@@ -1233,6 +1233,7 @@
   <link rel="stylesheet" href="./app-dialogs.css?v=20261223-284">
 <link rel="stylesheet" href="./teacher-workspace.css?v=20261223-284">
 <link rel="stylesheet" href="./teacher-hub.css?v=315">
+<link rel="stylesheet" href="./teacher-cien.css?v=20270101-331">
 </head>
 <body class="hsm-teacher-workspace">
   <main class="app">
@@ -1247,19 +1248,20 @@
 
       <button type="button" class="outline-btn" id="quickNew">＋ 새 시험</button>
       <nav class="tabs" aria-label="관리 메뉴">
-        <button class="tab-btn active" data-tab="homePanel">홈</button>
-        <button class="tab-btn" data-tab="createPanel">시험 만들기</button>
-        <button class="tab-btn" data-tab="listPanel">시험 관리</button>
-        <button class="tab-btn" data-tab="enrollmentPanel">학생 관리</button>
-        <button class="tab-btn" data-tab="recordsPanel">시험 기록</button>
-        <button class="tab-btn" data-tab="libraryPanel">교재 관리</button>
-        <button class="tab-btn" data-tab="morePanel">더보기</button>
+        <button class="tab-btn active" data-tab="homePanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>홈</button>
+        <button class="tab-btn" data-tab="createPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H15L19 7V21H5ZM9 13H15M12 10V16"/></svg>시험 만들기</button>
+        <button class="tab-btn" data-tab="listPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H21M9 12H21M9 19H21M2 5L4 7L6 3M2 12L4 14L6 10M2 19L4 21L6 17"/></svg>시험 관리</button>
+        <button class="tab-btn" data-tab="enrollmentPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V18A7 5 0 0 0 2 18V20M9 3A4 4 0 1 0 9 11A4 4 0 1 0 9 3M16 4Q22 7 16 11M18 14Q22 15 22 20"/></svg>학생 관리</button>
+        <button class="tab-btn" data-tab="recordsPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3H20V21H4ZM8 8H16M8 12H16M8 16H12"/></svg>시험 기록</button>
+        <button class="tab-btn" data-tab="libraryPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>교재 관리</button>
+        <button class="tab-btn" data-tab="reportPanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z"/></svg>학습 통계</button><button class="tab-btn" data-tab="morePanel" data-hsm-icon-ready="1"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H4.2M12 12H12.2M20 12H20.2"/></svg>더보기</button>
       </nav>
     </header>
     <section id="homePanel" class="panel active">
       <div class="hub-head"><div><span id="hubDate"></span><h2>오늘의 수업</h2></div><button class="outline-btn" id="homeRefresh">새로고침</button></div>
       <div id="homeBody" aria-live="polite">오늘의 수업을 불러오고 있어요.</div>
     </section>
+    <section class="panel" id="reportPanel"><div class="hub-head"><h2>학습 통계</h2><button class="outline-btn" id="reportRefresh">새로고침</button><select id="reportGrade" aria-label="학년 선택"><option value="">전체 학년</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option></select></div><article class="card"><div class="reportTools"><h3>학습 랭킹</h3><select aria-label="정렬 기준" id="reportSort"><option value="points">월간 포인트순</option><option value="xp">누적 경험치순</option></select></div><p id="reportNote" role="status"></p><div id="reportList"></div></article><article class="card"><h3>이번 접속의 알림 처리 내역</h3><div id="sessionNoticeLog"><p>이 화면에서 처리한 시험 배정·재시험·미완료 알림을 표시합니다. 페이지를 새로 열면 목록이 비워집니다.</p></div></article></section>
     <section id="morePanel" class="panel"><article class="card"><h2>운영 및 설정</h2>
       <p class="help">공정성 검토는 응답 기록을 바탕으로 선생님이 직접 판단합니다. 백업 파일에는 학생 정보가 포함됩니다.</p>
       <div class="topbar-actions">
@@ -1272,8 +1274,8 @@
 
     </article></section>
     <section id="libraryPanel" class="panel"><div class="hub-head"><h2>교재 관리</h2></div><div class="hub-grid">
-      <button class="hub-box" data-book="수행평가 단어장"><b>수행평가 단어장 →</b><span>단어와 예문 등록 · 학생 배정</span></button>
-      <button class="hub-box" data-book="학교 내신 본문"><b>학교 내신 본문 →</b><span>문장과 해석 · 청크 배열 · 어형 지정</span></button></div></section>
+      <button class="hub-box" data-hsm-icon-ready="1" data-book="수행평가 단어장"><b>수행평가 단어장 →</b><span>단어와 예문 등록 · 학생 배정</span></button>
+      <button class="hub-box" data-hsm-icon-ready="1" data-book="학교 내신 본문"><b>학교 내신 본문 →</b><span>문장과 해석 · 청크 배열 · 어형 지정</span></button></div></section>
     <section id="createPanel" class="panel">
       <div class="hub-tools"><select id="templates" aria-label="출제 설정"></select><button id="loadTemplate">불러오기</button><button id="saveTemplate">설정 저장</button><button id="removeTemplate">설정 삭제</button><button id="copyLast">최근 시험 복사</button></div>
       <p class="help">저장한 출제 설정과 반은 선생님들이 함께 사용해요. 시험 복사 시 일정은 새로 설정되고 대상 학생은 직접 확인합니다.</p>
@@ -1743,6 +1745,9 @@ protect	보호하다"></textarea>
           }
 
           const result = envelope.result;
+          if (['teacherCreateExam','teacherSendReminder','teacherRequestRecordRetakes'].includes(functionName)) {
+            try { window.CienReport?.notify(functionName, args.slice(1), result); } catch (_) {}
+          }
 
           if (ttl > 0) {
             teacherApiCache.set(key, {
@@ -2366,6 +2371,7 @@ protect	보호하다"></textarea>
 
       window.scrollTo(0,0);
       if(panelId==='homePanel')Hub.home();
+      if(panelId==='reportPanel')window.CienReport.load();
       if(panelId==='createPanel')Hub.estimate();
       if (panelId === 'enrollmentPanel') loadEnrollment();
       if (panelId === 'listPanel') {
@@ -2471,7 +2477,7 @@ protect	보호하다"></textarea>
 <link rel="stylesheet" href="./teacher-settings.css?v=20261223-284">
 <script src="./teacher-settings.js?v=20261223-284"></script>
 <link rel="stylesheet" href="./teacher-records.css?v=20261223-284">
-<script src="./teacher-records.js?v=315"></script>
+<script src="./teacher-records.js?v=20270101-331"></script>
 <script src="./teacher-enrollment.js?v=315"></script>
 <style>
 #integrityDialog{border:0;padding:22px;border-radius:20px;width:min(650px,92vw);color:#19314d;max-height:90dvh}
@@ -2532,6 +2538,7 @@ count();setInterval(()=>{if(!document.hidden&&!dlg.open)count()},120000)
 })();
 </script>
 
+<script src="./teacher-insights.js?v=20270101-331"></script>
 </body>
 </html>
 

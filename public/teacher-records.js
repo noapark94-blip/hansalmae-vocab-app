@@ -6,6 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const grades=['중1','중2','중3','고1','고2','고3'];
 const fmt=(v,full=false)=>{if(!v)return '—';const d=new Date(v);if(!Number.isFinite(+d))return '—';return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',...(full?{year:'numeric'}:{}),month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);};
 const monthNow=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date());
+let mobileObserver;
 let grade='고1',month=monthNow,page=0,data=null,filter='all',search='',busy=false,sequence=0,selected=new Set(),lastLoaded=0;
 const labels={passed:'통과',failed:'기준 미달',missing:'미응시',progress:'응시 중',retake:'재시험 대기',cancelled:'취소됨',closed:'종료됨'};
 panel.innerHTML=`<div class="tr-heading"><div><h2>시험 기록</h2><p>학년별 응시 현황과 회차별 기록</p></div><button type="button" class="outline-btn" id="trRefresh">새로고침</button></div>
@@ -29,7 +30,7 @@ function summary(){const cs=data.cells;const missing=cs.filter(c=>c.state==='mis
  $('trSummary').innerHTML=[['all','학생',data.students.length,'명'],['missing','미응시',missing,'건'],['failed','재시험',failed,'건'],['passed','통과',pass,'건']].map(([f,l,n,u])=>`<button type="button" data-filter="${f}"><span>${l}</span><strong>${n}<small>${u}</small></strong></button>`).join('');}
 function cell(c,e,mobile=false){if(!c)return '<span class="tr-na">대상 아님</span>';const key=c.examId+':'+c.userId;
 return `<div class="tr-cell">${c.retakeEligible&&visibleKeys.has(key)?`<label class="tr-check"><input type="checkbox" data-select="${key}" ${selected.has(key)?'checked':''} aria-label="${esc(e.title)} 재시험 대상 선택"></label>`:''}<button type="button" class="tr-cell-button" data-history="${c.userId}" data-exam="${c.examId}">${mobile?`<span class="tr-exam-name">${esc(e.title)}</span>`:''}${badge(c)}<strong>${score(c)}</strong><time>${c.latestAt?fmt(c.latestAt):'응시 기록 없음'}</time>${c.attempts>1?`<small>${c.attempts}회 응시</small>`:''}${c.passed&&c.state!=='passed'?'<small>이전 통과 기록 있음</small>':''}</button></div>`;}
-function render(){if(!data)return;summary();const map=new Map(data.cells.map(c=>[c.examId+':'+c.userId,c]));
+function render(){if(!data)return;const previousExam=$('trMobileExam')?.value;summary();const map=new Map(data.cells.map(c=>[c.examId+':'+c.userId,c]));
  const rows=data.students.map(s=>({...s,cells:data.cells.filter(c=>c.userId===s.id)})).filter(s=>(!search||(s.display_name+' '+s.student_id).toLowerCase().includes(search.toLowerCase()))&&(filter==='all'||s.cells.some(matches)));
  rows.sort((a,b)=>(sort==='attention'?b.cells.filter(attention).length-a.cells.filter(attention).length:0)||a.display_name.localeCompare(b.display_name,'ko'));
  visibleKeys=new Set(rows.flatMap(s=>s.cells.filter(matches).map(c=>c.examId+':'+c.userId)));
@@ -38,6 +39,17 @@ function render(){if(!data)return;summary();const map=new Map(data.cells.map(c=>
  $('trLedger').innerHTML=!rows.length?`<div class="tr-empty">${data.students.length?'표시할 시험 기록이 없습니다.':'이 학년에 등록된 학생이 없습니다.'}<p>학년·출제월·필터를 확인해주세요.${data.hasMore?' 다음 페이지에도 시험이 있습니다.':''}</p></div>`:!exams.length?`<div class="tr-empty">이 기간에 배정된 시험이 없습니다.<p>학생 이름을 누르면 이전 시험의 응시 기록을 확인할 수 있습니다.</p></div><div class="tr-archive-students">${rows.map(s=>`<button type="button" class="outline-btn" data-history="${s.id}"><strong>${esc(s.display_name)}</strong><small>${esc(s.student_id)} · 전체 기록 보기</small></button>`).join('')}</div>`:
  `<div class="tr-table-wrap"><table class="tr-table"><thead><tr><th>학생 <small>${rows.length}명</small></th>${exams.map(e=>`<th><span>${esc(e.title)}</span><small>기준 ${e.passing_score}점 · ${e.status==='cancelled'?'취소됨':e.status==='closed'?'종료됨':'출제 '+fmt(e.created_at).split(' ').slice(0,3).join(' ')}</small>${e.ends_at?`<small>마감 ${fmt(e.ends_at)}</small>`:''}<button type="button" class="tr-select-exam" data-select-exam="${e.id}">화면 내 기준 미달 선택</button></th>`).join('')}</tr></thead><tbody>${rows.map(s=>`<tr><th><button type="button" data-history="${s.id}" class="tr-student">${esc(s.display_name)}</button><small>${esc(s.student_id)}</small><span class="tr-needs">${s.cells.filter(attention).length?'확인 '+s.cells.filter(attention).length+'건':s.cells.length?'확인 완료':'배정 없음'}</span></th>${exams.map(e=>`<td>${cell(map.get(e.id+':'+s.id),e)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="tr-mobile-tools"><label>재시험 대상 선택<select id="trMobileExam">${exams.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select></label><button type="button" class="outline-btn" data-mobile-select="1">화면 내 기준 미달 선택</button></div><div class="tr-mobile">${rows.map(s=>`<article class="tr-student-card"><header><button type="button" data-history="${s.id}" class="tr-student">${esc(s.display_name)}</button><span>${esc(grade)} · ${s.cells.filter(attention).length?'확인 '+s.cells.filter(attention).length+'건':s.cells.length?'확인 완료':'배정 없음'}</span></header><div>${exams.filter(e=>map.has(e.id+':'+s.id)).filter(e=>filter==='all'||matches(map.get(e.id+':'+s.id))).map(e=>cell(map.get(e.id+':'+s.id),e,true)).join('')}</div></article>`).join('')}</div>`;
+ mobileObserver?.disconnect();
+ const mobile=$('trMobileExam');
+ if(mobile){
+  if(previousExam&&exams.some(x=>x.id===previousExam))mobile.value=previousExam;
+  const title=document.createElement('small');mobile.after(title);
+  const updateTitle=()=>{const text=mobile.selectedOptions[0]?.textContent||'';title.textContent=text;const ctx=document.createElement('canvas').getContext('2d');
+   if(ctx)ctx.font=getComputedStyle(mobile).font;
+   title.hidden=!text||!mobile.clientWidth||(ctx?ctx.measureText(text).width<=mobile.clientWidth-50:text.length<18);};
+  mobile.onchange=updateTitle;updateTitle();
+  if(window.ResizeObserver){mobileObserver=new ResizeObserver(updateTitle);mobileObserver.observe(mobile)}
+ }
  $('trPrev').disabled=page===0;$('trNext').disabled=!data.hasMore;$('trPage').textContent=`${page+1} / ${Math.max(1,data.pageCount)} 페이지`;
  updateBulk();}
 function updateBulk(){$('trBulk').hidden=!selected.size;$('trSelected').textContent=selected.size+'건 선택';}
