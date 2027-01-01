@@ -314,3 +314,33 @@ body dialog.hsm-app-dialog button:active{filter:brightness(.93)}
 .br-overlay #brCreateForm details.br-guide > :not(summary){margin-inline:14px;max-width:calc(100% - 28px);line-height:1.65}
 .br-overlay #brCreateForm details.br-guide > :last-child:not(summary){margin-bottom:0}
 .br-overlay #brCreateForm .br-guide + [data-br="save"]{position:static;margin-top:0!important}
+
+/* Lilac sign-in and registration */
+body:has(#loginScreen:not(.hidden)),body:has(#signupScreen:not(.hidden)),body:has(#teacherLoginScreen:not(.hidden)){background:#f4f2fc!important}
+:is(#loginScreen,#teacherLoginScreen,#signupScreen).card{--side:clamp(16px,6vw,28px);max-width:420px;margin:12px auto;padding:0 var(--side) 12px!important;border:1px solid #e4def6!important;border-radius:26px!important;background:white!important;box-shadow:0 12px 38px #44357a0e!important;overflow:hidden}
+#loginScreen .cien-head,#teacherLoginScreen .cien-head{display:flex;align-items:center;flex-direction:column;gap:12px;margin:0 calc(-1 * var(--side)) 24px;padding:26px 0 28px;background:linear-gradient(150deg,#e5dcff,#f6f3ff);position:relative}
+.cien-head:after{content:"";position:absolute;top:100%;left:0;right:0;height:24px;border-radius:24px 24px 0 0;box-shadow:0 -12px 0 0 #f2edff}
+#loginScreen .cien-head img,#teacherLoginScreen .cien-head img{width:clamp(84px,26vw,106px);height:auto;aspect-ratio:1;border-radius:24%;box-shadow:0 6px 16px #543a9321}
+#loginScreen .cien-head h1,#teacherLoginScreen .cien-head h1{margin:0;font-size:28px;line-height:1.25;font-weight:850;letter-spacing:-.055em;color:#2d2350!important;-webkit-text-fill-color:#2d2350;background:none}
+#loginScreen #studentId,#loginScreen #studentPassword,#signupScreen input,#teacherLoginScreen #teacherAdminCode{background-color:#fbfaff;border:1px solid #ded9ec;border-radius:13px;min-height:50px;font-size:16px;box-shadow:none}
+:is(#loginScreen,#signupScreen,#teacherLoginScreen) input:focus{outline:2px solid #957ae9;outline-offset:1px}
+#loginScreen #rememberStudentId{accent-color:#6346ce}
+#loginScreen #loginButton,#signupScreen #signupButton,#signupScreen #cienNext,#teacherLoginScreen #teacherLoginButton{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(115deg,#7353e5,#583ec3)!important;color:white!important;border:0;box-shadow:0 4px 0 #423093!important;font-size:16px;font-weight:750}
+#loginScreen #loginMessage:empty{display:none}
+#loginScreen .hsm-login-signup button,#signupScreen .hsm-signup-login button{color:#573bc0;font-weight:750}
+#loginScreen .hsm-login-footer{margin-top:12px;padding-top:10px;border-color:#eeeaf8}
+#loginScreen #installAppButton{min-height:48px;background:#f7f5ff;border-color:#ebe6fa;padding:8px 12px}
+#loginScreen .teacher-login-button{margin:3px auto 0;color:#726c84}
+#signupScreen.signup-card{padding-top:20px!important}
+#signupScreen .cien-step{display:flex;align-items:center;gap:12px;padding:14px;background:#f2edff;border-radius:16px;color:#30264f}
+#signupScreen .cien-step img{width:52px;border-radius:24%}
+#signupScreen .cien-step small{display:block;margin-top:5px;color:#655b84}
+#signupScreen .cien-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#signupScreen .cien-grades button,#signupScreen #cienPrev{margin:0;min-height:44px;padding:8px;border:none;border-radius:12px;box-shadow:none;background:#f2edff;color:#3c3162;font-weight:650;font-size:14px}
+#signupScreen .cien-grades button[aria-pressed=true]{background:#6246ce;color:white}
+#signupScreen #cienPrev{margin-top:16px;width:100%}
+#signupScreen #cienNext{margin-top:18px}
+#signupScreen [hidden],#signupScreen[data-step="1"] .cien-second,#signupScreen[data-step="2"] .cien-first{display:none!important}
+#signupScreen #cienError{color:#a62c47;font-size:13px;margin:8px 0 0}
+#signupScreen #cienError:empty{display:none}
+@media(max-height:700px){#loginScreen .cien-head,#teacherLoginScreen .cien-head{padding:16px 0 20px;gap:8px}#loginScreen .cien-head img,#teacherLoginScreen .cien-head img{width:72px}}
