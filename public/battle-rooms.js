@@ -92,7 +92,7 @@ function exitToLobby(message){
  closeModal();endChatKeyboard();resetEntrances();window.HSMBattleAudio?.stop();
  room=null;lobby=null;epoch++;signature='';lastPoll=0;render();toast(message);
 }
-const gameFrames={dragon:'./raid/index.html?v=337',zombie:'./zombie/index.html?v=324'};
+const gameFrames={dragon:'./raid/index.html?v=338',zombie:'./zombie/index.html?v=324'};
 const battleImages=new Map(),prefetched=new Set();
 const battleAssets={
  dragon:['raid/d.webp','raid/turn.webp','raid/world.webp','raid/arm.webp','raid/heads.webp'],
