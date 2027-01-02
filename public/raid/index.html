@@ -7,7 +7,7 @@
 <section id="panel"><div class="row"><button id="back">‹ 대전방</button><button id="reload">새로고침</button></div><h2 id="banner">드래곤 레이드</h2><p>1인 도전 · 2~8인 협동 · 관전 최대 3명<br>각자 다른 단어를 풀고 함께 용을 쓰러뜨려요.</p><button class="primary" id="makeRoom" disabled>방 만들기</button><h2>레이드 목록</h2><div id="rooms">불러오는 중…</div></section>
 <dialog id="book"><h2>출제 범위</h2>단어장<select id="source"></select>시작 Day<select id="first"></select>마지막 Day<select id="last"></select><div class="row"><button id="cancel">취소</button><button class="primary" id="apply">선택하기</button></div></dialog>
 <div hidden id="msg"></div><script>
-let el=document.querySelector('canvas'),c=el.getContext('2d'),heroes=['p0.webp','p1.webp','p2.webp','p3.webp'].map(()=>new Image()),{PI,sin,cos,max,min,abs,floor,pow}=Math
+let el=document.querySelector('canvas'),c=el.getContext('2d',{alpha:false}),heroes=['p0.webp','p1.webp','p2.webp','p3.webp'].map(()=>new Image()),{PI,sin,cos,max,min,abs,floor,pow}=Math
 let Z=0,t=0,r=0,u=0,white='#fffaf1',gold='#ffdf74',ink='#171a38',ice='#65f8ec',mint='#39e69f',red='#ff737b',colors=['#ffc246','#ff7185','#60ecff','#cb94ff'],names=['노아','하늘','유진','지호'],clip=x=>min(1,max(0,x)),mix=(a,b,s)=>a+(b-a)*s,E=x=>1-(1-clip(x))**3,R=i=>abs(sin(429*i+24)*2214)%1
 function gr(y,h,...a){let g=c.createLinearGradient(0,y,0,y+h);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 function draw(f,s,w){if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
@@ -56,7 +56,7 @@ function scene(){
  for(let i of [-1,1])glow(200+144*i,178,42+5*sin(t*4+i),'#ff591454')
  }
  add()
- for(let i=0;i<42;i++){
+ for(let i=0;i<(lowPower?20:42);i++){
  let x=R(i)*400+sin(t*1.4+i)*9,y=331-(t*(13+R(i)*23)+R(i+2)*255)%255
  c.globalAlpha=(.47+.41*sin(i*21+t*3))*clip((y-93)/36)
  if(i%3==0)glow(x,y,8,f)
@@ -95,8 +95,16 @@ const views=[[[32.0, 61.2], [58.0, 19.1], [109.0, 15.3], [51.0, 70.2], [67.0, 41
 let pixels
 const headCache=new Map()
 function projectHead(key){
- let id=me<0?3*Math.round(key*6):Math.round(key*18)
+ const step=me<0||lowPower||key>3?3:1
+ let id=step*Math.round(key*18/step)
  if(headCache.has(id))return headCache.get(id)
+ if(id%18===0){
+  const exact=document.createElement('canvas'),src=id/18
+  exact.width=212;exact.height=208
+  exact.getContext('2d').drawImage(headArt,src%4*265,src>=4?265:0,265,260,0,0,212,208)
+  headCache.set(id,exact)
+  return exact
+ }
  if(!pixels){
  let a=document.createElement('canvas');a.width=1060;a.height=530;let g=a.getContext('2d');g.drawImage(headArt,0,0);pixels=g.getImageData(0,0,1060,530).data
  }
@@ -130,14 +138,15 @@ function projectHead(key){
 }
 function prepareHead(){
  if(!window.requestIdleCallback||document.hidden||state==='result')return
- let cursor=54
+ let cursor=78
+ const stride=()=>cursor>54||me<0||lowPower?3:1
  function warm(deadline){
   if(state==='result'||stoppedHead)return
   if(!document.hidden&&deadline.timeRemaining()>6){
-   while(cursor>=0&&headCache.has(cursor))cursor-=me<0?3:1
+   while(cursor>=0&&headCache.has(cursor))cursor-=stride()
    if(cursor<0)return
    projectHead(cursor/18)
-   cursor-=me<0?3:1
+   cursor-=stride()
   }
   if(cursor>=0)requestIdleCallback(warm)
  }
@@ -145,6 +154,91 @@ function prepareHead(){
 }
 let stoppedHead=false
 window.addEventListener('pagehide',()=>{stoppedHead=true})
+const rageCutoffs=[.4,.4,.5,.6]
+let mood={},lastAnswers,gazeGroups=[]
+function raidGaze(room,now){
+ // Anchor each group to its earliest answer. Delay motion until the window closes.
+ if(lastAnswers!==room.answers){
+  lastAnswers=room.answers
+  const hits=[]
+  for(let i=0;i<room.players.length;i++){
+   const a=room.answers[room.players[i].id]
+   if(a?.ok&&Number.isFinite(a.when))hits.push([a.when,seat(i,room.players.length)[0]-200])
+  }
+  hits.sort((a,b)=>a[0]-b[0])
+  gazeGroups=[]
+  for(let i=0;i<hits.length;){
+   const cutoff=hits[i][0]+.2
+   let count=0,x=0
+   while(i<hits.length&&hits[i][0]<=cutoff){x+=hits[i++][1];count++}
+   gazeGroups.push({cutoff,target:x/(count*145)})
+  }
+ }
+ let pose=0
+ for(const {cutoff,target} of gazeGroups){
+  if(now<cutoff)break
+  const age=now-cutoff
+  pose=mix(pose,target*(1-smooth((age-.83)/.6)),smooth(age/.37))
+ }
+ return pose
+}
+const faceMarks=[
+ [107,113,168,113,138,127],[109,125,166,125,138,139],
+ [109,131,164,131,137,152],[109,133,163,133,136,158],
+ [115,133,173,133,145,158],[137,136,192,136,177,162]
+]
+function pulseDragon(attack,roar,die){
+ const active=S&&state==='playing'&&!Z&&roar<0&&!die
+ const free=active?(attack?1-smooth((u-2.45)/.56):1):0
+ const hp=state==='playing'&&!Z?S.boss/S.total:1, heat=clip((.78-hp)*1.65)
+ const rage=state==='playing'&&!Z&&!die&&hp<=rageCutoffs[S.level]
+ const look=free?raidGaze(S,t):0
+ let age=active?max(0,t-S.start):0
+ let clock=age%(6.8-1.4*heat),b=t%10.7
+ let blink=max(span(b,.41,.51,.61,.74),span(b,4.42,4.52,4.60,4.74),span(b,8.86,8.94,9.03,9.17))
+ const puff=free*span(clock,.03,.21,.63,1.06)*(1-abs(look))
+ const spread=free*span(clock,2.55,3.42,3.82,5.05)
+ return {heat,free,blink:blink*free,look:look*free,rage,puff,spread,critical:hp<=.2}
+}
+function detailFace(key,jaw){
+ const {heat,critical,free,rage}=mood
+ const blink=mood.blink*(1-jaw),puff=mood.puff*(1-jaw)
+ const k=min(4.99,max(0,key)),idx=floor(k)
+ const px=i=>mix(faceMarks[idx][i],faceMarks[idx+1][i],k-idx)*1.676-222
+ const nose=px(4),snout=px(5)
+ for(let j of [-1,1]){
+  at(px(j<0?0:2),px(j<0?1:3),0,j,1)
+  if(rage){add();c.globalAlpha*=1-.85*blink;glow(0,0,41,'#ff3713');glow(0,0,15,'#ffac29');end()}
+  if(blink>.01){
+   at(0,0,-.52,1,blink)
+   oval(0,0,22,12,'#711812')
+   path('M-21 0 Q0 7 21 -2',null,'#320909',5)
+   end()
+  }
+  end()
+  if(puff>.01){
+   at(nose+j*16,snout,0,j,1)
+   c.globalAlpha*=puff
+   for(let i=0;i<(lowPower?4:8);i++){
+    let q=(t*1.62+i/8)%1
+    let x=q*(85+heat*38),y=q*44-107*q*q+sin(i*17)*q*13
+    c.save();c.globalAlpha*=(1-q)*.93
+    oval(x,y,9+31*q,6+25*q,'#e4bd9c99')
+    if(i%2===0)line(x,y,x+7,y-4,'#ffc454',3)
+    c.restore()
+   }
+   add();glow(0,0,25,'#ff7220');end();end()
+  }
+ }
+ if(critical&&rage){
+  add();
+  for(let i=0;i<(lowPower?5:13);i++){
+   let q=(t*.86+i*.387)%1,x=(i%2?1:-1)*(98+65*sin(i*47)+q*88),y=153-268*q
+   line(x,y,x+2,y+7,'#ff9238',3)
+  }
+  glow(nose,snout+20,35+9*sin(20*t),'#ff5311');end()
+ }
+}
 function skull(x,y,k,attack,roar,die,lift,coil,angle,rock,still){
  const battle=state==='playing'&&!Z
  const intro=battle?(S.turn===0?smooth((t-S.start+3.44)/1.06):1):0
@@ -154,12 +248,19 @@ function skull(x,y,k,attack,roar,die,lift,coil,angle,rock,still){
  let X=592+129*yaw+still*(sin(t*1.98)*22*yaw-rock*7+coil*32)
  let Y=148-lift*.73+10*yaw+13*jaw+14*span(u,5.81,6.02,6.05,6.36)*(attack===1)+still*sin(t*3.5-.6)*6+27*(1-still)
  let size=.935+.16*reach+.039*intro,rot=angle*(.125+.875*yaw)+.025*sin(t*2)*still
+ let aim=mood.look*(1-jaw)
+ key=min(7,key+abs(aim)*1.33)
+ X+=aim*64+rock*32;Y+=abs(aim)*19-rock*51
+ rot-=aim*.14+rock*.19
  if(die>0){
  let [dy,dx,tilt]=spline(die,[[0,0,0,0],[.19,-26,4,-.03],[.34,-15,7,-.04],[.48,17,9,-.05],[.55,55,10,-.07],[.61,76,12,-.09],[.75,43,8,-.06],[.9,37,5,-.05],[1,45,1,-.07],[1.11,76,-9,-.13],[1.21,139,-25,-.23],[1.27,193,-41,-.34],[1.35,171,-50,-.39],[1.46,188,-57,-.42],[1.55,184,-59,-.41],[1.71,186,-60,-.42]])
  Y=mix(Y,148+dy,smooth(die/.23));X+=dx;rot+=tilt
  }
  at(X,Y,rot,size)
+ c.save();if(aim<0)c.scale(-1,1)
  c.drawImage(projectHead(key),-222,-222,444,436)
+ if((mood.free||mood.rage)&&key<5)detailFace(key,jaw)
+ c.restore()
  if(key<2){add();glow(8,60,68*jaw,'#ff6514');glow(8,60,26*jaw,'#fffc8f');end()}
  if(die>.9){c.save();c.globalAlpha*=smooth((die-.9)/.28);line(-57,0,-29,11,'#50100d',8);line(36,11,63,0,'#50100d',8);end()}
  end()
@@ -202,6 +303,7 @@ function dragon(x,y,k,hit,attack,roar=-1,die=0){
   glow(x,y,90,'#ff7a36');txt('화염룡 이그니',x,y,23,gold)
   return
  }
+ mood=pulseDragon(attack,roar,die)
  let fire=attack===1?span(u,2.55,3.19,5.78,6.37):0,open=attack===1?span(u,3.16,3.43,5.75,6.28):0
  if(roar>=0){
  fire=span(roar,.01,.47,1.52,2.58)
@@ -214,14 +316,14 @@ function dragon(x,y,k,hit,attack,roar=-1,die=0){
  [0,0,0,0],[.19,0,.03,0],[.35,.17,.11,.01],[.48,.57,.22,.06],[.55,1,.39,.12],[.65,.81,.59,.21],[.8,.85,.53,.16],[.96,.86,.55,.19],[1.12,.9,.64,.5],[1.27,1.14,.89,1],[1.36,1.03,1.03,.87],[1.48,1.11,.94,.99],[1.66,1.09,1,.97]])
  let still=1-smooth((die-.16)/.4)
  let shake=die?sin(die*28)*span(die,.02,.23,.38,.8):0
- let a=t*4.05+.28*sin(t*1.85),breath=sin(t*2.64),w=sin(a-.33),rock=hit>0?sin((1-min(1,hit))*PI)*Math.sqrt(hit):0
+ let a=t*4.05+.28*sin(t*1.85),breath=(sin(t*2.64)+mood.heat*.37*sin(t*4.23))*(1+.48*mood.free),w=sin(a-.33),rock=hit>0?sin((1-min(1,hit))*PI)*Math.sqrt(hit):0
  let sc=k*.282
  at(x,y,0,sc);c.translate(-592,-203)
  oval(597,403,410,34,"#240f2088");oval(864,410,149,18,"#1d0b2277")
  let lift=still*(breath*16+7*w+rock*42+fire*30-open*46-sweep*26+slash*(46-86*swipe))+shake*9-collapse*164
  for(let j of [-1,1]){
  let X=j<0?804:970
- at(585+j*85+coil*39,179-lift*.7,-j*((.09+.125*w+.15*fire+.12*rock)*still-.32*fold)+coil*.22,.739+.023*cos(a)*still-sweep*.091-.169*fold,.86+.07*sin(a-.9)*still-.43*fold)
+ at(585+j*85+coil*39,179-lift*.7,-j*((.09+.075*w+mood.spread*(.23+.11*mood.heat)+.15*fire+.12*rock)*still-.32*fold)+coil*.22,.739+.066*mood.spread+.023*cos(a)*still-sweep*.091-.169*fold,.86+.07*sin(a-.9)*still-.43*fold)
  c.translate(-X,-686)
  limb(D,'wing'+j,j<0?[0,500,473,475,518,427,876,427,876,887,0,887]:[895,428,1774,428,1774,887,895,887],X,686)
  end()
@@ -282,7 +384,7 @@ function tailRig(p,front,die=0){
  if(!available(Atex))return
  const action=span(p,2.65,3.33,5.82,6.38)
  let K=spline(p,tailKeys),pts=[[0,0]],charge=span(p,3.24,3.86,4.46,5.25)
- for(let j=0;j<4;j++)pts.push([K[2*j],K[2*j+1]+(1-action)*sin(t*2.2-j*.58)*2.6*(j+1)+smooth(die)*6])
+ for(let j=0;j<4;j++)pts.push([K[2*j]+(1-action)*(1-smooth(die))*sin(t*2.07-j*.7)*3.9*(j+1),K[2*j+1]+(1-action)*sin(t*2.2-j*.58)*3.7*(j+1)+smooth(die)*6])
  let side=span(p,3.84,4.04,5.17,5.72)
  if(front&&!side)return
  
@@ -292,12 +394,12 @@ function tailRig(p,front,die=0){
  let A=pts[max(0,j-1)],B=pts[j],C=pts[j+1],D=pts[min(4,j+2)]
  return [0,1].map(i=>mix(B[i],C[i],smooth(v))+.5*v*(1-v)*((C[i]-A[i])*(1-v)-(D[i]-B[i])*v))
  }
+ const N=lowPower?40:72
  let distance=0,linePts=[[0,0,0]]
- for(let j=1;j<=72;j++){
- let [x,y]=sample(j/72),[X,Y]=linePts[j-1]
+ for(let j=1;j<=N;j++){
+ let [x,y]=sample(j/N),[X,Y]=linePts[j-1]
  distance+=Math.hypot(X-x,Y-y);linePts.push([x,y,distance])
  }
- let N=72
  for(let j=0;j<N;j++){
  let [x,y,len]=linePts[j],[X,Y,L]=linePts[j+1],b=len/distance
  let f=side>0&&y>=40?1:0
@@ -327,8 +429,9 @@ function claw(p){
  c.globalAlpha*=alpha
  for(let i=-1;i<=1;i++){
  let L=smooth((p-3.81-i*.012)/.36)
- for(let j=0;j<22;j++){
- let f=L*j/22,g=L*(j+1)/22
+ const parts=lowPower?12:22
+ for(let j=0;j<parts;j++){
+ let f=L*j/parts,g=L*(j+1)/parts
  let xx=a=>88+32*i+135*a*a,yy=a=>152-i*6+165*a
  let w=sin(PI*f)**.6
  line(xx(f),yy(f),xx(g),yy(g),'#fb3a0c9e',14*w+.1)
@@ -375,7 +478,7 @@ function fallDust(d){
   if(d>1.49){add();for(let i=0;i<43;i++){let q=clip((d-1.49-.26*R(i))*1.23);spark(66+270*R(i+69),267-125*q*R(i+41),sin(q*PI)*4,gold,t+i)}end()}
 }
 function plan(level,phase,turn){
- const cutoff=[.4,.4,.5,.6][level],rage=phase<=cutoff
+ const cutoff=rageCutoffs[level],rage=phase<=cutoff
  let kind=phase>.7?'claw':'breath'
  if(level===0)kind=rage?'breath':'claw'
  if(level===1&&rage&&turn%2===0)kind='tail'
@@ -559,8 +662,9 @@ function shot(x,y,X,Y,p,i){
  let pos=q=>{let a=1-q;return [a*a*x+2*a*q*cx+q*q*X,a*a*y+2*a*q*cy+q*q*Y]}
  let [px,py]=pos(p),[lx,ly]=pos(p-.02),a=Math.atan2(py-ly,px-lx)
  add()
- for(let j=0;j<24;j++){
- let q=p-j*.018;if(q<0)break;let [a,b]=pos(q),[h,k]=pos(max(0,q-.019))
+ const stride=lowPower?2:1
+ for(let j=0;j<24;j+=stride){
+ let q=p-j*.018;if(q<0)break;let [a,b]=pos(q),[h,k]=pos(max(0,q-.019*stride))
  c.globalAlpha=(1-j/24)**1.5
  line(a,b,h,k,f+'5b',14*(1-j/24));line(a,b,h,k,f,4*(1-j/24));if(j%4===0)spark(a+sin(j)*9,b+cos(j)*9,4,white,j+t*4)
  }
@@ -1264,7 +1368,7 @@ function effects(){
 }
 let nextFrame=0,lastFrame=0,slowFrames=0,lowPower=false,stableMs=0
 function resolution(){
- const width=me<0?(lowPower?400:520):(lowPower?560:720)
+ const width=me<0?(lowPower?400:520):(lowPower?480:720)
  if(el.width!==width){el.width=width;el.height=width*2}
 }
 function checkState(){
